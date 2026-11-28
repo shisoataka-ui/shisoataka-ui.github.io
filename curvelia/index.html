@@ -558,6 +558,7 @@ dialog{padding-right:52px}
       <button onclick="toggleRelaxed()">ゆったりレイアウト（大きな文字・ボタン）<span class="theme-check" data-relaxed-check="1"></span></button>
       <button onclick="toggleGrid()">グリッド表示 切替</button>
       <button onclick="toggleGuidesVisible()">ガイド表示 切替</button>
+      <button onclick="toggleLaserAssist()">レーザー補助表示 切替<span class="theme-check" data-laser-check="1"></span></button>
       <button onclick="toggleGuidesLocked()">ガイドをロック 切替</button>
       <button onclick="addGuide('x')">縦ガイドを追加（ボード中央）</button>
       <button onclick="addGuide('y')">横ガイドを追加（ボード中央）</button>
@@ -940,7 +941,8 @@ dialog{padding-right:52px}
         <button onclick="toggleSnap()">スナップ 切替</button><button onclick="toggleOutline()">輪郭だけ表示 切替</button>
         <button onclick="toggleGuidesVisible()">ガイド表示 切替</button><button onclick="toggleGuidesLocked()">ガイドをロック 切替</button>
         <button onclick="addGuide('x')">縦ガイドを追加</button><button onclick="addGuide('y')">横ガイドを追加</button></div>
-        <p style="font-size:12px;color:var(--mut);line-height:1.7">上の定規から下へ、左の定規から右へドラッグするとガイド線を作れます（スマホは定規が無いので「縦／横ガイドを追加」ボタンでボード中央に出し、ドラッグで位置を動かしてください）。ガイドはドラッグで移動、ダブルクリックで削除できます。「ガイドをロック」すると移動・削除できなくなります。ガイドは書き出しには含まれません。スナップONでは他の図形の端・中心とガイド線に吸着します。</p>
+        <div class="row"><button onclick="toggleLaserAssist()" style="flex:1">レーザー補助表示 切替（切り抜き部分の色付け）<span class="theme-check" data-laser-check="1"></span></button></div>
+        <p style="font-size:12px;color:var(--mut);line-height:1.7">上の定規から下へ、左の定規から右へドラッグするとガイド線を作れます（スマホは定規が無いので「縦／横ガイドを追加」ボタンでボード中央に出し、ドラッグで位置を動かしてください）。ガイドはドラッグで移動、ダブルクリックで削除できます。「ガイドをロック」すると移動・削除できなくなります。ガイドは書き出しには含まれません。スナップONでは他の図形の端・中心とガイド線に吸着します。<br>「レーザー補助表示」をONにすると、閉じた図形の内側（レーザーで切り抜かれる部分）を半透明のオレンジで塗って示します。複合パスの穴や、図形の内側にある独立した図形など「切ると落ちてしまう部分」は赤く警告表示します。用途モードでなくてもいつでもON/OFFでき、これも表示だけの補助なので書き出し（SVG／PDF／レーザー用SVG）には含まれません。</p>
       </div>
 
       <!-- PRINT / COMPAT -->
@@ -12376,7 +12378,7 @@ let state={
   activeBoard:"b1",
   layers:[{id:"l1",name:"レイヤー 1",visible:true,locked:false}],
   activeLayer:"l1",
-  objects:[], selected:[], guides:[], guidesVisible:true, guidesLocked:false, lassoAnchors:[], // lassoAnchors: なげなわで点単位に選んだ [{oid,idx}]（部分選択）
+  objects:[], selected:[], guides:[], guidesVisible:true, guidesLocked:false, laserAssist:false, lassoAnchors:[], // lassoAnchors: なげなわで点単位に選んだ [{oid,idx}]（部分選択）／laserAssist: レーザー補助表示（切り抜き部分の色付け。表示だけの補助で書き出しには含めない）
 
   zoom:1, pan:{x:0,y:0}, grid:false, outline:false, snap:true,
   gradStops:[{offset:0,color:"#3b82f6"},{offset:1,color:"#a855f7"}],
@@ -12409,7 +12411,7 @@ let swatchColors=["#111827","#ffffff","#ef4444","#f97316","#f59e0b","#84cc16","#
 const _bigStrCache=new Map();
 function _bigRef(v){let h=0;for(let i=0;i<v.length;i+=97)h=(Math.imul(h,31)+v.charCodeAt(i))>>>0;const k="B"+v.length+"_"+h.toString(36);if(!_bigStrCache.has(k))_bigStrCache.set(k,v);return "⟦"+k+"⟧";}
 function _bigUnref(v){if(typeof v==="string"&&v.length>2&&v.charCodeAt(0)===0x27E6&&v.charCodeAt(v.length-1)===0x27E7){const r=_bigStrCache.get(v.slice(1,-1));if(r!==undefined)return r;}return v;}
-function snapshot(){return JSON.stringify({boards:state.boards,layers:state.layers,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,uid},(k,v)=>(typeof v==="string"&&v.length>4000&&(k==="href"||k==="svgInner"))?_bigRef(v):v);}
+function snapshot(){return JSON.stringify({boards:state.boards,layers:state.layers,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,uid},(k,v)=>(typeof v==="string"&&v.length>4000&&(k==="href"||k==="svgInner"))?_bigRef(v):v);} /* laserAssist は表示設定なので履歴には含めない（Undoで表示が勝手に切り替わらないように）。保存は captureDocData 側で持つ */
 function pushHistory(){const snap=snapshot();if(state.history[state.hIndex]===snap){saveDraftSoon();return;}state.history=state.history.slice(0,state.hIndex+1);state.history.push(snap);if(state.history.length>120)state.history.shift();let _hb=0;state.history.forEach(s=>_hb+=s?s.length:0);while(_hb>6000000&&state.history.length>30){_hb-=state.history[0]?state.history[0].length:0;state.history.shift();}state.hIndex=state.history.length-1;updateUndoBtns();saveDraftSoon();}
 function restore(s){try{const d=JSON.parse(s,(k,v)=>_bigUnref(v));if(!d||!Array.isArray(d.boards)||!Array.isArray(d.layers)||!Array.isArray(d.objects))return;state.boards=d.boards;state.layers=d.layers;state.objects=d.objects;state.guides=Array.isArray(d.guides)?d.guides:[];state.guidesVisible=d.guidesVisible!==false;state.guidesLocked=!!d.guidesLocked;uid=d.uid||uid;state.selected=[];state.lassoAnchors=[];updateUndoBtns();renderAll();}catch(e){/* 壊れた履歴は無視して現在のデータを保持する */}}
 function updateUndoBtns(){const u=$("btnUndo"),r=$("btnRedo");if(u)u.disabled=state.hIndex<=0;if(r)r.disabled=state.hIndex>=state.history.length-1;document.querySelectorAll("[data-undobtn]").forEach(b=>{b.disabled=state.hIndex<=0;b.title="元に戻す（あと"+Math.max(0,state.hIndex)+"回）";});document.querySelectorAll("[data-redobtn]").forEach(b=>b.disabled=state.hIndex>=state.history.length-1);if(u)u.title="元に戻す（あと"+Math.max(0,state.hIndex)+"回）";const h=$("stHist");if(h)h.textContent=state.hIndex>0?("履歴：あと"+state.hIndex+"回戻せます"):"";}
@@ -12538,6 +12540,7 @@ function renderAll(){
   const layerOrder={};state.layers.forEach((l,i)=>layerOrder[l.id]=i);
   const sorted=[...state.objects].sort((a,b)=>(layerOrder[a.layer]??0)-(layerOrder[b.layer]??0));
   const groups={};
+  const laserMap=state.laserAssist?computeLaserOverlay():null; /* レーザー補助表示（ONのときだけ幾何判定する。OFF時は無コスト） */
   sorted.forEach(o=>{
     const layer=state.layers.find(l=>l.id===o.layer);if(layer&&!layer.visible)return;if(o.visible===false)return;
     const g=el("g",{"data-id":o.id});groups[o.id]=g;
@@ -12569,6 +12572,7 @@ function renderAll(){
     else if(o.type==="image"){const im=el("image",{x:o.x,y:o.y,width:o.w,height:o.h,preserveAspectRatio:"none"},g);im.setAttribute("href",o.href);}
     else if(o.type==="svgImport"){const holder=el("g",{transform:`translate(${o.x} ${o.y}) scale(${o.scale||1})`},g);holder.innerHTML=o.svgInner||"";}
     else if(o.type==="compound"){o.childrenD.forEach(d=>el("path",{...common,d,"fill-rule":"evenodd"},g));}
+    if(laserMap){const LD=laserMap.get(o.id);if(LD)drawLaserOverlay(g,LD);} /* オブジェクトの g 内に描くので回転・拡縮・ドラッグにそのまま追従する。書き出しはデータから別途生成するため混入しない */
   });
   // clips: apply clip-path to clipped objects visually via attribute
   state.objects.filter(o=>o.clipOf).forEach(o=>{const g=groups[o.id];if(g)g.setAttribute("clip-path",`url(#clip-${o.clipOf})`);
@@ -12582,6 +12586,7 @@ function renderAll(){
     else el("line",{x1:b.x-40,y1:gd.pos,x2:b.x+b.w+40,y2:gd.pos,stroke:"#0ea5e9","stroke-width":1/state.zoom,"data-guide":i,style:cur});});
   renderSelection();updateStatus();updateCtxBar();
   try{updateBoardLabels();}catch(e){}
+  try{syncLaserChecks();}catch(e){}
   try{layoutFab();}catch(e){}
   if(!LIGHT){renderLayers();renderBoards();updatePropsFromSel();drawRulers();}
   _renderMs=_renderMs*0.7+(performance.now()-_t0)*0.3;
@@ -13519,8 +13524,7 @@ window.addEventListener("pagehide",()=>{try{saveDraft();}catch(e){}}); // B3: �
 
 /* ============ MULTIPLE DOCUMENTS（Illustrator風に複数ドキュメントをタブで同時オープン） ============ */
 let docs=[],activeDocId=null,docSeq=0,_tabSig="";
-function blankDocData(){return{boards:[{id:"b1",name:"アートボード 1",x:80,y:60,w:800,h:600}],activeBoard:"b1",layers:[{id:"l1",name:"レイヤー 1",visible:true,locked:false}],activeLayer:"l1",objects:[],guides:[],guidesVisible:true,guidesLocked:false,zoom:1,pan:{x:0,y:0},grid:false,outline:false,snap:true,gradStops:[{offset:0,color:"#3b82f6"},{offset:1,color:"#a855f7"}],history:[],hIndex:-1,colorMode:"rgb",spotColors:[],bleedMm:3,cropMarks:true,styles:[]};}
-function normalizeDocData(d){const base=blankDocData();if(!d||typeof d!=="object")return base;let c;try{c=JSON.parse(JSON.stringify(d));}catch(e){return base;}const out=Object.assign(base,c);
+function blankDocData(){return{boards:[{id:"b1",name:"アートボード 1",x:80,y:60,w:800,h:600}],activeBoard:"b1",layers:[{id:"l1",name:"レイヤー 1",visible:true,locked:false}],activeLayer:"l1",objects:[],guides:[],guidesVisible:true,guidesLocked:false,laserAssist:false,zoom:1,pan:{x:0,y:0},grid:false,outline:false,snap:true,gradStops:[{offset:0,color:"#3b82f6"},{offset:1,color:"#a855f7"}],history:[],hIndex:-1,colorMode:"rgb",spotColors:[],bleedMm:3,cropMarks:true,styles:[]};}function normalizeDocData(d){const base=blankDocData();if(!d||typeof d!=="object")return base;let c;try{c=JSON.parse(JSON.stringify(d));}catch(e){return base;}const out=Object.assign(base,c);
   if(!Array.isArray(out.boards)||!out.boards.length)out.boards=blankDocData().boards;
   if(!Array.isArray(out.layers)||!out.layers.length)out.layers=blankDocData().layers;
   if(!Array.isArray(out.objects))out.objects=[];if(!Array.isArray(out.guides))out.guides=[];
@@ -13533,11 +13537,11 @@ function normalizeDocData(d){const base=blankDocData();if(!d||typeof d!=="object
   out.activeBoard=(out.boards.find(b=>b.id===out.activeBoard)||out.boards[0]).id;
   out.activeLayer=(out.layers.find(l=>l.id===out.activeLayer)||out.layers[0]).id;
   return out;}
-function captureDocData(){return JSON.parse(JSON.stringify({boards:state.boards,activeBoard:state.activeBoard,layers:state.layers,activeLayer:state.activeLayer,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,zoom:state.zoom,pan:state.pan,grid:state.grid,outline:state.outline,snap:state.snap,gradStops:state.gradStops,history:state.history,hIndex:state.hIndex,colorMode:state.colorMode,spotColors:state.spotColors,bleedMm:state.bleedMm,cropMarks:state.cropMarks,styles:state.styles}));}
+function captureDocData(){return JSON.parse(JSON.stringify({boards:state.boards,activeBoard:state.activeBoard,layers:state.layers,activeLayer:state.activeLayer,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,laserAssist:state.laserAssist,zoom:state.zoom,pan:state.pan,grid:state.grid,outline:state.outline,snap:state.snap,gradStops:state.gradStops,history:state.history,hIndex:state.hIndex,colorMode:state.colorMode,spotColors:state.spotColors,bleedMm:state.bleedMm,cropMarks:state.cropMarks,styles:state.styles}));}
 function bumpUid(objs){(objs||[]).forEach(o=>{const m=/^o(\d+)$/.exec((o&&o.id)||"");if(m)uid=Math.max(uid,parseInt(m[1],10)+1);});}
 function applyDocData(raw){const d=normalizeDocData(raw);if(d._removed)setTimeout(()=>toast("壊れたデータ "+d._removed+" 件を除いて開きました"),50);
   state.boards=d.boards;state.activeBoard=d.activeBoard;state.layers=d.layers;state.activeLayer=d.activeLayer;state.objects=d.objects;state.guides=d.guides;
-  state.guidesVisible=d.guidesVisible!==false;state.guidesLocked=!!d.guidesLocked;
+  state.guidesVisible=d.guidesVisible!==false;state.guidesLocked=!!d.guidesLocked;state.laserAssist=!!d.laserAssist;
   state.zoom=d.zoom||1;state.pan=d.pan;state.grid=!!d.grid;state.outline=!!d.outline;state.snap=d.snap!==false;
   if(Array.isArray(d.gradStops)&&d.gradStops.length)state.gradStops=d.gradStops;
   state.history=d.history;state.hIndex=d.hIndex;
@@ -13746,6 +13750,76 @@ function clearGuides(){if(!state.guides.length){toast("ガイドはありませ�
 /* N5: ガイドの表示／ロック切替と、定規のないスマホでもガイドを置ける追加ボタン */
 function toggleGuidesVisible(){state.guidesVisible=state.guidesVisible===false?true:false;renderAll();saveDraftSoon();toast(state.guidesVisible?"ガイドを表示します":"ガイドを隠しました（データは残ります）");}
 function toggleGuidesLocked(){state.guidesLocked=!state.guidesLocked;renderAll();saveDraftSoon();toast(state.guidesLocked?"ガイドをロックしました（ドラッグ移動・ダブルクリック削除ができなくなります）":"ガイドのロックを解除しました");}
+/* レーザー補助表示：用途モードではなく、ガイド表示と同じ感覚でいつでもON/OFFできる表示だけの補助。
+   ON時は閉じた図形の内側（レーザーで切り抜かれる部分）を半透明オレンジで塗り、複合パスの穴や
+   図形の内側にある独立した図形など「切ると落ちてしまう部分」を赤で警告表示する。
+   描画はステージ上の表示専用要素（class=laser-ui）だけで、書き出しはすべてオブジェクトデータから
+   別途生成されるため、SVG／PDF／レーザー用SVGのいずれにも含まれない。 */
+function toggleLaserAssist(){state.laserAssist=!state.laserAssist;renderAll();saveDraftSoon();toast(state.laserAssist?"レーザー補助表示をONにしました（切り抜かれる内側を色付けし、切ると落ちる部分は赤く警告します。表示だけの補助で書き出しには含まれません）":"レーザー補助表示をOFFにしました");}
+function syncLaserChecks(){document.querySelectorAll("[data-laser-check]").forEach(s=>s.textContent=state.laserAssist?"✓":"");}
+function drawLaserOverlay(g,LD){
+  const sw=1.5/state.zoom;
+  const warnAttrs={fill:"rgba(239,68,68,.5)",stroke:"#dc2626","stroke-width":sw,"stroke-dasharray":(6/state.zoom)+" "+(4/state.zoom),"pointer-events":"none",class:"laser-ui"};
+  if(LD.fall){el("path",{d:LD.subs.join(" "),"fill-rule":"evenodd",...warnAttrs},g);return;}
+  LD.holes.forEach(d=>el("path",{d,...warnAttrs},g)); /* 穴（落ちる部分）を先に塗り、その上から実体部を塗ることで穴の中の島は実体色に戻る */
+  el("path",{d:LD.subs.join(" "),"fill-rule":"evenodd",fill:"rgba(245,158,11,.20)","pointer-events":"none",class:"laser-ui"},g);
+}
+function computeLaserOverlay(){
+  const map=new Map();
+  try{
+    const ctx=computeLaserOverlay._ctx||(computeLaserOverlay._ctx=document.createElement("canvas").getContext("2d"));
+    const tmp=document.createElementNS(NS,"path");
+    const layerVis={};state.layers.forEach(l=>layerVis[l.id]=l.visible!==false);
+    const shapes=[];
+    state.objects.forEach(o=>{
+      if(o.visible===false||o._isClipSrc)return;
+      if(o.layer&&layerVis[o.layer]===false)return;
+      let subs=null;
+      if(o.type==="rect"||o.type==="ellipse")subs=[shapePathD(o)];
+      else if(o.type==="polygon")subs=["M "+polyPoints(o.x+o.w/2,o.y+o.h/2,Math.abs(o.w)/2,Math.abs(o.h)/2,o.sides||6,false).split(" ").join(" L ")+" Z"];
+      else if(o.type==="star")subs=["M "+polyPoints(o.x+o.w/2,o.y+o.h/2,Math.abs(o.w)/2,Math.abs(o.h)/2,o.points||5,true).split(" ").join(" L ")+" Z"];
+      else if(o.type==="compound")subs=(o.childrenD||[]).slice();
+      else if((o.type==="path"||o.type==="pencil"||o.type==="brush")&&o.closed)subs=[pathD(o)];
+      if(!subs)return;
+      const split=[];subs.forEach(d=>{if(!d)return;const parts=String(d).split(/(?=[Mm])/).filter(s=>/^[Mm]/.test(s.trim()));if(parts.length)parts.forEach(p=>split.push(p));else split.push(d);});
+      if(!split.length)return;
+      /* オブジェクトの変形（中心まわりの拡縮・シアー・回転）をサンプル点とPath2Dの両方へ同じ条件で適用する */
+      const c=center(o),rot=(o.rotation||0)*Math.PI/180,tn=Math.tan((o.shear||0)*Math.PI/180),cs=Math.cos(rot),sn=Math.sin(rot),sx=o.scaleX==null?1:o.scaleX,sy=o.scaleY==null?1:o.scaleY;
+      const xf=p=>{let vx=(p.x-c.x)*sx,vy=(p.y-c.y)*sy;vx+=tn*vy;return{x:c.x+vx*cs-vy*sn,y:c.y+vx*sn+vy*cs};};
+      const mat=new DOMMatrix().translate(c.x,c.y).rotate(o.rotation||0).skewX(o.shear||0).scale(sx,sy).translate(-c.x,-c.y);
+      const subInfos=split.map(d=>{
+        const wp=new Path2D();wp.addPath(new Path2D(d),mat);
+        let pts=[];try{tmp.setAttribute("d",d);const L=tmp.getTotalLength();if(L>0){const n=Math.max(16,Math.min(96,Math.round(L/10)));for(let i=0;i<n;i++)pts.push(xf(tmp.getPointAtLength(L*i/n)));}}catch(e){}
+        let area=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a.x*b.y-b.x*a.y;}
+        return{d:d,path:wp,pts:pts,area:Math.abs(area/2)};
+      }).filter(s=>s.pts.length>2&&s.area>0.01);
+      if(!subInfos.length)return;
+      subInfos.forEach(s=>{ /* 内側テスト点：重心＋輪郭から内側へ寄せた点を、自サブパス内にあると確認できたものだけ使う */
+        const cx=s.pts.reduce((a,p)=>a+p.x,0)/s.pts.length,cy=s.pts.reduce((a,p)=>a+p.y,0)/s.pts.length;
+        const cand=[{x:cx,y:cy}];const step=Math.max(1,Math.floor(s.pts.length/8));
+        for(let i=0;i<s.pts.length;i+=step){const p=s.pts[i];cand.push({x:p.x+(cx-p.x)*0.35,y:p.y+(cy-p.y)*0.35});}
+        s.inside=cand.filter(p=>{try{return ctx.isPointInPath(s.path,p.x,p.y,"evenodd");}catch(e){return false;}});
+      });
+      const outer=subInfos.reduce((a,b)=>b.area>a.area?b:a,subInfos[0]);
+      shapes.push({o:o,subs:subInfos,outer:outer,b:visualBBox(o)});
+    });
+    shapes.forEach(sh=>{
+      const holes=[];
+      if(sh.subs.length>1)sh.subs.forEach(s=>{ /* 自分の内側の点を含むサブパス数が偶数＝evenoddで実体にならない領域＝穴（落ちる部分） */
+        if(!s.inside.length)return;const p=s.inside[0];let cnt=0;sh.subs.forEach(s2=>{try{if(ctx.isPointInPath(s2.path,p.x,p.y,"evenodd"))cnt++;}catch(e){}});
+        if(cnt%2===0)holes.push(s.d);
+      });
+      let fall=false;
+      const myPts=[];sh.subs.forEach(s=>s.inside.forEach(p=>myPts.push(p)));
+      if(myPts.length)for(const other of shapes){if(other===sh)continue;
+        const ob=other.b;if(sh.b.x<ob.x-0.5||sh.b.y<ob.y-0.5||sh.b.x+sh.b.w>ob.x+ob.w+0.5||sh.b.y+sh.b.h>ob.y+ob.h+0.5)continue;
+        if(myPts.every(p=>{try{return ctx.isPointInPath(other.outer.path,p.x,p.y,"evenodd");}catch(e){return false;}})){fall=true;break;}
+      }
+      map.set(sh.o.id,{subs:sh.subs.map(s=>s.d),holes:holes,fall:fall});
+    });
+  }catch(e){/* 補助表示の判定に失敗しても通常の描画は止めない */}
+  return map;
+}
 function addGuide(axis){const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0];if(!b)return toast("アートボードがありません");state.guidesVisible=true;state.guides.push({axis,pos:Math.round(axis==="x"?b.x+b.w/2:b.y+b.h/2)});pushHistory();renderAll();toast((axis==="x"?"縦":"横")+"ガイドをアートボード中央に追加しました。ドラッグで移動、ダブルクリックで削除できます");}
 
 /* ============ SANITIZE ============ */
@@ -13772,7 +13846,7 @@ function sanitizeSvgInnerString(s){try{const d=new DOMParser().parseFromString('
 function buildExportSVG(){
   const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0];
   const clone=stage.cloneNode(true);
-  clone.querySelectorAll(".sel-ui,[data-guide]").forEach(e=>e.remove());
+  clone.querySelectorAll(".sel-ui,[data-guide],.laser-ui").forEach(e=>e.remove());
   // ボードの枠・名前・グリッド・他のボードを除去（オブジェクトの文字は g[data-id] 内なので残る）
   [...clone.children].forEach(ch=>{const tag=ch.tagName.toLowerCase();
     if(tag==="text")ch.remove();
