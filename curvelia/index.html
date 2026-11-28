@@ -194,19 +194,20 @@ body.is-phone .ctxbar{top:6px}
 .doctab.active{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 -3px 10px rgba(15,23,42,.08)}
 .doctab-name{overflow:hidden;text-overflow:ellipsis}
 .doctab-cnt{font-size:10px;color:var(--mut);font-weight:600;flex-shrink:0}
-.doctab-x{border:0;background:transparent;border-radius:6px;min-height:24px;min-width:24px;padding:0 3px;font-size:11px;color:#64748b;line-height:1;flex-shrink:0}
+.doctab-x{border:0;background:transparent;border-radius:6px;min-height:32px;min-width:32px;padding:0 3px;font-size:11px;color:#64748b;line-height:1;flex-shrink:0} /* BH-L5: タップターゲットを最低32pxに */
 .doctab-x:hover{background:#fee2e2;color:#b91c1c}
 .doc-nav{display:flex;gap:4px;align-items:center;padding-bottom:5px;flex-shrink:0}
 .doc-nav button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:30px;padding:3px 10px;font-weight:700;font-size:12px}
 .doc-add{background:var(--acc)!important;color:#fff;border-color:var(--acc)!important}
+.fs-btn{min-height:38px} /* BH-L5: 「全画面」ボタンの高さを確保 */
 @media(max-width:640px){.doctab{max-width:170px;padding:6px 6px 6px 10px}.docbar{padding:4px 6px 0;gap:4px}}
 /* Phone: slim doc-tab strip + one-line license strip */
 body.is-phone .docbar{padding:2px 6px 0;gap:4px}
 body.is-phone .doctab{max-width:150px;font-size:11px;padding:3px 4px 3px 9px;gap:5px;border-radius:7px 7px 0 0}
 body.is-phone .doctab-cnt{display:none}
-body.is-phone .doctab-x{min-height:20px;min-width:20px}
+body.is-phone .doctab-x{min-height:32px;min-width:32px} /* BH-L5 */
 body.is-phone .doc-nav{padding-bottom:2px;gap:3px}
-body.is-phone .doc-nav button{min-height:24px;padding:1px 8px;font-size:12px;border-radius:7px}
+body.is-phone .doc-nav button{min-height:32px;min-width:32px;padding:1px 8px;font-size:12px;border-radius:7px} /* BH-L5: タブ切替・追加ボタンも最低32pxに */
 body.is-phone .doc-add .doc-add-txt{display:none}
 body.is-phone .restore-bar{padding:5px 8px;font-size:11px;gap:6px;line-height:1.45;flex-wrap:nowrap;overflow:hidden}
 body.is-phone .restore-bar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -217,6 +218,7 @@ body.is-phone .lic-long{display:none}
 .perf-note{font-size:11px;color:var(--mut);line-height:1.7}
 /* ===== Level (入門/標準/プロ) ===== */
 body.level-beginner [data-adv]{display:none!important}
+body.level-beginner [data-badv]{display:none!important} /* BH-L10: 入門モードでは基本ツールのみに絞る（標準・プロは全ツール表示） */
 #startSection{display:none}
 body.level-beginner #startSection{display:block}
 body.level-beginner .toolHelp-long{display:none}
@@ -238,6 +240,8 @@ html[data-theme="dark"] .pm-seg button{background:#262b31}
 .mode-card b{font-size:15px;display:block;margin-bottom:3px}
 .mode-card span{display:block;font-size:12px;color:var(--mut);line-height:1.7}
 .mode-card .mc-for{color:var(--ink);font-weight:700;font-size:12px;margin-bottom:2px}
+/* BH-L4: 背の低い画面（スマホ等）ではカードを詰めて、初回モード選択の3カードが画面内に収まるようにする */
+@media (max-height:880px){.mode-cards{gap:8px;margin-top:8px}.mode-card{padding:9px 12px}.mode-card span{line-height:1.5;font-size:11.5px}}
 /* ===== Tool search (Discover風) ===== */
 .search-wrap{position:relative;min-width:170px}
 .search-wrap input{width:100%;min-height:34px}
@@ -294,7 +298,8 @@ dialog{max-height:88dvh;overflow-y:auto;overscroll-behavior:contain}
 body.is-coarse input:not([type=range]):not([type=color]):not([type=checkbox]),body.is-coarse select,body.is-coarse textarea{font-size:16px}
 .ctxbar{top:auto;bottom:52px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .ctxbar::-webkit-scrollbar{display:none}
-body.is-phone .ctxbar{top:auto;bottom:8px}
+/* BH-M5: スマホでは中央寄せ（left:50%＋translate）だと横スクロール時に左端側が到達不能になり先頭ボタンが見切れるため、左端起点＋先頭揃えにする */
+body.is-phone .ctxbar{top:auto;bottom:8px;left:8px;transform:none;justify-content:flex-start;max-width:calc(100% - 16px)}
 .zoom-label{background:none;border:0;color:var(--acc);font-weight:800;padding:4px;min-height:30px;cursor:pointer;font-size:13px}
 .zoom-menu{position:absolute;right:8px;bottom:52px;z-index:66;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:6px;display:none;flex-direction:column;min-width:180px;max-width:calc(100vw - 16px);max-height:60dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .zoom-menu.show{display:flex}
@@ -364,7 +369,8 @@ html[data-theme="dark"] .board-chip.active{background:rgba(37,99,235,.92);color:
 .toast-btn{background:#fff;color:#111827;border:0;border-radius:999px;padding:8px 15px;font-weight:800;min-height:38px;flex:none;pointer-events:auto} /* G10: トースト本体は pointer-events:none のため、ボタン側で明示的に有効化（従来は案内が出ても押せなかった） */
 #toastMsg{flex:1 1 auto;min-width:0;line-height:1.6;font-weight:600;line-break:strict;overflow-wrap:break-word}
 .toast-x[hidden]{display:none}.toast-x{position:absolute;top:7px;right:7px;width:30px;height:30px;min-height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:auto;padding:0;flex:none}
-#toastShade{position:fixed;inset:0;z-index:199;background:transparent}
+/* BH-H1: シールドは「外側タップでヒントを閉じる」検出専用。キャンバス操作を吸わないよう pointer-events:none にし、閉じる判定は document の capture リスナーで行う（操作はそのままキャンバスへ通す） */
+#toastShade{position:fixed;inset:0;z-index:199;background:transparent;pointer-events:none}
 #toastShade[hidden]{display:none}
 body.is-phone .toast{width:calc(100vw - 20px);max-width:calc(100vw - 20px);flex-direction:column;align-items:stretch;gap:10px;padding:16px 42px 16px 16px}
 body.is-phone #toastMsg{flex:none;width:100%}
@@ -604,18 +610,18 @@ dialog{padding-right:52px}
     <nav class="toolbar" id="toolbar" aria-label="ツール">
       <div class="tgroup">選択・移動</div>
       <button class="tool active" data-tool="select" title="選択ツール（V）— オブジェクトを選んで移動・変形します"><span class="ic">➤</span><span class="lbl">選択</span></button>
-      <button class="tool" data-tool="direct" title="ダイレクト選択ツール（A）— アンカーポイントやハンドルを直接編集します"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5 L19 11.8 L12.8 13.2 L15.2 19.8 L12.6 20.8 L10.2 14.2 L6.2 17.8 Z"/></svg></span><span class="lbl">アンカー編集</span></button>
-      <button class="tool" data-tool="lasso" title="なげなわツール（Q）— 線で囲んだ範囲のオブジェクトと、範囲内のアンカーポイント（点単位）を選択します"><span class="ic">◌</span><span class="lbl">なげなわ</span></button>
-      <button class="tool" data-tool="wand" title="自動選択ツール（Y）— クリックしたオブジェクトと同じ塗り色のものを全部選びます"><span class="ic">✦</span><span class="lbl">自動選択</span></button>
-      <button class="tool" data-tool="artboard" title="アートボードツール（Shift+O）— ボードの移動と、辺・角のドラッグでのサイズ変更ができます"><span class="ic">▦</span><span class="lbl">アートボード</span></button>
+      <button class="tool" data-badv="1" data-tool="direct" title="ダイレクト選択ツール（A）— アンカーポイントやハンドルを直接編集します"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3.5 L19 11.8 L12.8 13.2 L15.2 19.8 L12.6 20.8 L10.2 14.2 L6.2 17.8 Z"/></svg></span><span class="lbl">アンカー編集</span></button>
+      <button class="tool" data-badv="1" data-tool="lasso" title="なげなわツール（Q）— 線で囲んだ範囲のオブジェクトと、範囲内のアンカーポイント（点単位）を選択します"><span class="ic">◌</span><span class="lbl">なげなわ</span></button>
+      <button class="tool" data-badv="1" data-tool="wand" title="自動選択ツール（Y）— クリックしたオブジェクトと同じ塗り色のものを全部選びます"><span class="ic">✦</span><span class="lbl">自動選択</span></button>
+      <button class="tool" data-badv="1" data-tool="artboard" title="アートボードツール（Shift+O）— ボードの移動と、辺・角のドラッグでのサイズ変更ができます"><span class="ic">▦</span><span class="lbl">アートボード</span></button>
       <button class="tool" data-tool="hand" title="手のひらツール（H）— ドラッグで画面を移動（斜めにも滑らせられます）"><span class="ic">✋</span><span class="lbl">手のひら</span></button>
       <div class="tgroup">描く</div>
       <button class="tool" data-tool="pen" title="ペンツール（P）— クリックで直線、ドラッグで曲線（ベジェ）。始点をクリックで閉じます"><span class="ic">✒</span><span class="lbl">ペン</span></button>
-      <button class="tool" data-tool="curve" title="曲線ツール（Shift+`）— クリックするだけで、なめらかな曲線が自動でできます"><span class="ic">⌒</span><span class="lbl">曲線</span></button>
+      <button class="tool" data-badv="1" data-tool="curve" title="曲線ツール（Shift+`）— クリックするだけで、なめらかな曲線が自動でできます"><span class="ic">⌒</span><span class="lbl">曲線</span></button>
       <button class="tool" data-adv="1" data-tool="addAnchor" title="アンカーポイント追加（=）— パス上をクリックして点を追加"><span class="ic">✒+</span><span class="lbl">点を追加</span></button>
       <button class="tool" data-adv="1" data-tool="delAnchor" title="アンカーポイント削除（-）— 点をクリックして削除"><span class="ic">✒−</span><span class="lbl">点を削除</span></button>
       <button class="tool" data-adv="1" data-tool="anchor" title="アンカーポイントツール（Shift+C）— 点をドラッグしてハンドルを出し入れ"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 18 C7.5 8, 16.5 8, 20 18"/><path d="M12 11.5 L6.2 4.6 M12 11.5 L17.8 4.6" stroke-dasharray="2.4 2.4"/><circle cx="12" cy="11.5" r="2.3" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.9"/><circle cx="20" cy="18" r="1.9"/><circle cx="6.2" cy="4.6" r="1.7"/><circle cx="17.8" cy="4.6" r="1.7"/></svg></span><span class="lbl">ハンドル変換</span></button>
-      <button class="tool" data-tool="scissors" title="はさみツール（C）— パスをクリックした点で切り離します"><span class="ic">✂</span><span class="lbl">はさみ</span></button>
+      <button class="tool" data-badv="1" data-tool="scissors" title="はさみツール（C）— パスをクリックした点で切り離します"><span class="ic">✂</span><span class="lbl">はさみ</span></button>
       <button class="tool" data-tool="pencil" title="鉛筆ツール（N）— 手書きの線をなめらかなパスにします"><span class="ic">✏</span><span class="lbl">鉛筆</span></button>
       <button class="tool" data-tool="brush" title="ブラシツール（B）— 筆のような太いストロークで描きます"><span class="ic">🖌</span><span class="lbl">ブラシ</span></button>
       <button class="tool" data-tool="eraser" title="消しゴムツール（Shift+E）— ドラッグした部分だけを消します（太さは「見た目」パネルで変更）"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 14.8 L13.6 5.4 a2.1 2.1 0 0 1 3 0 l2 2 a2.1 2.1 0 0 1 0 3 L12.4 17 H8 a2.1 2.1 0 0 1-1.5-.6 l-1.3-1.3 a1.9 1.9 0 0 1 0-2.7 Z"/><path d="M9.8 9.6 L14.6 14.4"/><path d="M3.5 20.5 H20.5" stroke-linecap="round"/></svg></span><span class="lbl">消しゴム</span></button>
@@ -630,14 +636,14 @@ dialog{padding-right:52px}
       <button class="tool" data-tool="text" title="文字ツール（T）— クリックで文字入力、ドラッグでテキストエリア"><span class="ic">T</span><span class="lbl">文字</span></button>
       <button class="tool" data-tool="eyedropper" title="スポイトツール（I）— オブジェクトをクリックして色を拾い、選択中に適用"><span class="ic">💧</span><span class="lbl">スポイト</span></button>
       <button class="tool" data-adv="1" data-tool="blend" title="ブレンドツール（W）— 2つのオブジェクトを順にクリックして中間形を作ります"><span class="ic">◐</span><span class="lbl">ブレンド</span></button>
-      <button class="tool" data-tool="shapebuilder" title="シェイプ形成ツール（Shift+M）— 図形をなぞると合体、Alt+なぞりで削除"><span class="ic">⬢</span><span class="lbl">シェイプ形成</span></button>
+      <button class="tool" data-badv="1" data-tool="shapebuilder" title="シェイプ形成ツール（Shift+M）— 図形をなぞると合体、Alt+なぞりで削除"><span class="ic">⬢</span><span class="lbl">シェイプ形成</span></button>
       <div class="tgroup">変形・表示</div>
-      <button class="tool" data-tool="rotate" title="回転ツール（R）— クリックで中心を置き、ドラッグで回転"><span class="ic">⟳</span><span class="lbl">回転</span></button>
-      <button class="tool" data-tool="scale" title="拡大縮小ツール（S）— ドラッグで拡縮"><span class="ic">⤢</span><span class="lbl">拡大縮小</span></button>
-      <button class="tool" data-tool="reflect" title="リフレクトツール（O）— クリックで左右反転"><span class="ic">◁▷</span><span class="lbl">反転</span></button>
+      <button class="tool" data-badv="1" data-tool="rotate" title="回転ツール（R）— クリックで中心を置き、ドラッグで回転"><span class="ic">⟳</span><span class="lbl">回転</span></button>
+      <button class="tool" data-badv="1" data-tool="scale" title="拡大縮小ツール（S）— ドラッグで拡縮"><span class="ic">⤢</span><span class="lbl">拡大縮小</span></button>
+      <button class="tool" data-badv="1" data-tool="reflect" title="リフレクトツール（O）— クリックで左右反転"><span class="ic">◁▷</span><span class="lbl">反転</span></button>
       <button class="tool" data-adv="1" data-tool="shear" title="シアーツール — ドラッグで斜めに傾けます"><span class="ic">▱</span><span class="lbl">傾ける</span></button>
       <button class="tool" data-adv="1" data-tool="width" title="線幅ツール（Shift+W）— 線の上をドラッグして太さを変えます"><span class="ic">∿</span><span class="lbl">線幅</span></button>
-      <button class="tool" data-tool="measure" title="ものさしツール — ドラッグした距離（px／mm）を測ります"><span class="ic">📏</span><span class="lbl">ものさし</span></button>
+      <button class="tool" data-badv="1" data-tool="measure" title="ものさしツール — ドラッグした距離（px／mm）を測ります"><span class="ic">📏</span><span class="lbl">ものさし</span></button>
       <button class="tool" data-tool="zoom" title="ズームツール（Z）— クリックで拡大、Alt+クリックで縮小"><span class="ic">🔍</span><span class="lbl">ズーム</span></button>
     </nav>
 
@@ -1152,7 +1158,7 @@ dialog{padding-right:52px}
     <p><button class="btn" data-install-btn onclick="openInstall()">📱 アプリ化する（ホーム画面に追加／インストール）</button> <span style="font-size:12px;color:var(--mut)">ホーム画面に追加すると、ブラウザのバーのない単独アプリとして起動できます。</span></p>
     <p><button class="btn" onclick="document.getElementById('ossDlg').showModal()">オープンソースライセンス表記</button></p>
     <p><b>Illustratorとの互換（要点）：</b>SVG開く／保存 ◎（レイヤー名・ID保持）／PDFで保存 ◎（ベクター・CMYK・塗り足し・トンボ）／複数のアートボード ◎／.aiを開く ○（PDF互換で保存された.aiのみ）／PDFを開いて編集 ○／CMYKで作る ○／特色 ○（名前登録方式）／.epsで保存 ○／.epsを開く ○（簡易）／<b>.aiで保存 ×</b>（代替手段あり：PDF＋SVGの二重書き出し。大手代替ソフトでも.ai保存はほぼ不可が共通認識です）。詳しい互換表は右パネル「印刷・互換」にあります。</p>
-    <p style="color:var(--mut);font-size:12px">正直なお知らせ：パスファインダーの合体・型抜き・交差・中マドはブーリアン演算ライブラリによる実演算ですが、「分割／トリム」は近似表現です。画像トレースの高品質モード（VTracer）はWebAssemblyを使うため、対応ブラウザでのみ動作します（使えない環境では簡易モードに切り替わります）。PSDは合成画像（フラット画像）としてのみ読み込めます（レイヤー分離・再編集はできず、レイヤー名のみ保持します。合成画像のないPSDは開けません）。ライセンスの端末登録（2台まで）と月1回のオンライン確認は、現在はこの端末内の記録で判定しており、端末数のサーバー側カウントはライセンスサーバー接続後に有効になります。PDF/X-1a等の厳密な規格準拠や本格分版プレビューは対象外です。Adobe、IllustratorはAdobe Inc.の商標であり、本製品はAdobeとは関係のない独立したソフトです。</p>
+    <p style="color:var(--mut);font-size:12px">正直なお知らせ：パスファインダーの合体・型抜き・交差・中マド・分割・トリムは、すべてブーリアン演算ライブラリによる実演算です。画像トレースの高品質モード（VTracer）はWebAssemblyを使うため、対応ブラウザでのみ動作します（使えない環境では簡易モードに切り替わります）。PSDは合成画像（フラット画像）としてのみ読み込めます（レイヤー分離・再編集はできず、レイヤー名のみ保持します。合成画像のないPSDは開けません）。ライセンスの端末登録（2台まで）と月1回のオンライン確認は、現在はこの端末内の記録で判定しており、端末数のサーバー側カウントはライセンスサーバー接続後に有効になります。PDF/X-1a等の厳密な規格準拠や本格分版プレビューは対象外です。Adobe、IllustratorはAdobe Inc.の商標であり、本製品はAdobeとは関係のない独立したソフトです。</p>
   </div>
   <button class="btn primary" onclick="document.getElementById('productDlg').close()" style="margin-top:10px">閉じる</button>
 </dialog>
@@ -12525,7 +12531,7 @@ function renderAll(){
    <pattern id="pat-hearts" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 20 C4 14 3 8 7 6 C10 4 12 7 12 8 C12 7 14 4 17 6 C21 8 20 14 12 20Z" fill="#ec4899"/></pattern>
    <filter id="f-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="5" stdDeviation="4" flood-opacity="0.3"/></filter>`;
   state.objects.forEach(o=>{if(o.gradient){const g=document.createElementNS(NS,o.gradient.type==="radial"?"radialGradient":"linearGradient");g.id="grad-"+o.id;
-    if(o.gradient.type==="linear"){const a=(o.gradient.angle||0)*Math.PI/180;g.setAttribute("x1",50-50*Math.cos(a)+"%");g.setAttribute("y1",50-50*Math.sin(a)+"%");g.setAttribute("x2",50+50*Math.cos(a)+"%");g.setAttribute("y2",50+50*Math.sin(a)+"%");}
+    if(o.gradient.type==="linear"){const a=(o.gradient.angle||0)*Math.PI/180;g.setAttribute("x1",50-50*Math.cos(a)+"%");g.setAttribute("y1",50+50*Math.sin(a)+"%");g.setAttribute("x2",50+50*Math.cos(a)+"%");g.setAttribute("y2",50-50*Math.sin(a)+"%");} /* BH-L1: 角度の定義を Illustrator と同じ向きに統一（90°＝下→上）。従来は Y 符号が逆で 90°が上→下になっていた */
     o.gradient.stops.forEach(s=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",(s.offset*100)+"%");st.setAttribute("stop-color",s.color);g.appendChild(st);});defs.appendChild(g);}});
   // clip defs
   state.objects.filter(o=>o.clipOf).forEach(o=>{const cp=document.createElementNS(NS,"clipPath");cp.id="clip-"+o.id;defs.appendChild(cp);});
@@ -12711,11 +12717,7 @@ function hitObject(p){
         if(o.type==="line"||o.type==="arc")near=true;
         if(!near&&!o.closed)continue;
       }
-      if((o.fill==="none"||o.fill==null)&&!o.gradient&&!o.pattern&&["rect","ellipse","polygon","star"].includes(o.type)){
-        /* E6: 塗りなし図形は bbox 全体でなく線の近傍のみヒットさせる（内側の空き領域は下のオブジェクトへクリックを透過する。楕円は外接枠の縮小で近似） */
-        const tol=(o.strokeWidth||2)/2+8/state.zoom;
-        if(p.x>b.x+tol&&p.x<b.x+b.w-tol&&p.y>b.y+tol&&p.y<b.y+b.h-tol)continue;
-      }
+      /* BH-H2: 塗りなしの閉じた図形も内側で選択・移動できるようにする（旧 E6 は内側タップを透過させていたため、最初に描いた塗りなし図形が真ん中でつかめなかった）。線の近傍判定は従来どおり bbox 判定より先に返るため競合しない */
       return o;}}
   return null;
 }
@@ -12812,7 +12814,7 @@ vp.addEventListener("pointerdown",e=>{
       if(!(shapeDraft.strokeWidth>0)){shapeDraft.strokeWidth=parseFloat($("pStrokeW").value)||2;}
     }
     state.objects.push(shapeDraft);state.selected=[shapeDraft.id];drag={kind:"shape",start:p0,shift:e.shiftKey};vp.setPointerCapture(e.pointerId);return;}
-  if(t==="text"){const px=p.x,py=p.y;askText("テキスト",txt=>{if(txt===null)return;const o=baseObj("text",{x:px,y:py,text:txt,fontSize:parseFloat($("fSize").value)||36,fontFamily:$("fFamily").value,fontWeight:$("fWeight").value,tracking:parseFloat($("fTracking").value)||0,leading:parseFloat($("fLeading").value)||1.2,align:"start",italic:$("fItalic").checked,underline:$("fUnderline").checked,vertical:$("fVertical").checked,ruby:$("fRuby").value||"",name:"テキスト"});state.objects.push(o);state.selected=[o.id];$("textEdit").value=txt;pushHistory();setTool("select");renderAll();});return;}
+  if(t==="text"){const px=p.x,py=p.y;askText("",txt=>{if(txt===null||!txt.trim())return; /* BH-L6: 空のまま決定しても空の文字オブジェクトを作らない */const o=baseObj("text",{x:px,y:py,text:txt,fontSize:parseFloat($("fSize").value)||36,fontFamily:$("fFamily").value,fontWeight:$("fWeight").value,tracking:parseFloat($("fTracking").value)||0,leading:parseFloat($("fLeading").value)||1.2,align:"start",italic:$("fItalic").checked,underline:$("fUnderline").checked,vertical:$("fVertical").checked,ruby:$("fRuby").value||"",name:"テキスト"});state.objects.push(o);state.selected=[o.id];$("textEdit").value=txt;pushHistory();setTool("select");renderAll();});return;}
   if(t==="eyedropper"){const o=hitObject(p);if(o){["fill","stroke","strokeWidth","opacity","gradient","pattern","dash"].forEach(k=>{selObjs().forEach(s=>s[k]=JSON.parse(JSON.stringify(o[k])));});syncStyleUI(o);pushHistory();renderAll();}return;}
   if(t==="blend"){const o=hitObject(p);if(o){if(!state.blendFirst)state.blendFirst=o.id;else{state.selected=[state.blendFirst,o.id];blendSel();state.blendFirst=null;}}return;}
   if(t==="eraser"){drag={kind:"erase",pts:[{x:p0.x,y:p0.y}],changed:false,lastDone:0};eraseProcess(drag);drawEraserCursor(p0);vp.setPointerCapture(e.pointerId);return;}
@@ -13225,7 +13227,7 @@ function catmullAnchors(pts){if(!pts||!pts.length)return[];if(pts.length<3)retur
     if(i>0)na[i].hIn={x:p1.x-(p3.x-p1.x)/6,y:p1.y-(p3.y-p1.y)/6};}
   return na;}
 let _textCb=null;
-function askText(def,cb,title){_textCb=cb;$("textDlgInput").value=def||"テキスト";const h=$("textDlg").querySelector("h3");if(h)h.textContent=title||"文字を入力";$("textDlg").showModal();setTimeout(()=>$("textDlgInput").focus(),50);}
+function askText(def,cb,title){_textCb=cb;$("textDlgInput").value=def||""; /* BH-L6: 新規入力の初期値は空欄にする（プレースホルダ「テキストを入力」が案内する。そのまま決定しても「テキスト」という文字が置かれない） */ const h=$("textDlg").querySelector("h3");if(h)h.textContent=title||"文字を入力";$("textDlg").showModal();setTimeout(()=>$("textDlgInput").focus(),50);}
 
 /* rulers -> guides */
 let guideDrag=null;
@@ -13298,10 +13300,10 @@ if(_themeMQ){const _onThemeMQ=()=>{if(themeMode==="system")applyTheme();};if(_th
 /* ============ ZOOM ============ */
 /* ============ ZOOM（単一の変換 state.zoom/state.pan を全入力で共有） ============ */
 const ZOOM_MIN=0.05,ZOOM_MAX=32,ZOOM_STEPS=[0.1,0.25,0.5,0.75,1,1.5,2,4,8];
-function clampZoom(z){return Math.min(ZOOM_MAX,Math.max(ZOOM_MIN,z));}
+function clampZoom(z){z=Number(z);if(!isFinite(z))return 1; /* BH-M7: NaN/Infinity のズームは 100% に復旧する（従来は NaN が固定され zoomBy でも回復できなかった） */ return Math.min(ZOOM_MAX,Math.max(ZOOM_MIN,z));}
 let _viewMoved=false; // ユーザーが手動でズーム/パンしたらtrue（自動フィットの割り込み防止と、ヒント開閉時の再フィット判定に使う）
 function setView(z,px,py){state.zoom=clampZoom(z);state.pan.x=px;state.pan.y=py;renderAll();}
-function zoomAtScreen(sx,sy,nz){_viewMoved=true;const cz=clampZoom(nz);const wx=(sx-state.pan.x)/state.zoom,wy=(sy-state.pan.y)/state.zoom;setView(cz,sx-wx*cz,sy-wy*cz);}
+function zoomAtScreen(sx,sy,nz){_viewMoved=true;if(!isFinite(state.zoom))state.zoom=1;if(!isFinite(state.pan.x))state.pan.x=0;if(!isFinite(state.pan.y))state.pan.y=0; /* BH-M7: 既に壊れた表示状態からでも回復できるようにする */ const cz=clampZoom(nz);const wx=(sx-state.pan.x)/state.zoom,wy=(sy-state.pan.y)/state.zoom;setView(cz,sx-wx*cz,sy-wy*cz);}
 function viewCenterWorld(){return{x:(vp.clientWidth/2-state.pan.x)/state.zoom,y:(vp.clientHeight/2-state.pan.y)/state.zoom};}
 function zoomBy(f,centerPt){const c=centerPt||viewCenterWorld();zoomAtScreen(c.x*state.zoom+state.pan.x,c.y*state.zoom+state.pan.y,state.zoom*f);}
 function zoomStep(dir){const cur=state.zoom;let nz=null;
@@ -13376,10 +13378,11 @@ function toHex(c){if(!c||typeof c!=="string")return null;if(c.startsWith("#"))re
 function applyStyleToSel(){selObjs().forEach(o=>{Object.assign(o,curStyle());});}
 ["pFill","pStroke","gType","gAngle","pPattern"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="pFill")$("qFill").value=$(id).value;if(id==="pStroke")$("qStroke").value=$(id).value;applyStyleToSel();renderGradEditor();renderAll();}));
 $("pStrokeW").addEventListener("input",()=>{$("pStrokeWN").value=$("pStrokeW").value;$("qStrokeW").value=$("pStrokeW").value;selObjs().forEach(o=>o.strokeWidth=parseFloat($("pStrokeW").value));renderAll();});
-$("pStrokeWN").addEventListener("input",()=>{$("pStrokeW").value=$("pStrokeWN").value;selObjs().forEach(o=>o.strokeWidth=parseFloat($("pStrokeWN").value)||0);renderAll();});
+$("pStrokeWN").addEventListener("input",()=>{const v=parseFloat($("pStrokeWN").value)||0;const cv=Math.min(1000,Math.max(0,v)); /* BH-L9: 線幅は 0〜1000 にクランプして保存する（負数・巨大値をそのまま保存しない） */ $("pStrokeW").value=Math.min(60,cv);selObjs().forEach(o=>o.strokeWidth=cv);renderAll();});
+$("pStrokeWN").addEventListener("change",()=>{const v=parseFloat($("pStrokeWN").value)||0;const cv=Math.min(1000,Math.max(0,v));if(cv!==v){$("pStrokeWN").value=cv;toast("線幅は 0〜1000 の範囲に収めました（"+v+" → "+cv+"）");}});
 $("qFill").addEventListener("input",()=>{$("pFill").value=$("qFill").value;applyStyleToSel();renderAll();});
 $("qStroke").addEventListener("input",()=>{$("pStroke").value=$("qStroke").value;applyStyleToSel();renderAll();});
-$("qStrokeW").addEventListener("input",()=>{$("pStrokeW").value=$("qStrokeW").value;$("pStrokeWN").value=$("qStrokeW").value;selObjs().forEach(o=>o.strokeWidth=parseFloat($("qStrokeW").value)||0);renderAll();});
+$("qStrokeW").addEventListener("input",()=>{const v=parseFloat($("qStrokeW").value)||0;const cv=Math.min(1000,Math.max(0,v)); /* BH-L9: クイック側の線幅も同じ範囲ガード */ $("pStrokeW").value=Math.min(60,cv);$("pStrokeWN").value=cv;selObjs().forEach(o=>o.strokeWidth=cv);renderAll();});
 $("pOpacity").addEventListener("input",()=>{$("pOpacityVal").textContent=$("pOpacity").value+"%";$("qOpacity").value=$("pOpacity").value;selObjs().forEach(o=>o.opacity=$("pOpacity").value/100);renderAll();});
 $("qOpacity").addEventListener("input",()=>{$("qOpacityVal").textContent=$("qOpacity").value+"%";$("pOpacity").value=$("qOpacity").value;$("pOpacityVal").textContent=$("qOpacity").value+"%";selObjs().forEach(o=>o.opacity=$("qOpacity").value/100);renderAll();});
 ["pLinecap","pDash","pBlendMode"].forEach(id=>$(id).addEventListener("input",()=>{selObjs().forEach(o=>{o.linecap=$("pLinecap").value;o.dash=$("pDash").value;o.blendMode=$("pBlendMode").value;});renderAll();}));
@@ -13477,11 +13480,13 @@ function toastAction(m,label,fn,ms){const t=$("toast");if(!t)return;const s=$("t
   const tc=$("toastClose");if(tc)tc.hidden=false;
   t.classList.add("show");clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>hideToast(),ms||5000);}
 (function(){const sh=$("toastShade");if(sh)sh.addEventListener("pointerdown",e=>{e.preventDefault();hideToast();});
+  /* BH-H1: アクション付きヒント表示中にトースト外を操作したら、ヒントを閉じるだけでイベントは止めない（連続描画で1回おきに無反応になる問題の修正） */
+  document.addEventListener("pointerdown",e=>{const t=$("toast"),s2=$("toastShade");if(t&&s2&&!s2.hidden&&t.classList.contains("show")&&!(e.target&&e.target.closest&&e.target.closest("#toast")))hideToast();},true);
   const tc=$("toastClose");if(tc)tc.addEventListener("click",()=>hideToast());
   const tt=$("toast");if(tt)tt.addEventListener("pointerdown",e=>{if(e.target===tt||e.target.id==="toastMsg")hideToast();});})();
 function askConfirm(m,cb){const d=document.createElement("dialog");d.innerHTML=`<p style="line-height:1.7">${esc(m)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="no">キャンセル</button><button class="btn primary" data-a="ok">OK</button></div>`;document.body.appendChild(d);d.querySelector('[data-a="no"]').addEventListener("click",()=>d.close());d.querySelector('[data-a="ok"]').addEventListener("click",()=>{d.close();if(cb)cb();});d.addEventListener("close",()=>d.remove());d.showModal();}
 function clearSelection(){state.selected=[];renderAll();}
-function updateCtxBar(){const bar=$("ctxBar");if(!bar)return;bar.classList.toggle("show",state.selected.length>0);const c=$("ctxCount");if(c)c.textContent=state.selected.length+"個 選択中";document.body.classList.toggle("sel-active",state.selected.length>0);document.body.classList.toggle("dragging",typeof drag!=="undefined"&&!!drag);}
+function updateCtxBar(){const bar=$("ctxBar");if(!bar)return;const wasShown=bar.classList.contains("show");bar.classList.toggle("show",state.selected.length>0);if(!wasShown&&state.selected.length>0)bar.scrollLeft=0; /* BH-M5: 表示開始時はスクロール位置を先頭に戻す */const c=$("ctxCount");if(c)c.textContent=state.selected.length+"個 選択中";document.body.classList.toggle("sel-active",state.selected.length>0);document.body.classList.toggle("dragging",typeof drag!=="undefined"&&!!drag);}
 function openCtxMore(){openTab("layers");document.body.classList.toggle("panel-open",$("panel").classList.contains("open"));syncFabLabel();}
 /* ===== AUTOSAVE（下書きはこの端末のブラウザ内にのみ保存） ===== */
 const DRAFT_KEY="vectorKobo.draft.v1";let _draftTimer=null;
@@ -13668,9 +13673,9 @@ function toggleHideSel(){selObjs().forEach(o=>o.visible=false);state.selected=[]
 function transformSel(kind){selObjs().forEach(o=>{if(kind==="flipH")o.scaleX=(o.scaleX||1)*-1;if(kind==="flipV")o.scaleY=(o.scaleY||1)*-1;if(kind==="rot90")o.rotation=(o.rotation||0)+90;if(kind==="rot-90")o.rotation=(o.rotation||0)-90;if(kind==="big"){o.scaleX=(o.scaleX||1)*1.2;o.scaleY=(o.scaleY||1)*1.2;}if(kind==="small"){o.scaleX=(o.scaleX||1)*0.8;o.scaleY=(o.scaleY||1)*0.8;}});pushHistory();renderAll();}
 
 /* align / distribute */
-function alignSel(mode){const s=selObjs();if(s.length<2)return;const boxes=s.map(bbox);
+function alignSel(mode){const s=selObjs();if(!s.length)return;const basis=($("alignBasis")||{}).value||"selection";if(s.length<2&&basis==="selection")return; /* BH-M3: 単一選択でもアートボード／キー基準の整列は実行する（選択範囲基準のみ単一では無意味なので従来どおり） */ const boxes=s.map(bbox);
   /* E5: 整列の基準（選択範囲／アートボード／キーオブジェクト＝最後に選んだもの） */
-  const basis=($("alignBasis")||{}).value||"selection";let X1,X2,Y1,Y2;
+  let X1,X2,Y1,Y2;
   if(basis==="board"){const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0];X1=b.x;X2=b.x+b.w;Y1=b.y;Y2=b.y+b.h;}
   else if(basis==="key"){const key=state.objects.find(o=>o.id===state.selected[state.selected.length-1])||s[s.length-1];const kb=bbox(key);X1=kb.x;X2=kb.x+kb.w;Y1=kb.y;Y2=kb.y+kb.h;}
   else{X1=Math.min(...boxes.map(b=>b.x));X2=Math.max(...boxes.map(b=>b.x+b.w));Y1=Math.min(...boxes.map(b=>b.y));Y2=Math.max(...boxes.map(b=>b.y+b.h));}
@@ -13728,7 +13733,7 @@ function doOutlineSel(){const targets=selObjs();const texts=targets.filter(o=>o.
 } /* K3: アウトライン化でも頂点数を保持（多角形→四角形化を防止）。customD を残すと点編集が描画に反映されない問題も同時に解消 */
 function expandSel(){selObjs().forEach(o=>{if(o.gradient){o.fill=o.gradient.stops[0].color;o.gradient=null;}});pushHistory();renderAll();}
 function blendSel(){const s=selObjs();if(s.length!==2)return notify("ブレンドは図形をちょうど2つ選択してください");const [a,b]=s;const steps=parseInt($("blendSteps").value)||8;const ba=bbox(a),bb=bbox(b);const news=[];
-  for(let i=1;i<steps;i++){const f=i/steps;const n=JSON.parse(JSON.stringify(a));n.id=nid();n.name="ブレンド "+i+"/"+steps;
+  for(let i=1;i<=steps;i++){const f=i/(steps+1);const n=JSON.parse(JSON.stringify(a));n.id=nid();n.name="ブレンド "+i+"/"+steps; /* BH-L2: 段数どおりの中間オブジェクト数にする（従来は steps-1 個だった） */
     const nb={x:ba.x+(bb.x-ba.x)*f,y:ba.y+(bb.y-ba.y)*f,w:ba.w+(bb.w-ba.w)*f,h:ba.h+(bb.h-ba.h)*f};
     // color lerp
     const ca=toHex(a.fill),cb=toHex(b.fill);if(ca&&cb)n.fill=lerpColor(ca,cb,f);
@@ -13896,7 +13901,9 @@ function expFileName(ext,board){const doc=docs.find(d=>d.id===activeDocId);const
   const d=new Date();const p=n=>String(n).padStart(2,"0");const ts=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes());
   return dn+"_"+bn+"_"+ts+"."+ext;}
 function saveExpMem(patch){try{const cur=JSON.parse(localStorage.getItem("vectorKobo.export")||"{}");localStorage.setItem("vectorKobo.export",JSON.stringify(Object.assign(cur,patch)));}catch(e){}} /* E4: 書き出し設定の記憶 */
-function exportFile(kind){if(!requireLicense("書き出し"))return;saveExpMem({kind});
+/* BH-M6: 書き出し前に Infinity/NaN を検出する（黙って不正なデータを出さない） */
+function findNonFiniteObjects(){const bad=[];const walk=(v,d)=>{if(d>10)return false;if(typeof v==="number")return !Number.isFinite(v);if(Array.isArray(v))return v.some(x=>walk(x,d+1));if(v&&typeof v==="object")return Object.keys(v).some(k=>walk(v[k],d+1));return false;};state.objects.forEach(o=>{if(walk(o,0))bad.push(o.name||o.type||"オブジェクト");});return bad;}
+function exportFile(kind){if(!requireLicense("書き出し"))return;const bad= findNonFiniteObjects();if(bad.length){notify("書き出しを中止しました。次のオブジェクトに異常な数値（無限大・非数）が含まれています："+bad.slice(0,5).join("、")+"。位置や大きさの数値を確認して直してから、もう一度書き出してください。");return;}saveExpMem({kind});
   if(($("expScope")||{}).value==="all"&&state.boards.length>1){exportAllBoards(kind);return;} /* E4: 全ボード一括書き出し */
   const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0];
   exportBoardFile(kind,b,buildExportSVG(),false);
@@ -13905,6 +13912,13 @@ function exportAllBoards(kind){const cur=state.activeBoard;const list=state.boar
   const next=()=>{if(i>=list.length){state.activeBoard=cur;toast("全ボード（"+list.length+"件）を書き出しました");return;}
     const b=list[i++];state.activeBoard=b.id;exportBoardFile(kind,b,buildExportSVG(),true);setTimeout(next,400);};
   next();}
+/* BH-M4: PNG に dpi メタデータ（pHYs チャンク）を埋め込むための CRC32 と挿入処理（従来は pHYs がなく、300dpi指定でも印刷ソフトで72dpi扱いになっていた） */
+const _crcTable=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function _crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=_crcTable[(c^u8[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function pngWithDpi(blob,dpi){return blob.arrayBuffer().then(buf=>{const src=new Uint8Array(buf);if(src.length<33||src[1]!==0x50)return blob;
+  const ppm=Math.max(1,Math.round(dpi/0.0254));const data=new Uint8Array(9);const dv=new DataView(data.buffer);dv.setUint32(0,ppm);dv.setUint32(4,ppm);data[8]=1;
+  const chunk=new Uint8Array(21);const cdv=new DataView(chunk.buffer);cdv.setUint32(0,9);chunk.set([0x70,0x48,0x59,0x73],4);chunk.set(data,8);cdv.setUint32(17,_crc32(chunk.subarray(4,17)));
+  const out=new Uint8Array(src.length+21);out.set(src.subarray(0,33),0);out.set(chunk,33);out.set(src.subarray(33),54);return new Blob([out],{type:"image/png"});}).catch(()=>blob);}
 function exportBoardFile(kind,b,svg,quiet){if(!b)return;
   const sizeNote="実寸 約 "+(b.w*25.4/96).toFixed(1)+" × "+(b.h*25.4/96).toFixed(1)+" mm";
   if(kind==="svg"){download(expFileName("svg",b),new Blob([svg],{type:"image/svg+xml"}));if(!quiet){toast("SVGを書き出しました（"+sizeNote+"／ベクターのまま保存されます）");licenseExportNote();}return;}
@@ -13914,14 +13928,14 @@ function exportBoardFile(kind,b,svg,quiet){if(!b)return;
   scale=Math.min(scale,12000/Math.max(b.w,b.h));
   const outW=Math.max(1,Math.round(b.w*scale)),outH=Math.max(1,Math.round(b.h*scale));
   const go=()=>{const img=new Image();const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
-    img.onload=()=>{const cv=document.createElement("canvas");cv.width=outW;cv.height=outH;const ctx=cv.getContext("2d");if(kind==="jpg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);}ctx.drawImage(img,0,0,cv.width,cv.height);cv.toBlob(bl=>{download(expFileName(kind,b),bl);if(!quiet){toast(kind.toUpperCase()+"を書き出しました（"+cv.width+"×"+cv.height+"px／"+sizeNote+"）");licenseExportNote();}},"image/"+(kind==="jpg"?"jpeg":"png"),0.92);URL.revokeObjectURL(url);};
+    img.onload=()=>{const cv=document.createElement("canvas");cv.width=outW;cv.height=outH;const ctx=cv.getContext("2d");if(kind==="jpg"){ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);}ctx.drawImage(img,0,0,cv.width,cv.height);cv.toBlob(bl=>{const done=fb=>{download(expFileName(kind,b),fb);if(!quiet){toast(kind.toUpperCase()+"を書き出しました（"+cv.width+"×"+cv.height+"px／"+sizeNote+"）");licenseExportNote();}};if(kind==="png"&&bl)pngWithDpi(bl,scale*96).then(done);else done(bl);},"image/"+(kind==="jpg"?"jpeg":"png"),0.92);URL.revokeObjectURL(url);};
     img.onerror=()=>toast("書き出しに失敗しました（画像化できませんでした）");
     img.src=url;};
   /* B4: 短辺が極端に小さい場合は、書き出す前に px 数を示して確認する */
   if(Math.min(outW,outH)<240&&!quiet){toastAction("書き出しサイズは "+outW+"×"+outH+" px です。短辺が小さいため、粗く見える場合があります","このまま書き出す",go);return;}
   go();
 }
-function copySvgCode(){if(!requireLicense("SVGコードのコピー"))return;navigator.clipboard&&navigator.clipboard.writeText(buildExportSVG()).then(()=>notify("SVGコードをコピーしました"));}
+function copySvgCode(){if(!requireLicense("SVGコードのコピー"))return;const bad=findNonFiniteObjects();if(bad.length){notify("コピーを中止しました。異常な数値（無限大・非数）を含むオブジェクトがあります："+bad.slice(0,5).join("、"));return;}navigator.clipboard&&navigator.clipboard.writeText(buildExportSVG()).then(()=>notify("SVGコードをコピーしました"));}
 function saveProject(){if(!requireLicense("プロジェクト保存"))return false;download("vector-project.json",new Blob([JSON.stringify({boards:state.boards,layers:state.layers,objects:state.objects,guides:state.guides,uid},null,2)],{type:"application/json"}));return true;}
 $("loadProj").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(!checkImportSize(f,"プロジェクトファイル")){e.target.value="";return;}f.text().then(t=>{let d;try{d=JSON.parse(t);}catch(err){toast("プロジェクトファイルを読み込めませんでした");return;}if(!d||!Array.isArray(d.boards)||!Array.isArray(d.layers)||!Array.isArray(d.objects)){toast("プロジェクトの形式が正しくありません");return;}
   const data=normalizeDocData(d);data.objects.forEach(o=>{if(o.svgInner)o.svgInner=sanitizeSvgInnerString(o.svgInner);});if(d.uid)uid=Math.max(uid,d.uid);
@@ -14286,7 +14300,10 @@ function objSegments(o){
   if(o.type==="compound"){const out=[];(o.childrenD||[]).forEach(d=>{parsePathD(d).forEach(sp=>out.push({anchors:bakeAnchors(o,sp.anchors),closed:sp.closed}));});return out;}
   return[];
 }
-function segmentsToD(segs){return segs.map(sp=>{const a=sp.anchors;if(!a.length)return"";let d=`M ${r2(a[0].x)} ${r2(a[0].y)}`;for(let i=1;i<a.length;i++){const p=a[i-1],c=a[i];if(p.hOut||c.hIn)d+=` C ${r2(p.hOut?p.hOut.x:p.x)} ${r2(p.hOut?p.hOut.y:p.y)}, ${r2(c.hIn?c.hIn.x:c.x)} ${r2(c.hIn?c.hIn.y:c.y)}, ${r2(c.x)} ${r2(c.y)}`;else d+=` L ${r2(c.x)} ${r2(c.y)}`;}if(sp.closed)d+=" Z";return d;}).join(" ");}
+function segmentsToD(segs){return segs.map(sp=>{const a=sp.anchors;if(!a.length)return"";let d=`M ${r2(a[0].x)} ${r2(a[0].y)}`;for(let i=1;i<a.length;i++){const p=a[i-1],c=a[i];if(p.hOut||c.hIn)d+=` C ${r2(p.hOut?p.hOut.x:p.x)} ${r2(p.hOut?p.hOut.y:p.y)}, ${r2(c.hIn?c.hIn.x:c.x)} ${r2(c.hIn?c.hIn.y:c.y)}, ${r2(c.x)} ${r2(c.y)}`;else d+=` L ${r2(c.x)} ${r2(c.y)}`;}
+  /* BH-X1: 閉じたパスは最終アンカー→始点の区間もハンドル付き曲線で結ぶ。従来は Z の直線で閉じていたため、楕円など曲線図形を複合パス化すると1区間だけ直線になり輪郭が一部いびつに描かれていた */
+  if(sp.closed&&a.length>1){const p=a[a.length-1],c=a[0];if(p.hOut||c.hIn)d+=` C ${r2(p.hOut?p.hOut.x:p.x)} ${r2(p.hOut?p.hOut.y:p.y)}, ${r2(c.hIn?c.hIn.x:c.x)} ${r2(c.hIn?c.hIn.y:c.y)}, ${r2(c.x)} ${r2(c.y)}`;}
+  if(sp.closed)d+=" Z";return d;}).join(" ");}
 function r2(v){return Math.round((+v||0)*100)/100;}
 /* ---- SVG path parser (import / compound) ---- */
 function parsePathD(d){
@@ -14335,10 +14352,12 @@ function arcToCubics(x1,y1,rx,ry,laf,swf,x2,y2){
 }
 
 /* ============ SVG EXPORT（モデルから生成：レイヤー名・ID・名前を保持） ============ */
-const PATTERN_DEFS=`<pattern id="pat-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#334155"/></pattern><pattern id="pat-stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" fill="#334155"/></pattern><pattern id="pat-checker" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e2e8f0"/><rect width="10" height="10" fill="#334155"/><rect x="10" y="10" width="10" height="10" fill="#334155"/></pattern><pattern id="pat-cross" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M8 2 V14 M2 8 H14" stroke="#334155" stroke-width="2.5"/></pattern><pattern id="pat-hearts" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 20 C4 14 3 8 7 6 C10 4 12 7 12 8 C12 7 14 4 17 6 C21 8 20 14 12 20Z" fill="#ec4899"/></pattern>`;
+const PATTERN_DEF_MAP={"pat-dots":`<pattern id="pat-dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#334155"/></pattern>`,"pat-stripes":`<pattern id="pat-stripes" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="14" fill="#334155"/></pattern>`,"pat-checker":`<pattern id="pat-checker" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#e2e8f0"/><rect width="10" height="10" fill="#334155"/><rect x="10" y="10" width="10" height="10" fill="#334155"/></pattern>`,"pat-cross":`<pattern id="pat-cross" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M8 2 V14 M2 8 H14" stroke="#334155" stroke-width="2.5"/></pattern>`,"pat-hearts":`<pattern id="pat-hearts" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 20 C4 14 3 8 7 6 C10 4 12 7 12 8 C12 7 14 4 17 6 C21 8 20 14 12 20Z" fill="#ec4899"/></pattern>`};
+/* BH-L3: 書き出しには、実際に使っているパターンの定義だけを含める（従来は未使用の5種が常時同梱されていた） */
+function usedPatternDefs(objs){const used=new Set();(objs||[]).forEach(o=>{if(o&&o.pattern)used.add("pat-"+o.pattern);});return Object.keys(PATTERN_DEF_MAP).filter(k=>used.has(k)).map(k=>PATTERN_DEF_MAP[k]).join("");}
 function gradDefMarkup(o){const g=o.gradient;if(!g)return"";const stops=g.stops.map(s=>`<stop offset="${Math.round(s.offset*100)}%" stop-color="${s.color}"/>`).join("");
   if(g.type==="radial")return `<radialGradient id="grad-${o.id}">${stops}</radialGradient>`;
-  const a=(g.angle||0)*Math.PI/180;return `<linearGradient id="grad-${o.id}" x1="${50-50*Math.cos(a)}%" y1="${50-50*Math.sin(a)}%" x2="${50+50*Math.cos(a)}%" y2="${50+50*Math.sin(a)}%">${stops}</linearGradient>`;}
+  const a=(g.angle||0)*Math.PI/180;return `<linearGradient id="grad-${o.id}" x1="${50-50*Math.cos(a)}%" y1="${50+50*Math.sin(a)}%" x2="${50+50*Math.cos(a)}%" y2="${50-50*Math.sin(a)}%">${stops}</linearGradient>`;} /* BH-L1: 書き出しも画面表示と同じ角度定義（Illustrator準拠）に統一 */
 function svgPaint(o){
   let fill,extra="";
   if(o.spotFill){fill=spotAltHex(o.spotFill);extra+=` data-spot-fill="${esc(o.spotFill)}"`;}
@@ -14381,7 +14400,7 @@ function svgMarkupFor(o,defs){
 }
 function buildExportSVG(){
   const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0];
-  const defs=[PATTERN_DEFS,`<filter id="f-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="5" stdDeviation="4" flood-opacity="0.3"/></filter>`];
+  const defs=[usedPatternDefs(state.objects.filter(o=>!o._isClipSrc&&(o.board===b.id||!o.board))),`<filter id="f-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="5" stdDeviation="4" flood-opacity="0.3"/></filter>`];
   const layerOrder={};state.layers.forEach((l,i)=>layerOrder[l.id]=i);
   const objs=state.objects.filter(o=>!o._isClipSrc&&(o.board===b.id||!o.board)).sort((a2,b2)=>(layerOrder[a2.layer]??0)-(layerOrder[b2.layer]??0));
   const byLayer={};objs.forEach(o=>{const k=o.layer||"_root";(byLayer[k]=byLayer[k]||[]).push(o);});
@@ -14431,8 +14450,9 @@ function importParsedSVG(text,srcName){
   function ensureLayer(key,name){if(layerByKey[key])return layerByKey[key];const l={id:"l"+Date.now()+"-"+layers.length+"-"+Math.floor(Math.random()*999),name:name||("レイヤー "+(layers.length+1)),visible:true,locked:false};layers.push(l);layerByKey[key]=l;return l;}
   const baseLayer=ensureLayer("_base","レイヤー 1");
   const objects=[];const usedIds=new Set();
-  function mk(type,props,layer){const o=Object.assign({id:nid(),type,layer:layer.id,board:"b1",visible:true,locked:false,group:null,compound:false,clipOf:null,name:type,rotation:0,shear:0,scaleX:1,scaleY:1,cmykFill:null,spotFill:null,spotStroke:null,overprint:false,fill:"#000000",stroke:"none",strokeWidth:0,opacity:1,linecap:"round",dash:"",blendMode:"normal",shadow:false,gradient:null,pattern:""},props||{});
-    if(props&&props._wantId&&!usedIds.has(props._wantId)){o.id=props._wantId;usedIds.add(o.id);}return o;}
+  let curImportLayer=baseLayer; /* BH-H3: walk が処理中のレイヤーを保持する。従来は mk の第3引数（layer）が呼び出し側から渡されず、layer.id の参照で例外になり SVG の編集取り込みが全件失敗していた */
+  function mk(type,props,layer){const o=Object.assign({id:nid(),type,layer:(layer||curImportLayer).id,board:"b1",visible:true,locked:false,group:null,compound:false,clipOf:null,name:type,rotation:0,shear:0,scaleX:1,scaleY:1,cmykFill:null,spotFill:null,spotStroke:null,overprint:false,fill:"#000000",stroke:"none",strokeWidth:0,opacity:1,linecap:"round",dash:"",blendMode:"normal",shadow:false,gradient:null,pattern:""},props||{});
+    if(props&&props._wantId&&!usedIds.has(props._wantId)){o.id=props._wantId;usedIds.add(o.id);}delete o._wantId;return o;}
   function applyPaint(o,p){
     const fill=p.fill,stroke=p.stroke;
     if(fill!=null){const gm=/^url\(#([^)]+)\)$/.exec(String(fill).trim());if(gm&&grads[gm[1]]){o.gradient=JSON.parse(JSON.stringify(grads[gm[1]]));o.fill="#000000";}else if(fill==="none")o.fill="none";else o.fill=fill;}
@@ -14447,6 +14467,7 @@ function importParsedSVG(text,srcName){
   function bakePath(sp,mat){return{anchors:sp.anchors.map(a=>{const pt=matPt(mat,a.x,a.y);const r={x:pt.x,y:pt.y};if(a.hIn){const q=matPt(mat,a.hIn.x,a.hIn.y);r.hIn={x:q.x,y:q.y};}if(a.hOut){const q=matPt(mat,a.hOut.x,a.hOut.y);r.hOut={x:q.x,y:q.y};}return r;}),closed:sp.closed};}
   function walk(node,mat,layer){
     [...node.children].forEach(ch=>{
+      curImportLayer=layer; /* BH-H3: この要素のオブジェクトが属するレイヤーを mk に伝える */
       const tag=ch.tagName.toLowerCase();
       if(tag==="defs"||tag==="title"||tag==="desc"||tag==="metadata")return;
       const local=parseTransformAttr(ch.getAttribute&&ch.getAttribute("transform"));
@@ -14558,7 +14579,7 @@ async function buildPDF(){
       const cx=(bboxO.x+bboxO.w/2-b.x+bleedPx)*S,cy=PH-(bboxO.y+bboxO.h/2-b.y+bleedPx)*S;
       const half=Math.hypot(bboxO.w,bboxO.h)/2*S||1;let shBody;
       if(g.type==="radial"){shBody=`<< /ShadingType 3 /ColorSpace /${cmykMode?"DeviceCMYK":"DeviceRGB"} /Coords [${f3(cx)} ${f3(cy)} 0 ${f3(cx)} ${f3(cy)} ${f3(half)}] /Function ${fnNum} 0 R /Extend [true true] >>`;}
-      else{const a=(g.angle||0)*Math.PI/180,dx=Math.cos(a)*half,dy=-Math.sin(a)*half;shBody=`<< /ShadingType 2 /ColorSpace /${cmykMode?"DeviceCMYK":"DeviceRGB"} /Coords [${f3(cx-dx)} ${f3(cy-dy)} ${f3(cx+dx)} ${f3(cy+dy)}] /Function ${fnNum} 0 R /Extend [true true] >>`;}
+      else{const a=(g.angle||0)*Math.PI/180,dx=Math.cos(a)*half,dy=Math.sin(a)*half;shBody=`<< /ShadingType 2 /ColorSpace /${cmykMode?"DeviceCMYK":"DeviceRGB"} /Coords [${f3(cx-dx)} ${f3(cy-dy)} ${f3(cx+dx)} ${f3(cy+dy)}] /Function ${fnNum} 0 R /Extend [true true] >>`;} /* BH-L1: PDF（y上向き座標）でも角度定義を Illustrator 準拠に統一 */
       const shNum=push(shBody);const nm="Ptn"+(Object.keys(res.Pattern).length+1);
       res.Pattern["sh"+o.id]=nm;res.Pattern[nm]=push(`<< /Type /Pattern /PatternType 2 /Shading ${shNum} 0 R >>`);}
       return res.Pattern["sh"+o.id];}
@@ -14853,7 +14874,7 @@ function inputDialog(title,fields,cb){const d=document.createElement("dialog");d
 /* ============ LICENSE（購入ID登録・フィンガープリント） ============ */
 const LIC_KEY="vectorKobo.license.v1";
 function licenseChecksum(payload){const chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";let sum=0;const s="VK"+payload;for(let i=0;i<s.length;i++)sum+=s.charCodeAt(i)*(i+1);return chars[sum%36];}
-function validateLicenseKey(key){const k=(key||"").trim().toUpperCase();
+function validateLicenseKey(key){if(typeof key!=="string")return false; /* BH-L8: 文字列以外は例外でなく false を返す */ const k=key.trim().toUpperCase();
   if(/^VK-FB(0[1-9]|1[0-9]|20)$/.test(k))return true; /* G9: フィードバック用コード（VK-FB01〜VK-FB20）でも登録できる */
   const m=/^VK-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9])$/.exec(k);if(!m)return false;return licenseChecksum(m[1]+m[2]+m[3])===m[4];}
 function getLicense(){try{return JSON.parse(localStorage.getItem(LIC_KEY)||"null");}catch(e){return null;}}
@@ -14878,7 +14899,7 @@ function licenseCheckState(l){if(!l||!l.id||!Array.isArray(l.devices))return nul
   const next=(dev.lastCheckedAt||dev.registeredAt||0)+LIC_CHECK_INTERVAL_DAYS*86400000;return{state:Date.now()>next?"check-needed":"ok",dev,next};}
 function licFmtDate(ts){if(!ts)return "—";const d=new Date(ts);return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();}
 function licenseComment(){const l=getLicense();const id=l&&l.id?l.id:"UNREGISTERED-TRIAL";const nm=l&&l.name?(" / "+String(l.name).replace(/-->/g,"")):"";return `<!-- CURVELIA | Purchaser-ID: ${id}${nm} | Licensed copy. Redistribution is prohibited by the license terms. -->`;}
-function maskLicense(id){if(!id)return"";if(/^VK-FB/i.test(id))return id;return id.slice(0,7)+"••••-••••-"+id.slice(-1);}
+function maskLicense(id){if(id==null||id==="")return"";id=String(id); /* BH-L7: 保存値の id が数値型など文字列でなくても起動が止まらないよう型を寄せる */ if(/^VK-FB/i.test(id))return id;return id.slice(0,7)+"••••-••••-"+id.slice(-1);}
 function refreshLicenseUI(){const l=getLicense();if(l&&l.id)ensureLicenseDevices(l);const st=$("licStatus");if(st)st.textContent="現在の登録状況："+(l&&l.id?("登録済み（購入ID: "+maskLicense(l.id)+(l.name?"／"+l.name:"")+"）"+licenseDeviceSummary(l)):"未登録（試用モード）");const bar=$("licenseBar");if(bar&&l&&l.id)bar.hidden=true;try{applyExportLockUI();}catch(e){}}
 function licenseDeviceSummary(l){if(!l||!Array.isArray(l.devices))return "";const cs=licenseCheckState(l);let s="／登録端末 "+l.devices.length+"/"+LIC_MAX_DEVICES+"台";if(cs&&cs.state==="check-needed")s+="・月1回のオンライン確認が必要です";else if(cs&&cs.state==="unregistered-device")s+="・この端末は未登録";return s;}
 function openLicenseDialog(){const l=getLicense();if(l){$("licKey").value=l.id||"";$("licName").value=l.name||"";const mine=(l.devices||[]).find(d=>d.devId===getDeviceId());$("licDevName").value=mine?mine.devName:"";}if(!$("licDevName").value)$("licDevName").value=defaultDeviceName();$("licDevId").textContent=getDeviceId();$("licMsg").textContent="";$("licenseDlg").showModal();}
@@ -14982,6 +15003,57 @@ function pathfinderGo(op){
       if(failed){notify("パスファインダーの演算に失敗しました。元の図形はそのまま残しています。形を少しずらしてから、もう一度お試しください。");return;}
       notify(({unite:"合体できる図形がありませんでした",minus:"前面の図形で完全に切り取られてしまうため、実行しませんでした",intersect:"重なっている部分がないため、交差を作成できませんでした",exclude:"中マドの結果が空になる（図形同士が完全に重なっている等）ため、実行しませんでした"})[op]+"（元の図形はそのまま残しています）");return;
     }
+  }
+  /* BH-M1/M2: 「分割」「トリム」も Clipper で実演算する（従来はグループ化＋改名のみで実質未実装だった） */
+  if(op==="divide"||op==="trim"){
+    const s=selObjs().filter(o=>o.type!=="text"&&o.type!=="image"&&o.type!=="svgImport");
+    if(s.length<2)return notify("図形を2つ以上選択してください");
+    let geos=null;try{geos=s.map(clipPathsOf);}catch(e){geos=null;}
+    if(window.ClipperLib&&geos&&geos.every(g=>g)){
+      const CL=window.ClipperLib;
+      const areaOf=ps=>ps.reduce((a,p)=>a+Math.abs(CL.Clipper.Area(p)),0);
+      const sameArea=(a,b)=>Math.abs(areaOf(a)-areaOf(b))<=Math.max(PF_SCALE*PF_SCALE,areaOf(a)*0.001);
+      const mkResult=(src,ps,name)=>{const c={...baseObj("compound",{name}),childrenD:ps.map(p=>"M "+p.map(q=>r2(q.X/PF_SCALE)+" "+r2(q.Y/PF_SCALE)).join(" L ")+" Z"),fill:src.fill,gradient:src.gradient,stroke:src.stroke,strokeWidth:src.strokeWidth,spotFill:src.spotFill,cmykFill:src.cmykFill};c.layer=src.layer;c.board=src.board;return c;};
+      const must=(op2,a,b)=>{const r=clipBool(op2,a,b);if(r===null)throw new Error("clip failed");return r;};
+      try{
+        if(op==="trim"){
+          const news=[];const removeIds=new Set();let changed=false;
+          for(let i=0;i<s.length;i++){
+            const above=geos.slice(i+1).flat(); /* 配列の後方＝前面の図形で隠れる部分を除去する */
+            if(!above.length)continue;
+            const r=must("minus",geos[i],above);
+            if(!r.length){removeIds.add(s[i].id);changed=true;continue;} /* 前面に完全に隠れる図形は実際に取り除く */
+            if(sameArea(r,geos[i]))continue; /* 重なりなし：元の図形をそのまま残す */
+            removeIds.add(s[i].id);news.push(mkResult(s[i],r,(s[i].name||"図形")+"（トリム）"));changed=true;
+          }
+          if(!changed){notify("トリムできる重なりがありませんでした（元の図形はそのまま残しています）");return;}
+          state.objects=state.objects.filter(o=>!removeIds.has(o.id));state.objects.push(...news);
+          state.selected=news.map(n=>n.id);pushHistory();renderAll();toast("トリムしました（背面の隠れ部分を実際に除去しました）");return;
+        }
+        /* divide: 重なりを原子セルに分解し、各セルは最も前面の図形の見た目を引き継ぐ */
+        let cells=[];let anyInter=false;
+        for(let i=0;i<s.length;i++){
+          let remaining=geos[i];const next=[];
+          for(const cell of cells){
+            const inter=must("intersect",remaining,cell.paths);
+            if(inter.length){anyInter=true;
+              const rest=must("minus",cell.paths,remaining);
+              if(rest.length)next.push({paths:rest,src:cell.src});
+              next.push({paths:inter,src:s[i]});
+              remaining=must("minus",remaining,cell.paths);
+              if(!remaining.length)break;
+            }else next.push(cell);
+          }
+          cells=next;
+          if(remaining.length)cells.push({paths:remaining,src:s[i]});
+        }
+        if(!anyInter||!cells.length){notify("分割できる重なりがありませんでした（元の図形はそのまま残しています）");return;}
+        const news=cells.map(cell=>mkResult(cell.src,cell.paths,(cell.src.name||"図形")+"（分割）"));
+        state.objects=state.objects.filter(o=>!s.includes(o));state.objects.push(...news);
+        state.selected=news.map(n=>n.id);pushHistory();renderAll();toast("分割しました（"+news.length+" 個の図形に切り分けました）");return;
+      }catch(e){notify("パスファインダーの演算に失敗しました。元の図形はそのまま残しています。形を少しずらしてから、もう一度お試しください。");return;}
+    }
+    notify("この環境では「"+(op==="divide"?"分割":"トリム")+"」を実行できませんでした（元の図形はそのまま残しています）");return;
   }
   pathfinder(op);
 }
