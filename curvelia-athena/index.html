@@ -139,6 +139,27 @@ body.fs-s{font-size:13.5px} body.fs-l{font-size:17.5px}
 .cta-fixed{display:block;width:100%;text-align:left;background:linear-gradient(120deg,#fff3e2,#e9f6f1);border:2px solid var(--sun);border-radius:14px;padding:13px 15px;cursor:pointer;margin-top:12px;color:var(--ink)}
 .cta-fixed .big{font-weight:800;font-size:15.5px;display:block}
 .cta-fixed .small{font-size:12.5px;color:var(--ink2)}
+.cta-wish{display:block;width:100%;text-align:left;background:linear-gradient(120deg,#fdeee8,#fff3e2);border:2px solid var(--coral);border-radius:14px;padding:13px 15px;cursor:pointer;margin-top:10px;color:var(--ink)}
+.cta-wish .big{font-weight:800;font-size:15.5px;display:block}
+.cta-wish .small{font-size:12.5px;color:var(--ink2)}
+html[data-theme="dark"] .cta-wish{background:linear-gradient(120deg,#33211c,#2c2410)}
+@media (prefers-color-scheme:dark){ .cta-wish{background:linear-gradient(120deg,#33211c,#2c2410)} html[data-theme="light"] .cta-wish{background:linear-gradient(120deg,#fdeee8,#fff3e2)} }
+.wish-form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);margin-bottom:16px}
+.wish-form label{font-weight:700;font-size:14px;display:block;margin:12px 0 5px}
+.wish-form label:first-child{margin-top:0}
+.wish-form select,.wish-form input[type="text"],.wish-form textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);min-height:44px}
+.wish-form textarea{min-height:110px;resize:vertical;line-height:1.6}
+.wish-form select:focus,.wish-form input:focus,.wish-form textarea:focus{outline:none;border-color:var(--teal)}
+.form-err{display:none;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px}
+.form-ok{display:none;background:var(--chip);border:1px solid var(--teal);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px;font-weight:600}
+.wish-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px}
+.wish-item .w-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.wish-type{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff;background:var(--coral)}
+.wish-type.t-feature{background:#0e7a6d}.wish-type.t-hard{background:#9a6a00}.wish-type.t-bug{background:#b3261e}.wish-type.t-other{background:#5f7168}
+.wish-item .w-title{font-weight:800;font-size:15px}
+.wish-item .w-body{white-space:pre-wrap;word-break:break-word;font-size:14px}
+.wish-item .w-meta{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.wish-item .w-at{font-size:12px;color:var(--ink2)}
 .purpose-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-bottom:14px}
 .purpose-btn{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 12px;cursor:pointer;text-align:left}
 .purpose-btn[aria-pressed="true"]{border-color:var(--teal);background:var(--chip)}
@@ -225,6 +246,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
     <div class="kill-banner" id="killBanner" role="alert">⚠ 現在、知識ベースの更新作業のため回答を停止しています。しばらくしてから再度お試しください。</div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tabChat" aria-selected="true" type="button">💬 チャットで質問</button>
+      <button class="tab" role="tab" id="tabWish" aria-selected="false" type="button">✉ 改善要望意見箱<span class="cnt" id="wishCnt" style="display:none">0</span></button>
       <button class="tab" role="tab" id="tabFixed" aria-selected="false" type="button">📌 固定の質問</button>
       <button class="tab" role="tab" id="tabShapes" aria-selected="false" type="button">🔷 形から探す</button>
       <button class="tab" role="tab" id="tabList" aria-selected="false" type="button">📚 カテゴリから探す</button>
@@ -242,6 +264,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
           <p id="kbStats"></p>
           <div class="chips" id="starterChips"></div>
           <button class="cta-fixed" id="ctaFixed" type="button"><span class="big">🤔 何を聞けばいいか分からない方はこちら</span><span class="small">やりたいことから選ぶだけで、そのまま質問できます（固定の質問コーナー）</span></button>
+          <button class="cta-wish" id="ctaWish" type="button"><span class="big">✉ カーヴェリアへの改善要望を送る</span><span class="small">購入者専用Athenaの特典です。「こんな機能がほしい」「ここが使いにくい」を、改善要望意見箱から開発者へ届けられます</span></button>
           <div class="pop-box"><div class="pt">⭐ よくある質問</div><div class="chips" id="popularChips"></div></div>
         </div>
       </div>
@@ -301,6 +324,38 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
       <div id="unknownList"></div>
       <div class="seg" style="margin:8px 0"><button type="button" id="btnUnknownCopyTxt">テキストでコピー</button><button type="button" id="btnUnknownCopyJson">JSONでコピー</button><button type="button" id="btnUnknownDl">ダウンロード</button></div>
       <button class="btn btn-ghost btn-small" id="btnClearUnknown" type="button" style="margin-top:8px">記録をすべて消す</button>
+    </section>
+
+    <!-- 改善要望意見箱 -->
+    <section class="panel" id="panelWish">
+      <div class="welcome" style="margin-bottom:14px">
+        <h2>✉ カーヴェリア改善要望意見箱</h2>
+        <p><strong>購入者専用Athenaの特典です。</strong>いただいた要望は、今後のカーヴェリアのアップデートの参考にします。「こんな機能がほしい」「ここが使いにくい」「ここがおかしい」など、気づいたことをお寄せください。</p>
+        <p>書いた要望は、まずこの端末の中に保存されます。販売者へ送るときは、下の「要望を書き出して送る」から書き出して、その内容をお送りください。</p>
+      </div>
+      <form class="wish-form" id="wishForm" autocomplete="off">
+        <label for="wishType">種類</label>
+        <select id="wishType">
+          <option value="機能の追加">機能の追加</option>
+          <option value="使いにくいところ">使いにくいところ</option>
+          <option value="不具合の報告">不具合の報告</option>
+          <option value="その他">その他</option>
+        </select>
+        <label for="wishTitle">タイトル</label>
+        <input type="text" id="wishTitle" placeholder="例：図形を等間隔に並べる機能がほしい" maxlength="120">
+        <label for="wishBody">内容</label>
+        <textarea id="wishBody" placeholder="どんな場面で、どう困っているか／どうなってほしいかを書いてください。不具合の報告のときは、起きた操作の順番やエラーの文面があると助かります。"></textarea>
+        <div class="form-err" id="wishErr" role="alert"></div>
+        <div class="form-ok" id="wishOk" role="status"></div>
+        <button class="btn btn-primary" type="submit">意見箱に保存する</button>
+      </form>
+      <h2 style="font-size:16px;margin-bottom:8px">保存した要望</h2>
+      <div id="wishList" style="margin-bottom:16px"></div>
+      <div class="set-card">
+        <h3>要望を書き出して送る</h3>
+        <p>保存した要望をまとめて書き出せます。書き出した内容（コピーした文章、またはダウンロードしたファイル）を、販売者へお送りください。</p>
+        <div class="seg"><button type="button" id="btnWishCopyTxt">テキストでコピー</button><button type="button" id="btnWishCopyJson">JSONでコピー</button><button type="button" id="btnWishDl">ダウンロード</button></div>
+      </div>
     </section>
 
     <p class="footer-note">Athenaは生成AIではなく、カーヴェリアの知識ベースを検索して答える購入者専用サポートです。回答の分野ラベル（使い方／制作補助／機能解説／書き出し／トラブル解決／ライセンス）が根拠の分類を示します。このページは完全オフラインで動作し、質問内容が外部に送信されることはありません。</p>
@@ -647,7 +702,8 @@ KB_BUILTIN = KB_BUILTIN.concat([
 {c:'l',q:'アップデート後もライセンスはそのまま使える？',k:['アップデート','更新後','バージョンアップ','引き継ぎ'],a:'通常のアップデートではライセンス登録は引き継がれます。ブラウザ版でブラウザのデータを消去した場合は、このAthenaのように再入力が必要になることがありますが、コード自体は有効なままです。'},
 {c:'l',q:'家族や学校の端末で使うときの注意は？',k:['家族','学校','共有端末','他の人の端末'],a:'登録できる端末は1コードにつき2台までです。共有端末に登録すると、その分だけ自分の端末の枠が減ります。共有端末では、使い終わったら登録解除を検討してください。また、アプリロックを使うと作品を見られにくくなります。'},
 {c:'l',q:'月1回の確認を忘れないためのコツは？',k:['確認忘れ','月次確認コツ','リマインダー','期限管理'],a:'月に一度は、ネットに接続した状態でアプリを起動する習慣にすると確実です。確認は起動時に自動で行われるため、特別な操作は要りません。書き出し前に「最近ネット接続で起動したか」を思い出すだけでも、期限切れの多くは防げます。'},
-{c:'l',q:'購入前に確認しておくことは？',k:['購入前','買う前','検討中','価格確認'],a:'・本体価格は3,000円、購入者専用Athenaは＋1,000円、セットは4,000円（いずれも買い切り型で、サブスクリプションではありません）\n・1コードで登録できる端末は2台まで\n・書き出し・保存・印刷にはライセンス登録が必要です（未登録でも編集は試せます）\nこの条件で問題なければ、購入後に販売プレート（板）のコードで登録してください。'}
+{c:'l',q:'購入前に確認しておくことは？',k:['購入前','買う前','検討中','価格確認'],a:'・本体価格は3,000円、購入者専用Athenaは＋1,000円、セットは4,000円（いずれも買い切り型で、サブスクリプションではありません）\n・1コードで登録できる端末は2台まで\n・書き出し・保存・印刷にはライセンス登録が必要です（未登録でも編集は試せます）\nこの条件で問題なければ、購入後に販売プレート（板）のコードで登録してください。'},
+{c:'l',q:'カーヴェリアへの改善要望は送れますか？',k:['改善要望','意見箱','要望を送る','リクエスト','機能追加希望','フィードバック'],a:'送れます。これは購入者専用Athenaの特典です。\n・送り方：画面上部の「✉ 改善要望意見箱」タブ、またはホームの「✉ カーヴェリアへの改善要望を送る」ボタンから開きます\n・種類（機能の追加／使いにくいところ／不具合の報告／その他）を選んで、タイトルと内容を書いて保存してください\n・書いた要望はこの端末に保存され、一覧で見返せます\n・販売者へ送るときは、意見箱の「要望を書き出して送る」からコピー／ダウンロードして、その内容をお送りください\nいただいた要望は、今後のアップデートの参考にします。'}
 ]);
 
 </script>
@@ -753,7 +809,7 @@ $('btnChangeCode').addEventListener('click',function(){
 
 /* タブ */
 function switchTab(name){
-  ['Chat','Fixed','Shapes','List','Fav','Unknown','Settings'].forEach(function(n){ $('tab'+n).setAttribute('aria-selected', n===name?'true':'false'); $('panel'+n).classList.toggle('on', n===name); });
+  ['Chat','Wish','Fixed','Shapes','List','Fav','Unknown','Settings'].forEach(function(n){ $('tab'+n).setAttribute('aria-selected', n===name?'true':'false'); $('panel'+n).classList.toggle('on', n===name); });
 }
 $('tabChat').addEventListener('click',function(){ switchTab('Chat'); });
 $('tabFixed').addEventListener('click',function(){ switchTab('Fixed'); });
@@ -1148,6 +1204,60 @@ $('btnUnknownDl').addEventListener('click',function(){ downloadText('athena-unkn
 $('btnLearnCopyTxt').addEventListener('click',function(){ copyText('Athena 学習候補\n'+learnText()); this.textContent='✓ コピーしました'; var b=this; setTimeout(function(){ b.textContent='テキストでコピー'; },1600); });
 $('btnLearnCopyJson').addEventListener('click',function(){ copyText(JSON.stringify(lsGet('cv_learn',[]),null,2)); });
 $('btnLearnDl').addEventListener('click',function(){ downloadText('athena-learning-candidates.json', JSON.stringify(lsGet('cv_learn',[]),null,2),'application/json'); });
+
+/* ---------- 改善要望意見箱（学習候補とは別管理：cv_wishes） ---------- */
+var WISH_TYPE_CLS={'機能の追加':'t-feature','使いにくいところ':'t-hard','不具合の報告':'t-bug','その他':'t-other'};
+function getWishes(){ return lsGet('cv_wishes',[]); }
+function saveWishes(l){ lsSet('cv_wishes',l); }
+function renderWishes(){
+  var l=getWishes(); var box=$('wishList'); if(!box) return; box.innerHTML='';
+  var cnt=$('wishCnt');
+  if(cnt){ if(l.length){ cnt.style.display='inline-block'; cnt.textContent=l.length; } else { cnt.style.display='none'; } }
+  if(!l.length){ var d=document.createElement('div'); d.className='empty-note'; d.textContent='まだ要望はありません。上のフォームから書いて保存できます。'; box.appendChild(d); return; }
+  l.forEach(function(it, idx){
+    var d=document.createElement('div'); d.className='wish-item';
+    var head=document.createElement('div'); head.className='w-head';
+    var tp=document.createElement('span'); tp.className='wish-type '+(WISH_TYPE_CLS[it.type]||'t-other'); tp.textContent=it.type; head.appendChild(tp);
+    var ti=document.createElement('span'); ti.className='w-title'; ti.textContent=it.title; head.appendChild(ti);
+    d.appendChild(head);
+    var bd=document.createElement('div'); bd.className='w-body'; bd.textContent=it.body; d.appendChild(bd);
+    var meta=document.createElement('div'); meta.className='w-meta';
+    var at=document.createElement('span'); at.className='w-at'; at.textContent=it.at; meta.appendChild(at);
+    var del=document.createElement('button'); del.type='button'; del.className='act-btn'; del.textContent='削除';
+    del.addEventListener('click',function(){
+      askConfirm('この要望を削除しますか？','「'+it.title+'」を意見箱から削除します。この操作は元に戻せません。',function(){
+        var cur=getWishes(); cur.splice(idx,1); saveWishes(cur); renderWishes();
+      });
+    });
+    meta.appendChild(del); d.appendChild(meta);
+    box.appendChild(d);
+  });
+}
+$('tabWish').addEventListener('click',function(){ switchTab('Wish'); renderWishes(); });
+var ctaWishEl=$('ctaWish'); if(ctaWishEl){ ctaWishEl.addEventListener('click',function(){ switchTab('Wish'); renderWishes(); window.scrollTo({top:0,behavior:'smooth'}); }); }
+$('wishForm').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var type=$('wishType').value;
+  var title=$('wishTitle').value.replace(/^\s+|\s+$/g,'');
+  var body=$('wishBody').value.replace(/^\s+|\s+$/g,'');
+  var err=$('wishErr'), ok=$('wishOk');
+  ok.style.display='none';
+  if(!title || !body){ err.textContent='タイトルと内容の両方を入力してください。'; err.style.display='block'; return; }
+  err.style.display='none';
+  var l=getWishes(); l.unshift({type:type,title:title,body:body,at:new Date().toLocaleString('ja-JP')});
+  if(l.length>200) l=l.slice(0,200);
+  saveWishes(l); renderWishes();
+  $('wishTitle').value=''; $('wishBody').value=''; $('wishType').selectedIndex=0;
+  ok.textContent='✓ 保存しました。下の「保存した要望」で確認できます。販売者へ送るときは「要望を書き出して送る」を使ってください。';
+  ok.style.display='block';
+});
+function wishText(){
+  return getWishes().map(function(it){ return '【'+it.type+'】'+it.title+'（'+it.at+'）\n'+it.body; }).join('\n\n') || '（要望なし）';
+}
+$('btnWishCopyTxt').addEventListener('click',function(){ copyText('カーヴェリア改善要望（購入者専用Athena 意見箱）\n\n'+wishText()); this.textContent='✓ コピーしました'; var b=this; setTimeout(function(){ b.textContent='テキストでコピー'; },1600); });
+$('btnWishCopyJson').addEventListener('click',function(){ copyText(JSON.stringify(getWishes(),null,2)); this.textContent='✓ コピーしました'; var b=this; setTimeout(function(){ b.textContent='JSONでコピー'; },1600); });
+$('btnWishDl').addEventListener('click',function(){ downloadText('curvelia-wishes.json', JSON.stringify(getWishes(),null,2),'application/json'); });
+renderWishes();
 
 /* ---------- KB自動更新（kb.json・fail-open）＋緊急停止 ---------- */
 window.__kbDisabled=false;
