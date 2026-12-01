@@ -598,6 +598,21 @@ gateOverlay();
   }
   sp.addEventListener("click", hide);
   window.addEventListener("load", function() {
-    setTimeout(hide, 900); });
+    setTimeout(hide, 1300); });
   setTimeout(hide, 2800);
 })();
+
+/* Tap feedback: mirror production's .pressing state so the
+   press wash also shows on touch browsers where :active is
+   unreliable. */
+document.addEventListener("pointerdown", function(e) {
+  var t = e.target && e.target.closest ?
+    e.target.closest("button, a.chip, a.linkbtn") : null;
+  if (t) t.classList.add("pressing");
+});
+function clearPressing() {
+  var els = document.querySelectorAll(".pressing");
+  for (var i = 0; i < els.length; i++) els[i].classList.remove("pressing");
+}
+document.addEventListener("pointerup", clearPressing);
+document.addEventListener("pointercancel", clearPressing);
