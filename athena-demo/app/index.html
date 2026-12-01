@@ -5,74 +5,163 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Athena 公開デモ（スマホ向け軽量版）</title>
 <style>
-  body { font-family: sans-serif; margin: 0; background: #101418; color: #eef2f5; }
-  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 22px; margin: 8px 0 4px; }
-  .sub { color: #9fb2c1; font-size: 13px; margin-bottom: 14px; }
-  .badge { display: inline-block; background: #6b5410; color: #ffe9a8;
-    border: 1px solid #a8871e; border-radius: 999px; padding: 3px 12px;
-    font-size: 13px; margin-bottom: 10px; }
-  .notice { background: #1b2530; border: 1px solid #2e4256; border-radius: 10px;
-            padding: 10px 12px; font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+  :root {
+    color-scheme: light;
+    --bg: #f6f7f9; --card: #ffffff; --text: #1c2430; --sub: #5b6b7f;
+    --line: #dde3ea; --accent: #2563eb; --accent-text: #ffffff;
+    --ok: #12805c; --own: #eaf1fe; --overlay: rgba(20,24,31,.55);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #14181f; --card: #1e242e; --text: #eef2f7; --sub: #9fb0c3;
+      --line: #333d4d; --accent: #3b82f6; --own: #1d2c47;
+      --overlay: rgba(3,5,8,.72);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+    "Noto Sans JP", sans-serif; margin: 0; background: var(--bg);
+    color: var(--text); font-size: 16px; }
+  /* Splash (production-style brand intro) */
+  #splash { position: fixed; inset: 0; z-index: 60; display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; background: radial-gradient(120% 90% at 50% 30%,
+    #1a2a4a 0%, #10182c 55%, #0a1120 100%);
+    transition: opacity .45s ease;
+    animation: splashSafety .5s ease 3.4s forwards; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  @keyframes splashSafety { to { opacity: 0; visibility: hidden; } }
+  #splash .splash-icon { width: 104px; height: 104px;
+    animation: splashIn .7s ease both; }
+  @keyframes splashIn { from { opacity: 0; transform: scale(.92); }
+    to { opacity: 1; transform: scale(1); } }
+  #splash .splash-name { color: #f5f7fa; font-size: 30px;
+    font-weight: 700; letter-spacing: .14em; }
+  #splash .splash-sub { color: #9fb0c3; font-size: 13px;
+    letter-spacing: .3em; }
+  @media (prefers-reduced-motion: reduce) {
+    #splash .splash-icon { animation: none; }
+  }
+  /* Header bar (mirrors production #topBar) */
+  header#topBar { position: sticky; top: 0; z-index: 5; display: flex;
+    align-items: center; gap: 10px; padding: 10px 14px;
+    background: var(--card); border-bottom: 1px solid var(--line); }
+  header#topBar .h-icon { width: 34px; height: 34px; flex-shrink: 0; }
+  header#topBar .h-title { font-size: 19px; font-weight: 700;
+    line-height: 1.15; }
+  header#topBar .h-sub { font-size: 12px; color: var(--sub); }
+  header#topBar .h-badge { margin-left: auto; flex-shrink: 0;
+    font-size: 12px; color: var(--accent); border: 1px solid var(--accent);
+    border-radius: 999px; padding: 3px 10px; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px 14px 120px; }
+  .notice { background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px; font-size: 13px;
+    line-height: 1.6; margin-bottom: 16px; }
   .row { display: flex; gap: 8px; }
-  input[type=text], textarea { flex: 1; font-size: 16px; padding: 12px;
-    border-radius: 10px; border: 1px solid #3a4a59; background: #0c0f12; color: #eef2f5; }
-  button { font-size: 16px; padding: 12px 18px; border-radius: 10px; border: 0;
-    background: #2f7fd0; color: #fff; cursor: pointer; min-height: 48px; }
-  button.sub2 { background: #33424f; }
-  button.pick { background: #24384a; display: block; width: 100%; text-align: left;
-    margin: 6px 0; min-height: 48px; }
+  /* Composer-style ask bar, fixed to the bottom like production */
+  #askBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    background: var(--card); border-top: 1px solid var(--line);
+    padding: 10px max(12px, calc((100% - 668px) / 2))
+             calc(10px + env(safe-area-inset-bottom)); }
+  input[type=text], input[type=password], textarea { flex: 1;
+    font: inherit; font-size: 16px; padding: 11px 12px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); }
+  button { font: inherit; font-size: 16px; padding: 10px 16px;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); cursor: pointer;
+    min-height: 44px; }
+  button.primary { background: var(--accent); color: var(--accent-text);
+    border-color: var(--accent); }
+  button.sub2 { background: var(--card); }
+  button.pick { display: block; width: 100%; text-align: left;
+    margin: 6px 0; }
   button:disabled { opacity: .45; cursor: default; }
-  #answer { margin-top: 18px; background: #16202a; border: 1px solid #2e4256;
-    border-radius: 12px; padding: 14px; line-height: 1.7; display: none; }
-  #src { color: #9fb2c1; font-size: 12px; margin-top: 8px; }
+  /* Post cards (mirror production .post) */
+  .post { background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px 14px; line-height: 1.7; }
+  #myPost { display: none; margin: 18px 0 0 auto; max-width: 88%;
+    background: var(--own); }
+  #answer { margin-top: 12px; display: none; }
+  .post-head { display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px; }
+  .post-head .p-icon { width: 24px; height: 24px; }
+  .post-head .p-name { font-weight: 700; font-size: 15px; }
+  .post-head .p-role { font-size: 12px; color: var(--sub); }
+  #src { color: var(--sub); font-size: 12px; margin-top: 8px; }
   #feedback, #intentBox, #receiptBox { margin-top: 14px; display: none; }
-  #feedback p, #intentBox p, #receiptBox p { margin: 4px 0 8px; font-size: 14px;
-    color: #c8d6e0; line-height: 1.6; }
+  #feedback p, #intentBox p, #receiptBox p { margin: 4px 0 8px;
+    font-size: 14px; color: var(--text); line-height: 1.6; }
   #receiptCode { font-size: 24px; font-weight: bold; letter-spacing: 2px;
-    background: #0c0f12; border: 1px dashed #3a4a59; border-radius: 10px;
-    padding: 10px; text-align: center; }
-  #thanks { margin-top: 14px; color: #8fd18a; display: none; }
-  textarea { width: 100%; box-sizing: border-box; min-height: 56px; margin-bottom: 8px; }
+    background: var(--bg); border: 1px dashed var(--line);
+    border-radius: 10px; padding: 10px; text-align: center; }
+  #thanks { margin-top: 14px; color: var(--ok); display: none; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 56px;
+    margin-bottom: 8px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .chips .cap { width: 100%; font-size: 13px; color: #9fb2c1; margin-bottom: 2px; }
-  button.chip { background: #24384a; color: #eef2f5; font-size: 15px;
-    padding: 11px 16px; border-radius: 999px; min-height: 48px; }
-  a.chip { background: #24384a; color: #eef2f5; font-size: 15px;
-    padding: 11px 16px; border-radius: 999px; text-decoration: none;
-    display: inline-flex; align-items: center; min-height: 48px;
-    box-sizing: border-box; }
+  .chips .cap { width: 100%; font-size: 13px; color: var(--sub);
+    margin-bottom: 2px; }
+  button.chip, a.chip { background: var(--card); color: var(--text);
+    border: 1px solid var(--line); font-size: 15px;
+    padding: 10px 16px; border-radius: 999px; min-height: 44px;
+    text-decoration: none; display: inline-flex; align-items: center; }
   #links { margin-top: 10px; }
-  a.linkbtn { display: block; background: #24384a; color: #eef2f5;
-    text-decoration: none; padding: 12px 18px; border-radius: 10px;
-    margin: 6px 0; font-size: 16px; }
-  section.check { margin-top: 36px; border-top: 1px solid #2e4256; padding-top: 18px; }
+  a.linkbtn { display: block; background: var(--card); color: var(--text);
+    border: 1px solid var(--line); text-decoration: none;
+    padding: 12px 16px; border-radius: 12px; margin: 6px 0;
+    font-size: 16px; }
+  section.check { margin-top: 36px; border-top: 1px solid var(--line);
+    padding-top: 18px; }
   section.check h2 { font-size: 17px; margin: 0 0 6px; }
-  section.check p { font-size: 13px; color: #9fb2c1; line-height: 1.6; }
-  #checkResult, #exportResult { margin-top: 12px; line-height: 1.7; display: none;
-    background: #16202a; border: 1px solid #2e4256; border-radius: 12px; padding: 14px; }
-  #consentOverlay { position: fixed; inset: 0; background: rgba(5,8,10,.88);
+  section.check p { font-size: 13px; color: var(--sub);
+    line-height: 1.6; }
+  #checkResult, #exportResult { margin-top: 12px; line-height: 1.7;
+    display: none; background: var(--card);
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  #consentOverlay { position: fixed; inset: 0; background: var(--overlay);
     display: none; z-index: 10; overflow-y: auto; }
-  #consentCard { max-width: 600px; margin: 32px auto; background: #16202a;
-    border: 1px solid #2e4256; border-radius: 14px; padding: 20px; line-height: 1.8;
-    font-size: 14px; }
+  #consentCard { max-width: 600px; margin: 32px auto; background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 20px;
+    line-height: 1.8; font-size: 14px; }
   #consentCard h2 { font-size: 18px; margin-top: 0; }
   #consentCard ul { padding-left: 20px; }
-  #loginOverlay { position: fixed; inset: 0; background: rgba(5,8,10,.88);
+  .card-brand { display: flex; align-items: center; gap: 8px;
+    margin-bottom: 10px; }
+  .card-brand .b-icon { width: 28px; height: 28px; }
+  .card-brand .b-name { font-weight: 700; font-size: 16px; }
+  #loginOverlay { position: fixed; inset: 0; background: var(--overlay);
     display: none; z-index: 10; overflow-y: auto; }
-  #loginCard { max-width: 420px; margin: 48px auto; background: #16202a;
-    border: 1px solid #2e4256; border-radius: 14px; padding: 20px;
+  #loginCard { max-width: 420px; margin: 48px auto; background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px; padding: 24px 20px;
     line-height: 1.8; font-size: 14px; }
-  #loginCard h2 { font-size: 18px; margin-top: 0; }
-  #loginCard label { display: block; margin-top: 12px; color: #c8d6e0; }
+  #loginCard .l-icon { width: 64px; height: 64px; display: block;
+    margin: 0 auto 6px; }
+  #loginCard .l-name { text-align: center; font-size: 22px;
+    font-weight: 700; letter-spacing: .08em; }
+  #loginCard h2 { font-size: 16px; margin: 2px 0 8px; text-align: center;
+    color: var(--sub); font-weight: 600; }
+  #loginCard label { display: block; margin-top: 12px; }
   #loginCard input { width: 100%; box-sizing: border-box; margin-top: 4px; }
-  #loginCard .demo-note { background: #1b2530; border: 1px solid #2e4256;
-    border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  #loginCard .demo-note { background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font-size: 13px; }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <svg class="splash-icon" viewBox="0 0 120 120" role="img" aria-label="Athena"><clipPath id="tc"><rect width="120" height="120" rx="27"/></clipPath><rect width="120" height="120" rx="27" fill="#10182C"/><g clip-path="url(#tc)"><path fill="#6E97C4" fill-rule="evenodd" d="M85.8,62.9 L90.7,72.2 L81.6,85.8 L71.1,84.8 L71.1,84.8 L67.9,94.9 L51.8,98.0 L45.1,89.8 L45.1,89.8 L35.8,94.7 L22.2,85.6 L23.2,75.1 L23.2,75.1 L13.1,71.9 L10.0,55.8 L18.2,49.1 L18.2,49.1 L13.3,39.8 L22.4,26.2 L32.9,27.2 L32.9,27.2 L36.1,17.1 L52.2,14.0 L58.9,22.2 L58.9,22.2 L68.2,17.3 L81.8,26.4 L80.8,36.9 L80.8,36.9 L90.9,40.1 L94.0,56.2 L85.8,62.9 Z M40.5,56 a11.5,11.5 0 1,0 23.0,0 a11.5,11.5 0 1,0 -23.0,0 Z"/><circle cx="52" cy="56" r="19" fill="none" stroke="#8FB0DC" stroke-width="2.2"/><circle cx="52" cy="56" r="4.5" fill="#E3B341"/><path fill="#F5D67B" d="M22.0,11.0 L24.6,17.4 L31.0,20.0 L24.6,22.6 L22.0,29.0 L19.4,22.6 L13.0,20.0 L19.4,17.4 Z"/><circle cx="104" cy="100" r="2.0" fill="#BFD0FF"/><g transform="translate(91 62) rotate(-78)"><path fill="#F5F7FA" d="M-4.0,-4.8 L-32.0,-3.5 L-32.0,3.5 L-4.0,4.8 Z"/><circle cx="-32" cy="0" r="3.5" fill="#F5F7FA"/><circle cx="-27.5" cy="0" r="2.0" fill="#10182C"/><path fill="#F5F7FA" d="M11.5,9.6 A15,15 0 1 1 11.5,-9.6 L5.7,-4.8 A7.5,7.5 0 1 0 5.7,4.8 Z"/></g></g></svg>
+  <div class="splash-name">Athena</div>
+  <div class="splash-sub">公開デモ</div>
+</div>
+<header id="topBar">
+  <svg class="h-icon" viewBox="0 0 120 120" role="img" aria-label="Athena"><clipPath id="tc"><rect width="120" height="120" rx="27"/></clipPath><rect width="120" height="120" rx="27" fill="#10182C"/><g clip-path="url(#tc)"><path fill="#6E97C4" fill-rule="evenodd" d="M85.8,62.9 L90.7,72.2 L81.6,85.8 L71.1,84.8 L71.1,84.8 L67.9,94.9 L51.8,98.0 L45.1,89.8 L45.1,89.8 L35.8,94.7 L22.2,85.6 L23.2,75.1 L23.2,75.1 L13.1,71.9 L10.0,55.8 L18.2,49.1 L18.2,49.1 L13.3,39.8 L22.4,26.2 L32.9,27.2 L32.9,27.2 L36.1,17.1 L52.2,14.0 L58.9,22.2 L58.9,22.2 L68.2,17.3 L81.8,26.4 L80.8,36.9 L80.8,36.9 L90.9,40.1 L94.0,56.2 L85.8,62.9 Z M40.5,56 a11.5,11.5 0 1,0 23.0,0 a11.5,11.5 0 1,0 -23.0,0 Z"/><circle cx="52" cy="56" r="19" fill="none" stroke="#8FB0DC" stroke-width="2.2"/><circle cx="52" cy="56" r="4.5" fill="#E3B341"/><path fill="#F5D67B" d="M22.0,11.0 L24.6,17.4 L31.0,20.0 L24.6,22.6 L22.0,29.0 L19.4,22.6 L13.0,20.0 L19.4,17.4 Z"/><circle cx="104" cy="100" r="2.0" fill="#BFD0FF"/><g transform="translate(91 62) rotate(-78)"><path fill="#F5F7FA" d="M-4.0,-4.8 L-32.0,-3.5 L-32.0,3.5 L-4.0,4.8 Z"/><circle cx="-32" cy="0" r="3.5" fill="#F5F7FA"/><circle cx="-27.5" cy="0" r="2.0" fill="#10182C"/><path fill="#F5F7FA" d="M11.5,9.6 A15,15 0 1 1 11.5,-9.6 L5.7,-4.8 A7.5,7.5 0 1 0 5.7,4.8 Z"/></g></g></svg>
+  <div><div class="h-title">Athena</div><div class="h-sub">公開デモ</div></div>
+  <span class="h-badge">スマホ向け軽量版</span>
+</header>
 <div id="consentOverlay">
   <div id="consentCard">
+    <div class="card-brand"><svg class="b-icon" viewBox="0 0 120 120" role="img" aria-label="Athena"><clipPath id="tc"><rect width="120" height="120" rx="27"/></clipPath><rect width="120" height="120" rx="27" fill="#10182C"/><g clip-path="url(#tc)"><path fill="#6E97C4" fill-rule="evenodd" d="M85.8,62.9 L90.7,72.2 L81.6,85.8 L71.1,84.8 L71.1,84.8 L67.9,94.9 L51.8,98.0 L45.1,89.8 L45.1,89.8 L35.8,94.7 L22.2,85.6 L23.2,75.1 L23.2,75.1 L13.1,71.9 L10.0,55.8 L18.2,49.1 L18.2,49.1 L13.3,39.8 L22.4,26.2 L32.9,27.2 L32.9,27.2 L36.1,17.1 L52.2,14.0 L58.9,22.2 L58.9,22.2 L68.2,17.3 L81.8,26.4 L80.8,36.9 L80.8,36.9 L90.9,40.1 L94.0,56.2 L85.8,62.9 Z M40.5,56 a11.5,11.5 0 1,0 23.0,0 a11.5,11.5 0 1,0 -23.0,0 Z"/><circle cx="52" cy="56" r="19" fill="none" stroke="#8FB0DC" stroke-width="2.2"/><circle cx="52" cy="56" r="4.5" fill="#E3B341"/><path fill="#F5D67B" d="M22.0,11.0 L24.6,17.4 L31.0,20.0 L24.6,22.6 L22.0,29.0 L19.4,22.6 L13.0,20.0 L19.4,17.4 Z"/><circle cx="104" cy="100" r="2.0" fill="#BFD0FF"/><g transform="translate(91 62) rotate(-78)"><path fill="#F5F7FA" d="M-4.0,-4.8 L-32.0,-3.5 L-32.0,3.5 L-4.0,4.8 Z"/><circle cx="-32" cy="0" r="3.5" fill="#F5F7FA"/><circle cx="-27.5" cy="0" r="2.0" fill="#10182C"/><path fill="#F5F7FA" d="M11.5,9.6 A15,15 0 1 1 11.5,-9.6 L5.7,-4.8 A7.5,7.5 0 1 0 5.7,4.8 Z"/></g></g></svg><span class="b-name">Athena</span></div>
     <h2>はじめにお読みください</h2>
     <p>これは、質問に自動で答えるシステム「Athena（アテナ）」の公開デモ
        （<b>スマホ向け軽量版</b>）です。
@@ -81,41 +170,40 @@
       <li>このデモの目的は、Athena の改善のための<b>学習データを集めること</b>です。</li>
       <li>記録されるのは、あなたが入力した<b>質問文</b>と、答えへの<b>評価</b>、
           「何を知りたかったか」のメモだけです。</li>
-      <li>記録は<b>この端末（スマホ）の中にだけ保存</b>され、外へ自動で送信されることは
-          ありません。</li>
+      <li>記録は、Athenaの学習のために、<b>開発者のサーバへ自動で送信</b>されます。
+          送信の前に、この端末の中で、電話番号やメールアドレスなど個人情報らしい
+          文字列は自動で伏せ字にします。
+          個人情報らしい文字列が含まれる記録は、送信しないことがあります。</li>
       <li><b>名前・住所・電話番号などの個人情報は、絶対に入力しないでください。</b>
           個人情報や、運営団体・学校についての質問にはお答えできません。</li>
       <li>答えられなかった質問は「受付番号」が発行され、記録されます。
-          いただいた質問と評価は、Athenaの改善（学習）のために使われます。
-          記録が開発者のもとへ届くのは、<b>あなたがこのページから記録を
-          書き出して、送る操作をしたときだけ</b>です（学習に使う前に、
-          個人情報が含まれていないか確認します）。
+          いただいた質問と評価は、Athenaの改善（学習）のために使われます
+          （学習に使う前に、個人情報が含まれていないか改めて確認します）。
           なお、このデモ自体に、あとから回答が届く仕組みはありません。</li>
       <li>この軽量版は、スマホのブラウザの中で動く簡易な仕組みで答えています。
           PC版（フル版）とは答え方が違うため、結果が異なる場合があります。</li>
     </ul>
-    <button id="agreeBtn" style="width:100%;">上記に同意してはじめる</button>
+    <button id="agreeBtn" class="primary" style="width:100%;">上記に同意してはじめる</button>
   </div>
 </div>
 <div id="loginOverlay">
   <div id="loginCard">
+    <svg class="l-icon" viewBox="0 0 120 120" role="img" aria-label="Athena"><clipPath id="tc"><rect width="120" height="120" rx="27"/></clipPath><rect width="120" height="120" rx="27" fill="#10182C"/><g clip-path="url(#tc)"><path fill="#6E97C4" fill-rule="evenodd" d="M85.8,62.9 L90.7,72.2 L81.6,85.8 L71.1,84.8 L71.1,84.8 L67.9,94.9 L51.8,98.0 L45.1,89.8 L45.1,89.8 L35.8,94.7 L22.2,85.6 L23.2,75.1 L23.2,75.1 L13.1,71.9 L10.0,55.8 L18.2,49.1 L18.2,49.1 L13.3,39.8 L22.4,26.2 L32.9,27.2 L32.9,27.2 L36.1,17.1 L52.2,14.0 L58.9,22.2 L58.9,22.2 L68.2,17.3 L81.8,26.4 L80.8,36.9 L80.8,36.9 L90.9,40.1 L94.0,56.2 L85.8,62.9 Z M40.5,56 a11.5,11.5 0 1,0 23.0,0 a11.5,11.5 0 1,0 -23.0,0 Z"/><circle cx="52" cy="56" r="19" fill="none" stroke="#8FB0DC" stroke-width="2.2"/><circle cx="52" cy="56" r="4.5" fill="#E3B341"/><path fill="#F5D67B" d="M22.0,11.0 L24.6,17.4 L31.0,20.0 L24.6,22.6 L22.0,29.0 L19.4,22.6 L13.0,20.0 L19.4,17.4 Z"/><circle cx="104" cy="100" r="2.0" fill="#BFD0FF"/><g transform="translate(91 62) rotate(-78)"><path fill="#F5F7FA" d="M-4.0,-4.8 L-32.0,-3.5 L-32.0,3.5 L-4.0,4.8 Z"/><circle cx="-32" cy="0" r="3.5" fill="#F5F7FA"/><circle cx="-27.5" cy="0" r="2.0" fill="#10182C"/><path fill="#F5F7FA" d="M11.5,9.6 A15,15 0 1 1 11.5,-9.6 L5.7,-4.8 A7.5,7.5 0 1 0 5.7,4.8 Z"/></g></g></svg>
+    <div class="l-name">Athena</div>
     <h2>ログイン</h2>
     <p class="demo-note">これはデモ用のログイン画面です（本物の認証ではありません）。
        デモ用アカウントが入力されていますので、そのまま「ログイン」を押してください。
        ご自身の本当のパスワードは入力しないでください。</p>
-    <label>ユーザー名
+    <label>名前
       <input type="text" id="loginUser" value="demo" autocomplete="off">
     </label>
     <label>パスワード
       <input type="password" id="loginPass" value="demo2026" autocomplete="off">
     </label>
-    <button id="loginBtn" style="width:100%; margin-top:16px;">ログイン</button>
+    <button id="loginBtn" class="primary" style="width:100%; margin-top:16px;">ログイン</button>
   </div>
 </div>
 <main>
-  <h1>Athena（アテナ）公開デモ</h1>
-  <div class="sub">自主開発の特化型AI「Athena」が、出典を示しながら答えます。</div>
-  <span class="badge">スマホ向け軽量版</span>
   <div class="notice">
     Athenaは汎用AIではなく、社内FAQやマニュアルなど決まった範囲の情報から、
     出典つきで答える特化型AIです。データは外部に送信せず、作り話はしません。
@@ -125,16 +213,19 @@
     簡易な仕組みで、一般知識のダミーデータから答えを探しています。
     PC版（フル版）とは答え方が違うため、結果が異なる場合があります。
     フル版は入口ページからダウンロードできます。<br>
-    質問とフィードバックは、改善のための学習データとして、この端末内に記録されます
-    （外へ自動で送信されることはありません）。<br>
+    質問とフィードバックは、改善のための学習データとして記録され、開発者のサーバへ
+    自動で送信されます（送信前に、この端末の中で個人情報らしい文字列を伏せ字にします。
+    個人情報らしい文字列が含まれる記録は、送信しないことがあります）。<br>
     <b>名前・住所・電話番号などの個人情報は入力しないでください。</b>
   </div>
-  <div class="row">
+  <div class="row" id="askBar">
     <input type="text" id="q" placeholder="例：コマが倒れないのはなぜ？">
-    <button id="askBtn">聞く</button>
+    <button id="askBtn" class="primary">聞く</button>
   </div>
   <div class="chips" id="topChips"></div>
-  <div id="answer">
+  <div id="myPost" class="post"><div id="myPostText"></div></div>
+  <div id="answer" class="post">
+    <div class="post-head"><svg class="p-icon" viewBox="0 0 120 120" role="img" aria-label="Athena"><clipPath id="tc"><rect width="120" height="120" rx="27"/></clipPath><rect width="120" height="120" rx="27" fill="#10182C"/><g clip-path="url(#tc)"><path fill="#6E97C4" fill-rule="evenodd" d="M85.8,62.9 L90.7,72.2 L81.6,85.8 L71.1,84.8 L71.1,84.8 L67.9,94.9 L51.8,98.0 L45.1,89.8 L45.1,89.8 L35.8,94.7 L22.2,85.6 L23.2,75.1 L23.2,75.1 L13.1,71.9 L10.0,55.8 L18.2,49.1 L18.2,49.1 L13.3,39.8 L22.4,26.2 L32.9,27.2 L32.9,27.2 L36.1,17.1 L52.2,14.0 L58.9,22.2 L58.9,22.2 L68.2,17.3 L81.8,26.4 L80.8,36.9 L80.8,36.9 L90.9,40.1 L94.0,56.2 L85.8,62.9 Z M40.5,56 a11.5,11.5 0 1,0 23.0,0 a11.5,11.5 0 1,0 -23.0,0 Z"/><circle cx="52" cy="56" r="19" fill="none" stroke="#8FB0DC" stroke-width="2.2"/><circle cx="52" cy="56" r="4.5" fill="#E3B341"/><path fill="#F5D67B" d="M22.0,11.0 L24.6,17.4 L31.0,20.0 L24.6,22.6 L22.0,29.0 L19.4,22.6 L13.0,20.0 L19.4,17.4 Z"/><circle cx="104" cy="100" r="2.0" fill="#BFD0FF"/><g transform="translate(91 62) rotate(-78)"><path fill="#F5F7FA" d="M-4.0,-4.8 L-32.0,-3.5 L-32.0,3.5 L-4.0,4.8 Z"/><circle cx="-32" cy="0" r="3.5" fill="#F5F7FA"/><circle cx="-27.5" cy="0" r="2.0" fill="#10182C"/><path fill="#F5F7FA" d="M11.5,9.6 A15,15 0 1 1 11.5,-9.6 L5.7,-4.8 A7.5,7.5 0 1 0 5.7,4.8 Z"/></g></g></svg><span class="p-name">Athena</span><span class="p-role">公開デモ</span></div>
     <div id="answerText"></div>
     <div id="choices"></div>
     <div id="links"></div>
@@ -142,14 +233,14 @@
   </div>
   <div id="receiptBox">
     <p>この質問には答えられなかったため、記録しました。<b>受付番号</b>は、
-       この質問の記録番号です。画面の下にある「学習データの書き出し」から
-       記録を送っていただくと、Athenaの学習に使われます。</p>
+       この質問の記録番号です。記録は自動で開発者のサーバへ送信され、
+       Athenaの学習に使われます。</p>
     <div id="receiptCode"></div>
   </div>
   <div id="feedback">
     <p>この答えは、知りたかったことと合っていましたか？</p>
     <div class="row">
-      <button id="okBtn">その通り</button>
+      <button id="okBtn" class="primary">その通り</button>
       <button id="ngBtn" class="sub2">ちがう</button>
     </div>
     <div id="expectedBox" style="display:none; margin-top:10px;">
@@ -178,12 +269,12 @@
   </section>
   <section class="check">
     <h2>学習データの書き出し</h2>
-    <p>このデモでの質問・評価の記録は、この端末の中にだけ保存されていて、
-       外へ自動で送信されることはありません。Athenaの学習に役立てるため、
-       記録をファイルに書き出して送っていただけると助かります。
-       書き出されるのは、そのまま学習データとして使える形式（JSONL）の
-       ファイルです。送っていただいた記録は、個人情報が含まれていないか
-       確認（スクリーニング）したうえで、学習に使います。</p>
+    <p>このデモでの質問・評価の記録は、通常は自動で開発者のサーバへ
+       送信されます。ここでは、念のため手元にも残したい場合や、送信が
+       うまくいかなかった場合のために、記録をファイルに書き出すことが
+       できます（予備の機能です）。書き出されるのは、そのまま学習データ
+       として使える形式（JSONL）のファイルです。記録は、個人情報が
+       含まれていないか確認（スクリーニング）したうえで、学習に使います。</p>
     <div class="row">
       <button id="exportBtn" class="sub2">書き出す</button>
     </div>

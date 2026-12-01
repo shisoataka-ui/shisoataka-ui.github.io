@@ -1,19 +1,23 @@
 // Athena public demo - smartphone light edition UI.
 //
-// Everything runs on this device: the light matcher answers from
-// the bundled dummy KB, and the usage records are stored only in
-// this browser's local storage. Nothing is transmitted anywhere;
-// records leave the device only when the visitor explicitly
-// exports them to a file and sends that file back (the exported
-// JSONL uses the same record schema as the PC edition's export,
-// so returned files can be aggregated and used for learning in
-// exactly the same way).
+// The light matcher answers on this device, from the bundled
+// dummy KB. The usage records are stored in this browser's local
+// storage and, since the 2026-11-25 change, also sent
+// automatically to the operator's collector endpoint - the
+// consent text says so. Before anything is sent, free-text
+// fields are masked for personal-information patterns on this
+// device; the records on the device keep the original text.
+// Failed sends stay pending and are retried on the next record,
+// visit or reconnect. The manual export remains as a fallback
+// (same record schema as the PC edition's export).
 "use strict";
 
 var engine = new AthenaLight.LightEngine(window.ATHENA_KB);
 var logId = null;
 var receipt = null;
 var offeredCandidates = null; // item ids offered for the current logId
+var askedSet = {};      // questions asked in this session (exact text)
+var shownNextSet = {};  // labels already offered in "次に聞けること"
 
 var RECORDS_KEY = "athenaDemoMobileRecords";
 var RECEIPT_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -61,9 +65,11 @@ function saveRecords(records) {
   catch (e) { /* storage full/blocked: the demo itself keeps working */ }
 }
 function appendRecord(record) {
+  if (!record.eid) record.eid = randomHex(8);
   var records = loadRecords();
   records.push(record);
   saveRecords(records);
+  scheduleFlush(30000);
 }
 function queueByReceipt() {
   var map = {};
@@ -113,6 +119,19 @@ function showLinks(links) {
 }
 function showFeedback() { show("feedback", true); }
 
+function athenaText(t) {
+  // Production marks every Athena answer with this prefix
+  // (lib/engine.js); the demo shows answers the same way.
+  // Display only: stored records keep the original text.
+  if (!t) return t;
+  return t.indexOf("\u3010Athena\u3011") === 0 ? t :
+    "\u3010Athena\u3011" + t;
+}
+function showMyPost(q) {
+  $("myPostText").textContent = q;
+  $("myPost").style.display = "block";
+}
+
 function recordAsk(question, result) {
   var record = { type: "ask", ts: nowIsoJst(), log_id: logId,
                  mobile: true, question: question,
@@ -136,13 +155,15 @@ function ask() {
   if (!consented()) { $("consentOverlay").style.display = "block"; return; }
   if (!loggedIn()) { $("loginOverlay").style.display = "block"; return; }
   resetPanels();
+  showMyPost(q);
+  askedSet[q] = true;
   logId = randomHex(8); receipt = null; offeredCandidates = null;
   var result = engine.ask(q);
   recordAsk(q, result);
   show("answer", true);
   $("src").textContent = "";
   if (result.status === "answered") {
-    $("answerText").textContent = result.answer;
+    $("answerText").textContent = athenaText(result.answer);
     $("src").textContent = "出典：" + result.src + "（" + result.cat + "）";
     showLinks(AthenaLight.guideLinks(result.item_id));
     showFeedback();
@@ -170,6 +191,7 @@ function ask() {
     // greeting / restricted: fixed texts, nothing else to collect.
     $("answerText").textContent = result.message;
   }
+  renderNextChips(result.cat || null);
 }
 
 function pick(chosenItemId) {
@@ -185,10 +207,11 @@ function pick(chosenItemId) {
                  candidates: offeredCandidates.slice() });
   offeredCandidates = null;
   $("choices").innerHTML = "";
-  $("answerText").textContent = item.a;
+  $("answerText").textContent = athenaText(item.a);
   $("src").textContent = "出典：" + item.src + "（" + item.cat + "）";
   showLinks(AthenaLight.guideLinks(item.id));
   showFeedback();
+  renderNextChips(item.cat);
 }
 
 function sendFeedback(verdict, expected, intended) {
@@ -218,8 +241,8 @@ function checkRecord() {
     return;
   }
   box.textContent = "質問：" + entry.question +
-    "\nこの質問は記録されています。記録の送り返し方は、このページ下部の" +
-    "「学習データの書き出し」をご覧ください。";
+    "\nこの質問は記録されています。記録は自動で送信され、" +
+    "Athenaの学習に使われます。";
   box.style.whiteSpace = "pre-wrap";
 }
 
@@ -247,7 +270,8 @@ function exportLog() {
   a.remove();
   setTimeout(function() { URL.revokeObjectURL(a.href); }, 5000);
   box.textContent = "記録ファイルを書き出しました（" + name + "）。" +
-    "このファイルを、案内された方法で送ってください。ありがとうございます。";
+    "通常は自動送信されるため、このファイルを送る必要はありません。" +
+    "自動送信がうまくいかなかった場合に、案内された方法で送ってください。";
 }
 
 var CHIP_QUESTIONS = [
@@ -286,7 +310,46 @@ function renderChips(el, caption) {
   });
 }
 renderChips($("topChips"), "タップするだけでも聞けます");
-renderChips($("nextChips"), "次に聞けること");
+$("nextChips").style.display = "none";
+
+// "次に聞けること" must never repeat the starter chips above:
+// it offers other questions the demo can actually answer, drawn
+// from the KB, preferring the category of the last answer, and
+// never re-offering a question already asked or already offered.
+function renderNextChips(cat) {
+  var el = $("nextChips");
+  el.innerHTML = "";
+  var pool = [];
+  (window.ATHENA_KB || []).forEach(function(item) {
+    var label = item.q && item.q[0];
+    if (!label) return;
+    if (CHIP_QUESTIONS.indexOf(label) >= 0) return;
+    if (askedSet[label] || shownNextSet[label]) return;
+    pool.push({ label: label, cat: item.cat });
+  });
+  pool.sort(function(a, b) {
+    var sa = (cat && a.cat === cat) ? 0 : 1;
+    var sb = (cat && b.cat === cat) ? 0 : 1;
+    return sa - sb;
+  });
+  var picks = pool.slice(0, 6);
+  if (!picks.length) { el.style.display = "none"; return; }
+  var cap = document.createElement("div");
+  cap.className = "cap"; cap.textContent = "次に聞けること";
+  el.appendChild(cap);
+  picks.forEach(function(p) {
+    shownNextSet[p.label] = true;
+    var b = document.createElement("button");
+    b.className = "chip"; b.textContent = p.label;
+    b.onclick = function() {
+      $("q").value = p.label;
+      ask();
+      window.scrollTo(0, 0);
+    };
+    el.appendChild(b);
+  });
+  el.style.display = "block";
+}
 
 $("exportBtn").onclick = exportLog;
 $("askBtn").onclick = ask;
@@ -318,4 +381,223 @@ $("loginBtn").onclick = function() {
   try { sessionStorage.setItem("athenaDemoLogin", "1"); } catch (e) {}
   $("loginOverlay").style.display = "none";
 };
+
+// ---------------------------------------------------------------------
+// Auto-send of the collected records to the operator's collector
+// endpoint (2026-11-25 change; the consent text states this).
+// Sent copies are masked for personal-information patterns on
+// this device first; records already on the device are never
+// altered. Intensity A (round 134): a record whose text strictly
+// matches an e-mail address or a separator-bearing phone number
+// is held back entirely -- not even the masked copy is sent; it
+// simply stays on this device. Progress is the set of event ids
+// confirmed sent, so anything unsent is retried on the next
+// record / visit / reconnect. window.ATHENA_COLLECT_URL
+// overrides the endpoint (used by tests).
+// ---------------------------------------------------------------------
+var COLLECT_URL = window.ATHENA_COLLECT_URL ||
+  "https://athena-demo-collect.vercel.app/api/collect";
+var SENT_KEY = "athenaDemoMobileSent";
+var collectBusy = false;
+var collectTimer = null;
+
+function loadSent() {
+  try {
+    var arr = JSON.parse(localStorage.getItem(SENT_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function saveSent(list) {
+  try { localStorage.setItem(SENT_KEY, JSON.stringify(list.slice(-5000))); }
+  catch (e) {}
+}
+function piiPatternsForSend() {
+  return (typeof _PII_PATTERNS !== "undefined" && _PII_PATTERNS) || [
+    ["phone", /0[0-9０-９]{1,4}[- ]?[0-9０-９]{1,4}[- ]?[0-9０-９]{4}|[0-9０-９]{10,11}/],
+    ["email", /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/],
+    ["postal", /〒?\s?[0-9０-９]{3}[- ][0-9０-９]{4}/],
+    ["name_like", /[一-龥ぁ-んァ-ヶ]{2,5}(さん|くん|ちゃん|君|先生|様|氏)|(氏名|名前|なまえ)[：:は]\s*\S+/],
+    ["address_like", /[一-龥ぁ-んァ-ヶ]{1,3}?(?:都|道|府|県).{1,10}?(?:市|区|町|村).{0,4}?[0-9０-９](?:[- ]?[0-9０-９]+)*/]
+  ];
+}
+// Mask spans are computed over all patterns at once, mirroring
+// pii.mask_text on the PC side: a span that is only a fragment
+// of a longer digit run (digits joined by single hyphens /
+// spaces) is widened to the whole run so no digits are left
+// behind, and overlapping spans merge into one replacement.
+function maskSpansForSend(text, pats) {
+  var spans = [];
+  pats.forEach(function(pair) {
+    var re = new RegExp(pair[1].source, "g");
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      spans.push([m.index, m.index + m[0].length]);
+    }
+  });
+  if (!spans.length) return spans;
+  var runs = [];
+  var runRe = /[0-9０-９]+(?:[- ]?[0-9０-９]+)*/g;
+  var rm;
+  while ((rm = runRe.exec(text)) !== null) {
+    runs.push([rm.index, rm.index + rm[0].length]);
+  }
+  spans = spans.map(function(sp) {
+    for (var i = 0; i < runs.length; i++) {
+      if (sp[0] >= runs[i][0] && sp[1] <= runs[i][1]) {
+        return [runs[i][0], runs[i][1]];
+      }
+    }
+    return sp;
+  });
+  spans.sort(function(a, b) { return a[0] - b[0] || a[1] - b[1]; });
+  var merged = [spans[0]];
+  spans.slice(1).forEach(function(sp) {
+    var last = merged[merged.length - 1];
+    if (sp[0] <= last[1]) { if (sp[1] > last[1]) last[1] = sp[1]; }
+    else merged.push(sp);
+  });
+  return merged;
+}
+function maskTextForSend(text) {
+  if (!text) return text;
+  var spans = maskSpansForSend(text, piiPatternsForSend());
+  if (!spans.length) return text;
+  var out = "", pos = 0;
+  spans.forEach(function(sp) {
+    out += text.slice(pos, sp[0]) + "＊＊＊";
+    pos = sp[1];
+  });
+  return out + text.slice(pos);
+}
+// Intensity A: strict forms only (the phone form requires both
+// separators, so bare digit runs never hold a record back).
+var _STRICT_HOLD_PATTERNS = [
+  ["phone", /0[0-9０-９]{1,4}[- ][0-9０-９]{1,4}[- ][0-9０-９]{4}/],
+  ["email", /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/]
+];
+// My Number (round 169, J72): mirrors pii.my_number_forms on
+// the PC side. A whole digit run that normalises to exactly 12
+// digits with a valid official check digit holds the record;
+// format alone never holds.
+function myNumberHeld(text) {
+  var runRe = /[0-9０-９]+(?:[- ]?[0-9０-９]+)*/g;
+  var weights = [6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  var m;
+  while ((m = runRe.exec(text)) !== null) {
+    var digits = m[0].replace(/[０-９]/g, function(c) {
+      return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+    }).replace(/[- ]/g, "");
+    if (digits.length !== 12) continue;
+    var s = 0;
+    for (var i = 0; i < 11; i++) s += (+digits[i]) * weights[i];
+    var r = s % 11;
+    var cd = r <= 1 ? 0 : 11 - r;
+    if (cd === +digits[11]) return true;
+  }
+  return false;
+}
+function holdReasonFor(record) {
+  var fields = ["question", "expected", "intended"];
+  for (var i = 0; i < fields.length; i++) {
+    var v = record[fields[i]];
+    if (typeof v !== "string" || !v) continue;
+    for (var j = 0; j < _STRICT_HOLD_PATTERNS.length; j++) {
+      if (_STRICT_HOLD_PATTERNS[j][1].test(v)) {
+        return _STRICT_HOLD_PATTERNS[j][0];
+      }
+    }
+    if (myNumberHeld(v)) return "my_number";
+  }
+  return null;
+}
+function sendableCopy(record) {
+  var ev = {};
+  Object.keys(record).forEach(function(k) { ev[k] = record[k]; });
+  var masked = false;
+  ["question", "expected", "intended"].forEach(function(f) {
+    if (typeof ev[f] === "string" && ev[f]) {
+      var m = maskTextForSend(ev[f]);
+      if (m !== ev[f]) { ev[f] = m; masked = true; }
+    }
+  });
+  if (masked) ev.pii_masked = true;
+  return ev;
+}
+function batchIdFor(eids) {
+  var h = 5381, s = eids.join(",");
+  for (var i = 0; i < s.length; i++) {
+    h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  }
+  return "mb" + h.toString(16) + "-" + eids.length;
+}
+function flushCollect() {
+  if (collectBusy) return;
+  var sent = {};
+  loadSent().forEach(function(e) { sent[e] = true; });
+  var pending = loadRecords().filter(function(r) {
+    return r.eid && !sent[r.eid] && !holdReasonFor(r);
+  });
+  if (!pending.length) return;
+  var chunk = pending.slice(0, 50);
+  collectBusy = true;
+  fetch(COLLECT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      v: 1, source: "mobile",
+      batch: batchIdFor(chunk.map(function(r) { return r.eid; })),
+      events: chunk.map(sendableCopy)
+    })
+  }).then(function(res) {
+    collectBusy = false;
+    if (res.ok) {
+      var list = loadSent();
+      chunk.forEach(function(r) { list.push(r.eid); });
+      saveSent(list);
+      if (pending.length > chunk.length) scheduleFlush(500);
+    }
+  }).catch(function() { collectBusy = false; });
+}
+function scheduleFlush(ms) {
+  if (collectTimer) return;
+  collectTimer = setTimeout(function() {
+    collectTimer = null;
+    flushCollect();
+  }, ms || 30000);
+}
+
+(function backfillEids() {
+  var records = loadRecords();
+  var dirty = false;
+  records.forEach(function(r) {
+    if (!r.eid) { r.eid = randomHex(8); dirty = true; }
+  });
+  if (dirty) saveRecords(records);
+})();
+window.addEventListener("load", function() { scheduleFlush(1500); });
+window.addEventListener("online", function() { scheduleFlush(500); });
+// §N6.5: leaving the page is the main send path (the 30s debounce
+// above only batches while the page stays open).
+window.addEventListener("pagehide", function() { flushCollect(); });
+document.addEventListener("visibilitychange", function() {
+  if (document.visibilityState === "hidden") flushCollect();
+  else scheduleFlush(30000);
+});
+
 gateOverlay();
+
+(function() {
+  var sp = document.getElementById("splash");
+  if (!sp) return;
+  var done = false;
+  function hide() {
+    if (done) return; done = true;
+    sp.classList.add("hide");
+    setTimeout(function() { sp.style.display = "none"; }, 500);
+  }
+  sp.addEventListener("click", hide);
+  window.addEventListener("load", function() {
+    setTimeout(hide, 900); });
+  setTimeout(hide, 2800);
+})();
