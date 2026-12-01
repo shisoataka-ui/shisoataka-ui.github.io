@@ -791,6 +791,10 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
         <div class="swatches" id="swatches"></div>
         <div class="row"><span style="font-size:12px;color:var(--mut)">クリック＝塗り / Alt+クリック＝線の色</span><button class="btn" onclick="addCurrentToSwatches()">現在の色を追加</button></div>
 
+        <h3>🖨 Roland VersaWorks 特色（シールプリンター用）</h3>
+        <div class="swatches" id="rolandSwatches"></div>
+        <p class="perf-note">シールプリンター（Roland VersaWorks）が<b>名前で認識する特色</b>です。クリック＝選択中のオブジェクトの塗りに特色として適用／Alt+クリック＝線に適用します。PDF書き出しでは名前そのまま分離色（Separation）として出力されます（名前が機械認識の鍵なので表記は変更していません）。カットラインの色（CutContour／PerfCutContour）の切り替えは「印刷・互換」タブで行います。</p>
+
         <h3>📐 位置と大きさ・変形</h3>
         <div class="grid2">
           <label class="small">X <input type="text" data-num inputmode="decimal" id="tX"></label><label class="small">Y <input type="text" data-num inputmode="decimal" id="tY"></label>
@@ -949,6 +953,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
         <div class="grid2">
           <button onclick="exportFile('svg')">SVG（ベクター）</button><button onclick="exportFile('png')">PNG（透明）</button>
           <button onclick="exportFile('jpg')">JPG（写真風）</button>
+          <button onclick="exportAI()">AI形式（.ai・PDF互換）</button>
           <button onclick="copySvgCode()">SVGコードをコピー</button><button onclick="saveProject()">プロジェクト保存</button>
         </div>
         <div class="row"><label class="small">書き出し対象 <select id="expScope"><option value="active">選択中のボード</option><option value="all">全ボード（1ボードずつファイルに分けて書き出し）</option></select></label></div>
@@ -972,7 +977,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
 
       <!-- PRINT / COMPAT -->
       <div class="tabpage" id="tab-print">
-        <div class="help"><b>印刷・互換</b>：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きのベクターPDF、EPS、.ai（PDF互換）の読み込みに対応します。</div>
+        <div class="help"><b>印刷・互換</b>：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きのベクターPDF、EPS、.ai（PDF互換）の読み込みと、.ai（PDF互換）の書き出しに対応します。Roland VersaWorksの特色（CutContour＝カット線など6色）も使えます。</div>
         <h3>🖨 ドキュメントのカラーモード</h3>
         <div class="row"><select id="colorModeSel" style="flex:1"><option value="rgb">RGB（画面・Web向け）</option><option value="cmyk">CMYK（印刷向け）</option></select></div>
         <p class="perf-note">CMYKモードでは、色をCMYK値で指定・保持し、PDF書き出しがCMYKになります（画面表示はRGB近似です）。SVGはRGB前提の形式のため、CMYK値はデータとして保持しPDFで正確に出力します。</p>
@@ -986,7 +991,8 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
         </div>
         <div class="row"><button class="btn" onclick="applyCmykToSel()" style="flex:1">このCMYK値を選択中の塗りに設定</button></div>
         <h3>🔖 特色（スポットカラー）</h3>
-        <p class="perf-note">特色は「名前＋代替CMYK値」を登録して保持する方式です（PANTONE等のカラーライブラリ自体はライセンスの関係で搭載していません）。PDF書き出しでは分離色（Separation）として出力されます。</p>
+        <p class="perf-note">特色は「名前＋代替CMYK値」を登録して保持する方式です（PANTONE等のカラーライブラリ自体はライセンスの関係で搭載していません）。PDF書き出しでは分離色（Separation）として出力されます。Roland VersaWorks用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）は下に搭載済みです。</p>
+        <div id="rolandSpotPreset"></div>
         <div class="grid2">
           <label class="small">名前 <input type="text" id="spotName" placeholder="例：DIC 123" style="width:110px"></label>
           <label class="small">代替K <input type="number" id="spotK" min="0" max="100" value="0">%</label>
@@ -1010,6 +1016,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
         <p class="perf-note" id="exportLockNotePrint" hidden style="color:#b45309;font-weight:700">🔒 PDF／EPS／SVG／PNGの書き出しと印刷は、ライセンス登録後に使えます。カーヴェリアはライセンス登録後にのみ使えます（未登録の間は編集・読み込み・保存もできません）。</p>
         <div class="grid2">
           <button onclick="exportPDF()">PDF（図形はベクター・文字は画像埋め込み／全ボード）</button>
+          <button onclick="exportAI()">AI形式（.ai）で書き出し（PDF互換／全ボード）</button>
           <button onclick="exportEPS()">EPS（現在のボード）</button>
           <button onclick="exportFile('svg')">SVG（レイヤー・ID保持）</button>
           <button onclick="exportFile('png')">PNG（透過）</button>
@@ -1032,19 +1039,21 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
           <button onclick="checkExport()">書き出し前チェック（閉パス・重複・文字）</button>
           <button onclick="tplTestCut()">試し切りデータを開く</button>
         </div>
+        <div class="row"><label class="small">カットラインの色（VersaWorks特色） <select id="cutSpotSel" onchange="setCutSpot(this.value)"><option value="CutContour">CutContour（通常カット）</option><option value="PerfCutContour">PerfCutContour（ミシン目カット）</option></select></label></div>
+        <p class="perf-note">カットライン専用レイヤー「カットライン」の線は、選んだ特色で描かれます。PDF書き出しでは特色（Separation）として名前そのまま出力され、VersaWorksがカット線として認識します。SVG書き出しでも data-spot-stroke 属性に特色名が残ります。</p>
         <p class="perf-note">レーザー用SVG：塗りは彫刻用に残し、輪郭をカット線（赤・ヘアライン）として書き出します（LightBurn等の色分け取り込みを想定）。カットラインは専用レイヤー「カットライン」に作られ、印刷データとは分離できます。kerf（切り代）補正は「配置・合体」タブのオフセット（±mm換算）で調整してください。</p>
         <h3>📋 Illustratorとの互換表（正直な対応状況）</h3>
         <table class="compat-table">
           <tr><th>項目</th><th>対応</th><th>備考</th></tr>
-          <tr><td>.aiを開く</td><td class="mk mk-mid">○</td><td>PDF互換で保存された.aiのみ（他社製代替ソフトと同条件）</td></tr>
-          <tr><td>.aiで保存</td><td class="mk mk-bad">×</td><td>代替手段あり：PDF＋SVGの二重書き出しで実務対応できます（大手代替ソフトでも.ai保存はほぼ不可が共通認識です）</td></tr>
+          <tr><td>.aiを開く</td><td class="mk mk-mid">○</td><td>PDF互換で保存された.aiのみ（他社製代替ソフトと同条件）。ファイル内の特色（スポットカラー）はドキュメントのスウォッチに取り込みます。PDF互換でない古い形式の.aiは開けません（その旨を表示します）</td></tr>
+          <tr><td>.aiで保存</td><td class="mk mk-mid">○</td><td>PDF互換形式で書き出します。Illustratorで開いて編集できますが、Illustrator専用の編集情報（編集履歴・一部のレイヤー情報など）は含まれません。ベクター・CMYK・特色は保持されます</td></tr>
           <tr><td>.epsを開く</td><td class="mk mk-mid">○</td><td>簡易対応：標準的なパス記述のEPSのみ。複雑なPostScriptは対象外</td></tr>
           <tr><td>.epsで保存</td><td class="mk mk-mid">○</td><td>ベクターで出力（文字・画像は対象外）</td></tr>
           <tr><td>PDFを開いて編集</td><td class="mk mk-mid">○</td><td>ベクター要素を編集可能なパスとして取り込み（文字・画像・クリップは取り込めません）</td></tr>
           <tr><td>PDFで保存</td><td class="mk mk-good">◎</td><td>ベクター出力。CMYK・塗り足し・トンボ・特色・オーバープリント対応</td></tr>
           <tr><td>SVGを開く／保存</td><td class="mk mk-good">◎</td><td>往復でレイヤー名・オブジェクトID・名前を保持</td></tr>
           <tr><td>CMYKで作る</td><td class="mk mk-mid">○</td><td>CMYK値を保持し、PDFはCMYKで出力（画面はRGB近似表示）</td></tr>
-          <tr><td>特色</td><td class="mk mk-mid">○</td><td>特色名を登録して保持する方式（PANTONEライブラリ自体は未搭載）</td></tr>
+          <tr><td>特色</td><td class="mk mk-mid">○</td><td>特色名を登録して保持する方式（PANTONEライブラリ自体は未搭載）。Roland VersaWorks用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）を搭載し、PDFでは名前そのままSeparationで出力</td></tr>
           <tr><td>複数のアートボード</td><td class="mk mk-good">◎</td><td>PDFは全ボードを複数ページで出力</td></tr>
           <tr><td>PSDを開く</td><td class="mk mk-mid">○</td><td>合成画像（フラット化された画像）のみ配置画像として読み込み。レイヤー分離・再編集はできません（レイヤー名は読み取って保持します）。合成画像のないPSDは開けません</td></tr>
         </table>
@@ -1182,7 +1191,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
       <li>複数アートボード、定規・ガイド・スナップ、Illustrator準拠のショートカット</li>
       <li>自動選択・はさみ・曲線・シェイプ形成・ものさし、リピート（円形／格子／鏡像）、リカラー、ワープ、グラフィックスタイル、画像トレース（簡易モードとVTracerによる高品質モード）</li>
       <li>SVG／PNG／JPG書き出し（実寸mm・dpi指定対応）、SVG・画像・プロジェクト読み込み</li>
-      <li>印刷・互換：ベクターPDF書き出し（CMYK／塗り足し／トンボ／特色／オーバープリント対応）、EPS書き出し、PDF・AI（PDF互換）・EPS・SVGの読み込み、PSDの合成画像読み込み（レイヤー名を保持）、pdf-libによるPDFのページ情報取得・再保存、CMYK値の保持、特色の名前登録方式</li>
+      <li>印刷・互換：ベクターPDF書き出し（CMYK／塗り足し／トンボ／特色／オーバープリント対応）、EPS書き出し、AI（.ai・PDF互換）書き出し、PDF・AI（PDF互換）・EPS・SVGの読み込み（特色はスウォッチに取り込み）、PSDの合成画像読み込み（レイヤー名を保持）、pdf-libによるPDFのページ情報取得・再保存、CMYK値の保持、特色の名前登録方式、Roland VersaWorks特色プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）</li>
     </ul>
     <p><b>安定性：</b>作業内容はこの端末のブラウザ内に自動保存され、閉じても下書きから復元できます。Undo/Redoは最大120ステップ（最低30回分を保証）まで対応します。多数のオブジェクトでも操作が重くなりにくいよう、描画の最適化を行っています。</p>
     <p><b>買い切り・完全オフライン：</b>カーヴェリアは買い切り型で、<b>完全オフラインで動作し、データが外部に送信されることはありません</b>。払い続けなくても、手元のファイルが開けなくなることはありません。</p>
@@ -1192,7 +1201,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
     <p><b>購入者専用Athena（別売り予定）：</b>カーヴェリアの使い方に加え、レーザー加工・印刷入稿の相談に特化した専用Athenaを、購入者向け追加オプションとして提供予定です（本体の最終版完成後に提供）。</p>
     <p><button class="btn" data-install-btn onclick="openInstall()">📱 アプリ化する（ホーム画面に追加／インストール）</button> <span style="font-size:12px;color:var(--mut)">ホーム画面に追加すると、ブラウザのバーのない単独アプリとして起動できます。</span></p>
     <p><button class="btn" onclick="document.getElementById('ossDlg').showModal()">オープンソースライセンス表記</button></p>
-    <p><b>Illustratorとの互換（要点）：</b>SVG開く／保存 ◎（レイヤー名・ID保持）／PDFで保存 ◎（ベクター・CMYK・塗り足し・トンボ）／複数のアートボード ◎／.aiを開く ○（PDF互換で保存された.aiのみ）／PDFを開いて編集 ○／CMYKで作る ○／特色 ○（名前登録方式）／.epsで保存 ○／.epsを開く ○（簡易）／<b>.aiで保存 ×</b>（代替手段あり：PDF＋SVGの二重書き出し。大手代替ソフトでも.ai保存はほぼ不可が共通認識です）。詳しい互換表は右パネル「印刷・互換」にあります。</p>
+    <p><b>Illustratorとの互換（要点）：</b>SVG開く／保存 ◎（レイヤー名・ID保持）／PDFで保存 ◎（ベクター・CMYK・塗り足し・トンボ）／複数のアートボード ◎／.aiを開く ○（PDF互換で保存された.aiのみ）／PDFを開いて編集 ○／CMYKで作る ○／特色 ○（名前登録方式）／.epsで保存 ○／.epsを開く ○（簡易）／<b>.aiで保存 ○</b>（PDF互換形式で書き出し。Illustratorで開けますが、Illustrator専用の編集情報は含まれません）。詳しい互換表は右パネル「印刷・互換」にあります。</p>
     <p style="color:var(--mut);font-size:12px">正直なお知らせ：パスファインダーの合体・型抜き・交差・中マド・分割・トリムは、すべてブーリアン演算ライブラリによる実演算です。画像トレースの高品質モード（VTracer）はWebAssemblyを使うため、対応ブラウザでのみ動作します（使えない環境では簡易モードに切り替わります）。PSDは合成画像（フラット画像）としてのみ読み込めます（レイヤー分離・再編集はできず、レイヤー名のみ保持します。合成画像のないPSDは開けません）。ライセンスの端末登録（2台まで）と月1回のオンライン確認は、現在はこの端末内の記録で判定しており、端末数のサーバー側カウントはライセンスサーバー接続後に有効になります。PDF/X-1a等の厳密な規格準拠や本格分版プレビューは対象外です。Adobe、IllustratorはAdobe Inc.の商標であり、本製品はAdobeとは関係のない独立したソフトです。</p>
   </div>
   <button class="btn primary" onclick="document.getElementById('productDlg').close()" style="margin-top:10px">閉じる</button>
@@ -1332,7 +1341,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
     <p><b>ペンのコツ：</b>クリック＝角のある点、ドラッグ＝なめらかな曲線の点（ハンドルが出ます）。最初の点をクリックすると形が閉じます。アンカー編集ツールでは点とハンドルを後から動かせます。</p>
     <p><b>買い切り型ソフトです：</b>月額料金はかかりません。作業はブラウザ内に自動保存され、次回開いたときに復元できます（正式な保存はプロジェクト保存をお使いください）。搭載機能や制限事項は上部バーの「製品情報」から確認できます。</p>
     <p><b>レベル切替：</b>上部の「レベル」で、入門（よく使う機能だけ＋テンプレート）／標準／プロ（全機能）を切り替えられます。右上の検索欄ではツールや機能を名前で探せます（IllustratorのDiscoverパネル相当）。</p>
-    <p><b>印刷・互換：</b>右パネル「印刷・互換」で、CMYK指定、特色の登録、オーバープリント、塗り足し・トンボ付きPDF書き出しができます。PDF／AI（PDF互換で保存されたもの）／EPS／SVGを開いて編集することもできます。.ai形式での保存には対応していません（PDF＋SVGの二重書き出しが代替手段です）。</p>
+    <p><b>印刷・互換：</b>右パネル「印刷・互換」で、CMYK指定、特色の登録、オーバープリント、塗り足し・トンボ付きPDF書き出しができます。PDF／AI（PDF互換で保存されたもの）／EPS／SVGを開いて編集することもできます。.ai形式での保存（PDF互換形式・Illustratorで開けますが、Illustrator専用の編集情報は含まれません）にも対応しています。シールプリンター向けには、Roland VersaWorksの特色プリセット（CutContour＝カット線、PerfCutContour＝ミシン目カット線など6色）も使えます。</p>
     <div class="kbd-list">
       V 選択 / A アンカー編集 / P ペン / 曲線 Shift+` / B ブラシ / N 鉛筆 / T 文字 / M 長方形 / L 楕円 / I スポイト / W ブレンド / Y 自動選択 / C はさみ / Shift+M シェイプ形成 / Shift+C ハンドル変換 / R 回転 / S 拡大縮小 / O 反転 / H 手のひら / Z ズーム / Q なげなわ / G グラデーション欄へ / D 塗り・線を初期値に<br>
       Ctrl+Z 戻す / Ctrl+Shift+Z やり直し / Ctrl+C・V コピー＆貼付 / Ctrl+D 複製 / Ctrl+G グループ / Ctrl+A 全選択 / Ctrl+N 新規ドキュメント / Ctrl+S 保存 / Delete 削除 / 矢印キー 微移動（Shiftで10px）/ Space+ドラッグ 画面移動 / Alt+ドラッグ 複製しながら移動
@@ -13500,7 +13509,7 @@ function addCurrentToSwatches(){swatchColors.push($("pFill").value);renderSwatch
 function renderLayers(){const w=$("layerList");if(!w)return;w.innerHTML="";
   [...state.layers].reverse().forEach(l=>{const d=document.createElement("div");d.className="layer-item"+(l.id===state.activeLayer?" active":"");
     const cnt=state.objects.filter(o=>o.layer===l.id).length;
-    d.innerHTML=`<span class="lgrip" title="ドラッグで並べ替え">⠿</span>${l.name.includes("カット")?'<span title="カットライン（切り取り線）用レイヤー" style="color:#dc2626;font-size:14px;flex:none">✂</span><span title="カットラインの色" style="width:10px;height:10px;border-radius:3px;background:#ff00ff;border:1px solid #c026d3;display:inline-block;flex:none"></span>':''}<button class="icon-btn" title="表示切替">${l.visible?"👁":"🚫"}</button><button class="icon-btn" title="ロック切替">${l.locked?"🔒":"🔓"}</button><input type="text" data-nameinp="1"><span style="font-size:11px;color:var(--mut)">${cnt}個</span><button class="icon-btn" data-mv="1" title="1つ前面へ（上へ）">↑</button><button class="icon-btn" data-mv="-1" title="1つ背面へ（下へ）">↓</button>`;
+    d.innerHTML=`<span class="lgrip" title="ドラッグで並べ替え">⠿</span>${l.name.includes("カット")?'<span title="カットライン（切り取り線）用レイヤー" style="color:#dc2626;font-size:14px;flex:none">✂</span><span title="カットラインの色" style="width:10px;height:10px;border-radius:3px;background:'+(l.cutSpot?spotAltHex(l.cutSpot):"#ff00ff")+';border:1px solid #c026d3;display:inline-block;flex:none"></span>':''}<button class="icon-btn" title="表示切替">${l.visible?"👁":"🚫"}</button><button class="icon-btn" title="ロック切替">${l.locked?"🔒":"🔓"}</button><input type="text" data-nameinp="1"><span style="font-size:11px;color:var(--mut)">${cnt}個</span><button class="icon-btn" data-mv="1" title="1つ前面へ（上へ）">↑</button><button class="icon-btn" data-mv="-1" title="1つ背面へ（下へ）">↓</button>`;
     d.querySelectorAll("button")[0].addEventListener("click",()=>{l.visible=!l.visible;renderAll();});
     d.querySelectorAll("button")[1].addEventListener("click",()=>{l.locked=!l.locked;renderAll();});
     d.querySelector("input").value=l.name;d.querySelector("input").addEventListener("change",e=>{l.name=e.target.value;pushHistory();});
@@ -13934,7 +13943,7 @@ function requireLicense(what){
 function applyExportLockUI(){
   const locked=!isLicensed();
   try{document.documentElement.dataset.lic=locked?"trial":"full";}catch(e){}
-  const sel='button[onclick*="exportFile"],button[onclick*="exportPDF"],button[onclick*="exportEPS"],button[onclick*="exportLaserSVG"],button[onclick*="saveProject"],button[onclick*="copySvgCode"],button[onclick*="importPdfResave"]';
+  const sel='button[onclick*="exportFile"],button[onclick*="exportPDF"],button[onclick*="exportAI"],button[onclick*="exportEPS"],button[onclick*="exportLaserSVG"],button[onclick*="saveProject"],button[onclick*="copySvgCode"],button[onclick*="importPdfResave"]';
   document.querySelectorAll(sel).forEach(b=>{
     b.classList.toggle("lic-locked",locked);
     let badge=b.querySelector(".lock-badge");
@@ -14297,6 +14306,29 @@ function rgbToHex(r,g,b){return"#"+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.r
 function hexToCmyk(c){const q=hexToRgb(c);const R=q.r/255,G=q.g/255,B=q.b/255;const k=1-Math.max(R,G,B);if(k>=0.999)return{c:0,m:0,y:0,k:100};return{c:Math.round((1-R-k)/(1-k)*100),m:Math.round((1-G-k)/(1-k)*100),y:Math.round((1-B-k)/(1-k)*100),k:Math.round(k*100)};}
 function cmykToHex(c,m,y,k){const C=c/100,M=m/100,Y=y/100,K=k/100;return rgbToHex(255*(1-C)*(1-K),255*(1-M)*(1-K),255*(1-Y)*(1-K));}
 function objCmyk(o){return o.cmykFill||hexToCmyk(o.fill||"#000000");}
+/* ============ Roland VersaWorks 特色プリセット（USBの「Roland VersaWorks.ai」から抽出。名前が機械認識の鍵のため表記は1文字も変えない。CMYKは代替表示値） ============ */
+const ROLAND_SPOTS=[
+ {name:"CutContour",c:0,m:100,y:0,k:0,desc:"カット線"},
+ {name:"PerfCutContour",c:0,m:0,y:0,k:50,desc:"ミシン目カット線"},
+ {name:"RDG_WHITE",c:25,m:25,y:25,k:25,desc:"白インク"},
+ {name:"RDG_GLOSS",c:50,m:25,y:25,k:0,desc:"グロス／クリア"},
+ {name:"RDG_PRIMER",c:40,m:0,y:90,k:0,desc:"プライマー"},
+ {name:"RDG_MetallicSilver",c:30,m:10,y:10,k:50,desc:"メタリックシルバー"}];
+function rolandSpot(name){return ROLAND_SPOTS.find(s=>s.name===name);}
+function ensureSpotRegistered(def){const ex=spotByName(def.name);if(ex){ex.c=def.c;ex.m=def.m;ex.y=def.y;ex.k=def.k;return ex;}const s={name:def.name,c:def.c,m:def.m,y:def.y,k:def.k};state.spotColors.push(s);return s;}
+function applyRolandSpot(name,which){const def=rolandSpot(name);if(!def)return;ensureSpotRegistered(def);renderSpotList();
+  if(!selObjs().length){saveDraftSoon();toast("特色「"+name+"」（"+def.desc+"）を登録しました。オブジェクトを選んでからもう一度押すと適用できます");return;}
+  const alt=cmykToHex(def.c,def.m,def.y,def.k);
+  selObjs().forEach(o=>{if(which==="stroke"){o.spotStroke=name;if(!o.stroke||o.stroke==="none")o.stroke=alt;if(!(o.strokeWidth>0))o.strokeWidth=1;}
+    else{o.spotFill=name;o.gradient=null;if(!o.fill||o.fill==="none")o.fill=alt;}});
+  pushHistory();renderAll();refreshPrintPanel();toast("特色「"+name+"」（"+def.desc+"）を"+(which==="stroke"?"線":"塗り")+"に適用しました（PDFではSeparationで出力されます）");}
+function renderRolandSwatches(){const w=$("rolandSwatches");if(!w)return;w.innerHTML="";ROLAND_SPOTS.forEach(s=>{const d=document.createElement("button");d.className="sw";d.title=s.name+"（"+s.desc+"）代替CMYK "+s.c+"/"+s.m+"/"+s.y+"/"+s.k+" ／ クリック=塗りに特色適用・Alt+クリック=線に適用";d.style.background=cmykToHex(s.c,s.m,s.y,s.k);
+  d.addEventListener("click",e=>applyRolandSpot(s.name,e.altKey?"stroke":"fill"));w.appendChild(d);});}
+function renderRolandPreset(){const w=$("rolandSpotPreset");if(!w)return;w.innerHTML="";ROLAND_SPOTS.forEach(s=>{const d=document.createElement("div");d.className="spot-item";const reg=!!spotByName(s.name);
+  d.innerHTML=`<span class="spot-chip" style="background:${cmykToHex(s.c,s.m,s.y,s.k)}"></span><b>${esc(s.name)}</b><span style="color:var(--mut)">${esc(s.desc)}／代替CMYK ${s.c}/${s.m}/${s.y}/${s.k}${reg?"／登録済み":""}</span>`;
+  const b1=document.createElement("button");b1.className="icon-btn";b1.textContent="塗りに適用";b1.addEventListener("click",()=>applyRolandSpot(s.name,"fill"));
+  const b2=document.createElement("button");b2.className="icon-btn";b2.textContent="線に適用";b2.addEventListener("click",()=>applyRolandSpot(s.name,"stroke"));
+  d.appendChild(b1);d.appendChild(b2);w.appendChild(d);});}
 function spotByName(n){return (state.spotColors||[]).find(s=>s.name===n);}
 function spotAltHex(n){const s=spotByName(n);return s?cmykToHex(s.c,s.m,s.y,s.k):"#000000";}
 function effFillHex(o){if(o.spotFill)return spotAltHex(o.spotFill);return o.fill;}
@@ -14618,7 +14650,7 @@ async function buildPDF(){
       return push(body,rgbC||raw.rgb);
     }
     function spotCS(name){const key="spot:"+name;if(res.ColorSpace[key])return res.ColorSpace[key];
-      const s=spotByName(name);const alt=s?[s.c/100,s.m/100,s.y/100,s.k/100]:[0,0,0,1];
+      const s=spotByName(name)||rolandSpot(name);const alt=s?[s.c/100,s.m/100,s.y/100,s.k/100]:[0,0,0,1];
       const fnNum=push(`<< /FunctionType 2 /Domain [0 1] /Range [0 1 0 1 0 1 0 1] /C0 [0 0 0 0] /C1 [${alt.map(f3).join(" ")}] /N 1 >>`);
       const nm="Spot"+(Object.keys(res.ColorSpace).length+1);
       res.ColorSpace[key]=nm;res.ColorSpace[nm]=push(`[/Separation /${pdfName(name)} /DeviceCMYK ${fnNum} 0 R]`);
@@ -14702,6 +14734,8 @@ async function buildPDF(){
   return new Blob(parts,{type:"application/pdf"});
 }
 async function exportPDF(){if(!requireLicense("PDF書き出し"))return;saveExpMem({kind:"pdf"});toast("PDFを作成中です…");try{const blob=await buildPDF();download(expFileName("pdf"),blob);toast("PDFを書き出しました（"+state.boards.length+"ページ／"+(state.colorMode==="cmyk"?"CMYK":"RGB")+"／塗り足し "+state.bleedMm+"mm）");}catch(e){toast("PDFの作成に失敗しました："+(e&&e.message||e));}}
+/* ============ AI EXPORT（.ai＝PDF互換形式。内容はベクターPDF書き出しと同一で、特色はSeparationのまま保持される） ============ */
+async function exportAI(){if(!requireLicense("AI書き出し"))return;saveExpMem({kind:"ai"});toast("AIファイルを作成中です…");try{const blob=await buildPDF();download(expFileName("ai"),blob);toast("AI形式（.ai）で書き出しました（PDF互換形式／"+state.boards.length+"ページ）。Illustratorで開けます（Illustrator専用の編集情報は含まれません）");}catch(e){toast("AIファイルの作成に失敗しました："+(e&&e.message||e));}}
 
 /* ============ PDF / AI IMPORT（ベクター要素を取り込む） ============ */
 async function extractPdfStreams(buf){
@@ -14716,7 +14750,7 @@ async function extractPdfStreams(buf){
     re.lastIndex=end+9;}
   return{streams,media:mb?mb.slice(1).map(Number):null};
 }
-function parsePdfContent(txt,pageH,boardX,boardY){
+function parsePdfContent(txt,pageH,boardX,boardY,spotInfo){
   txt=txt.replace(/\((?:\\.|[^\\()])*\)/g," ").replace(/<([0-9A-Fa-f\s]+)>/g," ");
   const toks=txt.match(/-?\d*\.?\d+|\/[A-Za-z0-9_.+-]+|[A-Za-z'"]+|\[|\]/g)||[];
   const SC=96/72;const objects=[];let textSeen=false;
@@ -14730,10 +14764,12 @@ function parsePdfContent(txt,pageH,boardX,boardY){
     subpaths.forEach(sp=>{if(sp.anchors.length<2&&!sp.closed)return;
       const o={id:nid(),type:"path",layer:"l1",board:"b1",visible:true,locked:false,group:null,compound:false,clipOf:null,name:"取り込んだパス",rotation:0,shear:0,scaleX:1,scaleY:1,cmykFill:null,spotFill:null,spotStroke:null,overprint:false,anchors:sp.anchors,closed:sp.closed,fill:"none",stroke:"none",strokeWidth:lw*SC,opacity:1,linecap:"round",dash:"",blendMode:"normal",shadow:false,gradient:null,pattern:""};
       if(mode.includes("f"))o.fill=fillC.hex;if(mode.includes("s")){o.stroke=strokeC.hex;o.strokeWidth=Math.max(0.4,lw*SC);}
+      if(mode.includes("f")&&fillC.spot){o.spotFill=fillC.spot;o.fill=fillC.hex;}
+      if(mode.includes("s")&&strokeC.spot){o.spotStroke=strokeC.spot;}
       objects.push(o);});
     subpaths=[];cur=null;}
   function colorFrom(vals,space){if(space==="k"&&vals.length===4)return cmykToHex(vals[0]*100,vals[1]*100,vals[2]*100,vals[3]*100);if(vals.length===3)return rgbToHex(vals[0]*255,vals[1]*255,vals[2]*255);if(vals.length===1)return rgbToHex(vals[0]*255,vals[0]*255,vals[0]*255);return"#000000";}
-  let lastCS="";
+  let lastCS="",lastCSStroke="";const spotResMap=(spotInfo&&spotInfo.resMap)||{};const spotHexMap=(spotInfo&&spotInfo.hexMap)||{};
   for(let i=0;i<toks.length;i++){const t=toks[i];
     if(t==="["){inArr++;continue;}if(t==="]"){inArr--;continue;}
     if(/^-?\d/.test(t)){if(!inArr)stack.push(parseFloat(t));continue;}
@@ -14767,33 +14803,69 @@ function parsePdfContent(txt,pageH,boardX,boardY){
       case"K":strokeC={hex:colorFrom(nums,"k")};break;
       case"g":fillC={hex:colorFrom(nums,"g")};break;
       case"G":strokeC={hex:colorFrom(nums,"g")};break;
-      case"cs":case"CS":lastCS=names[0]||"";break;
-      case"sc":case"scn":if(nums.length)fillC={hex:colorFrom(nums,nums.length===4?"k":"rgb")};break;
-      case"SC":case"SCN":if(nums.length)strokeC={hex:colorFrom(nums,nums.length===4?"k":"rgb")};break;
+      case"cs":lastCS=names[0]||"";break;
+      case"CS":lastCSStroke=names[0]||"";break;
+      case"sc":case"scn":{const sn=spotResMap[lastCS];if(sn)fillC={hex:spotHexMap[sn]||"#000000",spot:sn};else if(nums.length)fillC={hex:colorFrom(nums,nums.length===4?"k":"rgb")};break;}
+      case"SC":case"SCN":{const sn2=spotResMap[lastCSStroke];if(sn2)strokeC={hex:spotHexMap[sn2]||"#000000",spot:sn2};else if(nums.length)strokeC={hex:colorFrom(nums,nums.length===4?"k":"rgb")};break;}
       case"BT":textSeen=true;break;
     }
   }
   return{objects,textSeen};
 }
+/* ============ PDF / AI 内の特色（Separation）抽出：ドキュメントのスウォッチへ取り込むため ============ */
+function pdfDecodeName(raw){let out="";for(let i=0;i<raw.length;i++){if(raw[i]==="#"&&i+2<raw.length&&/^[0-9A-Fa-f]{2}$/.test(raw.substr(i+1,2))){out+=String.fromCharCode(parseInt(raw.substr(i+1,2),16));i+=2;}else out+=raw[i];}
+  try{return decodeURIComponent(escape(out));}catch(e){return out;}}
+function extractPdfSpots(buf){
+  const lat=new TextDecoder("latin1").decode(new Uint8Array(buf));
+  const spots=new Map();
+  const c1Of=(txt)=>{const cm=/\/C1\s*\[\s*([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s*\]/.exec(txt);return cm?{c:Math.round(+cm[1]*100),m:Math.round(+cm[2]*100),y:Math.round(+cm[3]*100),k:Math.round(+cm[4]*100)}:null;};
+  const grabAlt=(fromIdx)=>{ /* /C1 は前方・後方のうち近い方を採用（Separation配列の直前にその関数オブジェクトが置かれる形式もあるため） */
+    let best=null,bestDist=1e9;
+    const fwd=lat.indexOf("/C1",fromIdx);if(fwd>=0&&fwd-fromIdx<1200){const v=c1Of(lat.slice(fwd,fwd+80));if(v){best=v;bestDist=fwd-fromIdx;}}
+    const bwd=lat.lastIndexOf("/C1",fromIdx);if(bwd>=0&&fromIdx-bwd<1200&&fromIdx-bwd<bestDist){const v=c1Of(lat.slice(bwd,bwd+80));if(v)best=v;}
+    return best;};
+  const reSep=/\/Separation\s*\/([^\s\/<>\[\](){}%]+)/g;let m;
+  while((m=reSep.exec(lat))){const name=pdfDecodeName(m[1]);if(!name||spots.has(name))continue;
+    let alt=null;
+    const refM=/(\d+)\s+0\s+R/.exec(lat.slice(m.index,m.index+220)); /* [/Separation /名 /DeviceCMYK N 0 R] の参照先（変換関数）から代替値を取るのが本筋 */
+    if(refM){const bodyM=new RegExp("(?:^|\\n)"+refM[1]+" 0 obj\\b([\\s\\S]*?)endobj").exec(lat);if(bodyM)alt=c1Of(bodyM[1]);}
+    if(!alt)alt=grabAlt(m.index);
+    if(!alt){const rd=rolandSpot(name);alt=rd?{c:rd.c,m:rd.m,y:rd.y,k:rd.k}:{c:0,m:0,y:0,k:100};}
+    spots.set(name,Object.assign({name},alt));}
+  const resMap={};
+  const reInline=/\/([A-Za-z0-9_.+-]+)\s*\[\s*\/Separation\s*\/([^\s\/<>\[\](){}%]+)/g;
+  while((m=reInline.exec(lat)))resMap["/"+m[1]]=pdfDecodeName(m[2]);
+  const bodies={};const objRe=/(\d+)\s+0\s+obj\b([\s\S]*?)endobj/g;
+  while((m=objRe.exec(lat)))bodies[m[1]]=m[2];
+  Object.keys(bodies).forEach(num=>{const body=bodies[num];const csIdx=body.indexOf("/ColorSpace");if(csIdx<0)return;const seg=body.slice(csIdx,csIdx+1500);
+    const entRe=/\/([A-Za-z0-9_.+-]+)\s+(\d+)\s+0\s+R/g;let em;
+    while((em=entRe.exec(seg))){const target=bodies[em[2]];if(target&&target.indexOf("/Separation")>=0){const sm=/\/Separation\s*\/([^\s\/<>\[\](){}%]+)/.exec(target);if(sm)resMap["/"+em[1]]=pdfDecodeName(sm[1]);}}});
+  const list=[...spots.values()];const hexMap={};list.forEach(s=>hexMap[s.name]=cmykToHex(s.c,s.m,s.y,s.k));
+  Object.keys(resMap).forEach(k=>{const nm=resMap[k];if(!hexMap[nm]){const rd=rolandSpot(nm);hexMap[nm]=rd?cmykToHex(rd.c,rd.m,rd.y,rd.k):"#000000";}});
+  return{spots:list,resMap,hexMap};
+}
 $("importPdfAi").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;e.target.value="";if(!checkImportSize(f,"PDFファイル"))return;
   try{const buf=await f.arrayBuffer();const head=new TextDecoder("latin1").decode(new Uint8Array(buf).slice(0,2048));
-    if(!head.includes("%PDF")){if(head.includes("%!PS")){importEpsText(new TextDecoder("latin1").decode(new Uint8Array(buf)),f.name);return;}
-      toast("PDF形式として認識できませんでした。.aiは「PDF互換で保存」されたもののみ開けます");return;}
-    toast("PDFを読み込んでいます…");
+    const isAi=/\.ai$/i.test(f.name||"");
+    if(!head.includes("%PDF")){if(head.includes("%!PS")){if(isAi){toast("この.aiは古い形式（PDF互換で保存されていないPostScript形式）のため開けません。Illustratorで開き、「PDF互換ファイルを作成」にチェックを入れて保存し直してください");return;}importEpsText(new TextDecoder("latin1").decode(new Uint8Array(buf)),f.name);return;}
+      toast(isAi?"この.aiはPDF互換形式として認識できませんでした。.aiは「PDF互換ファイルを作成」で保存されたもののみ開けます":"PDF形式として認識できませんでした。.aiは「PDF互換で保存」されたもののみ開けます");return;}
+    toast(isAi?"AIファイル（PDF互換）を読み込んでいます…":"PDFを読み込んでいます…");
+    const spotInfo=extractPdfSpots(buf);
     const{streams,media}=await extractPdfStreams(buf);
     if(!streams.length){toast("取り込めるベクター要素が見つかりませんでした（対応していない圧縮形式の可能性があります）");return;}
     const pageW=media?(media[2]-media[0]):612,pageH=media?(media[3]-media[1]):792;
     const data=blankDocData();const bw=Math.min(3200,Math.max(200,pageW*96/72+40)),bh=Math.min(3200,Math.max(200,pageH*96/72+40));
     data.boards=[{id:"b1",name:"アートボード 1",x:80,y:60,w:bw,h:bh}];
     let all=[],textSeen=false;
-    streams.forEach(s=>{const r=parsePdfContent(s,pageH,100,80);all=all.concat(r.objects);if(r.textSeen)textSeen=true;});
+    streams.forEach(s=>{const r=parsePdfContent(s,pageH,100,80,spotInfo);all=all.concat(r.objects);if(r.textSeen)textSeen=true;});
     if(!all.length){toast("パスが見つかりませんでした（文字や画像だけのPDFの可能性があります）");return;}
     all.forEach(o=>{o.layer=data.layers[0].id;o.board="b1";});
     data.objects=all;
+    if(spotInfo.spots.length)data.spotColors=spotInfo.spots;
     createDoc(f.name.replace(/\.(pdf|ai)$/i,""),data);
     let pageInfo="";
     try{const PL=await ensurePdfLib();const pdoc=await PL.PDFDocument.load(buf,{ignoreEncryption:true});pageInfo="／pdf-lib解析：全"+pdoc.getPageCount()+"ページ";}catch(e){}
-    toast(all.length+" 個のパスを取り込みました"+pageInfo+(textSeen?"（文字はパス化されないため取り込まれていません）":""));
+    toast(all.length+" 個のパスを取り込みました"+pageInfo+(spotInfo.spots.length?("／特色 "+spotInfo.spots.length+" 色をスウォッチに取り込みました（"+spotInfo.spots.map(s=>s.name).join("、")+"）"):"")+(textSeen?"（文字はパス化されないため取り込まれていません）":""));
   }catch(err){toast("開けませんでした："+(err&&err.message||err));}});
 
 /* ============ EPS EXPORT / IMPORT ============ */
@@ -15089,7 +15161,7 @@ function refreshPrintPanel(){const now=$("cmykNow");if(!now)return;const o=selOb
   renderSpotAssignSel();}
 function applyCmykToSel(){const v={c:+$("pcC").value||0,m:+$("pcM").value||0,y:+$("pcY").value||0,k:+$("pcK").value||0};if(!selObjs().length)return toast("まずオブジェクトを選んでください");selObjs().forEach(o=>{o.cmykFill=v;o.spotFill=null;o.fill=cmykToHex(v.c,v.m,v.y,v.k);o.gradient=null;});if(state.colorMode!=="cmyk"){state.colorMode="cmyk";$("colorModeSel").value="cmyk";}pushHistory();renderAll();toast("CMYK値を設定しました（PDFはこの値で出力されます）");}
 function registerSpot(){const name=$("spotName").value.trim();if(!name)return toast("特色の名前を入力してください");const v={name,c:+$("spotC").value||0,m:+$("spotM").value||0,y:+$("spotY").value||0,k:+$("spotK").value||0};const ex=spotByName(name);if(ex)Object.assign(ex,v);else state.spotColors.push(v);renderSpotList();saveDraftSoon();toast("特色「"+name+"」を登録しました");}
-function renderSpotList(){const w=$("spotList");if(!w)return;if(!state.spotColors.length){w.innerHTML="<p class='perf-note'>登録された特色はまだありません</p>";renderSpotAssignSel();return;}w.innerHTML="";state.spotColors.forEach((s,i)=>{const d=document.createElement("div");d.className="spot-item";d.innerHTML=`<span class="spot-chip" style="background:${cmykToHex(s.c,s.m,s.y,s.k)}"></span><b>${esc(s.name)}</b><span style="color:var(--mut)">代替CMYK ${s.c}/${s.m}/${s.y}/${s.k}</span><button class="icon-btn" style="margin-left:auto">削除</button>`;d.querySelector("button").addEventListener("click",()=>{state.spotColors.splice(i,1);renderSpotList();saveDraftSoon();});w.appendChild(d);});renderSpotAssignSel();}
+function renderSpotList(){const w=$("spotList");if(!w)return;if(!state.spotColors.length){w.innerHTML="<p class='perf-note'>登録された特色はまだありません</p>";renderSpotAssignSel();return;}w.innerHTML="";state.spotColors.forEach((s,i)=>{const d=document.createElement("div");d.className="spot-item";d.innerHTML=`<span class="spot-chip" style="background:${cmykToHex(s.c,s.m,s.y,s.k)}"></span><b>${esc(s.name)}</b><span style="color:var(--mut)">代替CMYK ${s.c}/${s.m}/${s.y}/${s.k}</span><button class="icon-btn" style="margin-left:auto">削除</button>`;d.querySelector("button").addEventListener("click",()=>{state.spotColors.splice(i,1);renderSpotList();saveDraftSoon();});w.appendChild(d);});renderSpotAssignSel();renderRolandPreset();}
 function renderSpotAssignSel(){const sel=$("spotAssignSel");if(!sel)return;const cur=sel.value;sel.innerHTML=state.spotColors.length?state.spotColors.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join(""):"<option value=''>（特色が未登録です）</option>";if(cur&&state.spotColors.some(s=>s.name===cur))sel.value=cur;}
 function applySpot(which){const name=$("spotAssignSel").value;if(!selObjs().length)return toast("まずオブジェクトを選んでください");selObjs().forEach(o=>{if(which==="fill"){o.spotFill=name||null;if(name)o.gradient=null;}else if(which==="stroke"){o.spotStroke=name||null;}else{o.spotFill=null;o.spotStroke=null;}});pushHistory();renderAll();refreshPrintPanel();toast(which?("特色「"+name+"」を適用しました"):"特色を解除しました");}
 
@@ -15474,6 +15546,10 @@ function exportLaserSVG(){if(!requireLicense("レーザー用SVG書き出し"))r
   svg=svg.replace(/stroke="(?!none")[^"]*"/g,'stroke="#ff0000"').replace(/stroke-width="[^"]*"/g,'stroke-width="0.1"');
   download(expFileName("svg").replace(/\.svg$/,"-laser.svg"),new Blob([svg],{type:"image/svg+xml"}));toast("レーザー用SVGを書き出しました（mm実寸／赤＝カット線・ヘアライン）");}
 function cutlineLayer(){let l=state.layers.find(x=>x.name==="カットライン");if(!l){l={id:"lcut"+Date.now(),name:"カットライン",visible:true,locked:false};state.layers.push(l);}return l;}
+function cutSpotName(){const l=state.layers.find(x=>x.name==="カットライン");return (l&&l.cutSpot)||"CutContour";}
+function setCutSpot(name){const def=rolandSpot(name);if(!def)return;ensureSpotRegistered(def);const layer=cutlineLayer();layer.cutSpot=name;
+  let n=0;state.objects.forEach(o=>{if(o.layer===layer.id){o.spotStroke=name;o.spotFill=null;o.stroke=cmykToHex(def.c,def.m,def.y,def.k);n++;}});
+  renderSpotList();pushHistory();renderAll();saveDraftSoon();toast("カットラインの色を特色「"+name+"」（"+def.desc+"）にしました"+(n?"（既存のカットライン "+n+" 本にも反映）":"")+"。PDFではSeparationで出力されます");}
 function createCutline(){const sel=selObjs().filter(o=>o.type!=="text"&&o.type!=="image");if(!sel.length)return toast("まず図形を選んでください");
   inputDialog("ステッカーのカットライン",[{key:"mm",label:"白フチ（オフセット）の幅 mm",def:2.5,min:0,max:20,step:0.5}],v=>{
     const layer=cutlineLayer();const dpx=(v.mm||0)*96/25.4;const before=state.objects.length;
@@ -15481,8 +15557,9 @@ function createCutline(){const sel=selObjs().filter(o=>o.type!=="text"&&o.type!=
     if(dpx>0)offsetPath(dpx);
     else sel.forEach(o=>{const n=JSON.parse(JSON.stringify(o));n.id=nid();state.objects.push(n);});
     const added=state.objects.slice(before);
-    added.forEach(n=>{n.layer=layer.id;n.fill="none";n.gradient=null;n.pattern="";n.stroke="#ff00ff";n.strokeWidth=1;n.name="カットライン";n.spotFill=null;n.cmykFill=null;});
-    state.selected=added.map(n=>n.id);pushHistory();renderAll();toast("「カットライン」レイヤーに "+added.length+" 本のカットラインを作成しました（印刷データ書き出し時はこのレイヤーを非表示にしてください）");});}
+    const csDef=rolandSpot(cutSpotName())||ROLAND_SPOTS[0];ensureSpotRegistered(csDef);renderSpotList();
+    added.forEach(n=>{n.layer=layer.id;n.fill="none";n.gradient=null;n.pattern="";n.stroke=cmykToHex(csDef.c,csDef.m,csDef.y,csDef.k);n.strokeWidth=1;n.name="カットライン";n.spotFill=null;n.spotStroke=csDef.name;n.cmykFill=null;});
+    state.selected=added.map(n=>n.id);pushHistory();renderAll();toast("「カットライン」レイヤーに "+added.length+" 本のカットラインを作成しました（線は特色「"+csDef.name+"」＝"+csDef.desc+"。VersaWorks向けPDFではこのレイヤーを表示したまま書き出してください。カット線が不要な印刷データでは非表示にして書き出します）");});}
 function checkExport(){const issues=[],warns=[];const seen=new Map();let dup=0;
   state.objects.forEach(o=>{if(o._isClipSrc)return;
     if(o.type==="path"&&o.fill&&o.fill!=="none"&&!o.closed)issues.push("開いたパスの塗り：「"+(o.name||"パス")+"」（加工では閉パスが必要です）");
@@ -15495,7 +15572,7 @@ function checkExport(){const issues=[],warns=[];const seen=new Map();let dup=0;
     ${warns.length?`<p><b>注意（${warns.length}）</b></p><ul style="margin:4px 0;padding-left:18px">${warns.slice(0,12).map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}
     </div><button class="btn primary" onclick="this.closest('dialog').close()">閉じる</button>`;document.body.appendChild(d);d.addEventListener("close",()=>d.remove());d.showModal();}
 /* ============ 用途プリセット／用途別セットアップ／最近のドキュメント／ゆったり ============ */
-function syncPrintInputs(){const cm=$("colorModeSel");if(cm)cm.value=state.colorMode;const bm=$("bleedMm");if(bm)bm.value=state.bleedMm;const ck=$("cropMarksChk");if(ck)ck.checked=state.cropMarks;}
+function syncPrintInputs(){const cm=$("colorModeSel");if(cm)cm.value=state.colorMode;const bm=$("bleedMm");if(bm)bm.value=state.bleedMm;const ck=$("cropMarksChk");if(ck)ck.checked=state.cropMarks;const cs=$("cutSpotSel");if(cs)cs.value=cutSpotName();}
 function applyExportPreset(kind){saveExpMem({preset:kind});
   if(kind==="sticker"){state.bleedMm=3;state.cropMarks=true;const d=$("expDpi");if(d)d.value="300";syncPrintInputs();saveDraftSoon();toast("ステッカー用に設定しました：塗り足し3mm／トンボあり／300dpi。カットライン（切り取り線）は「印刷・互換」タブで作成できます");}
   else if(kind==="print"){state.colorMode="cmyk";state.bleedMm=3;state.cropMarks=true;const d=$("expDpi");if(d)d.value="300";syncPrintInputs();saveDraftSoon();toast("印刷入稿用に設定しました：CMYK／塗り足し3mm／トンボあり／300dpi");checkPrintImages();}
@@ -15587,7 +15664,7 @@ function applyLevel(lv){document.body.classList.toggle("level-beginner",lv==="be
 const SEARCH_ACTIONS=[];
 function buildSearchActions(){SEARCH_ACTIONS.length=0;
   Object.keys(TOOLNAMES).forEach(t=>{SEARCH_ACTIONS.push({label:TOOLNAMES[t]+"ツール",sub:(TOOLHELP[t]||"").replace(/<[^>]+>/g,"").slice(0,64),run:()=>setTool(t)});});
-  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["EPSで書き出し",()=>exportEPS()],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス登録",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["使い方・ショートカット",()=>$("helpDlg").showModal()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
+  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["Roland特色 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["Roland特色 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス登録",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["使い方・ショートカット",()=>$("helpDlg").showModal()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
 function initSearch(){const inp=$("toolSearch"),box=$("searchResults");if(!inp||!box)return;
   const render=q=>{const list=SEARCH_ACTIONS.filter(a=>!q||a.label.includes(q)||(a.sub||"").includes(q)).slice(0,9);
     box.innerHTML=list.length?list.map((a,i)=>`<button data-i="${i}"><b>${esc(a.label)}</b><span>${esc(a.sub||"")}</span></button>`).join(""):"<div class='sr-empty'>見つかりませんでした</div>";
@@ -15615,7 +15692,7 @@ $("tutSkip").addEventListener("click",closeTutorial);
 
 /* ============ COMPAT INIT ============ */
 function initCompat(){
-  buildSearchActions();initSearch();renderSpotList();renderStyleList();refreshPrintPanel();refreshLicenseUI();
+  buildSearchActions();initSearch();renderSpotList();renderRolandSwatches();renderRolandPreset();renderStyleList();refreshPrintPanel();refreshLicenseUI();
   let lv=null,asked=false,hasLic=false,tutDone=false,licBarClosed=false;
   try{lv=localStorage.getItem("vectorKobo.level");asked=!!localStorage.getItem("vectorKobo.licenseAsked");tutDone=!!localStorage.getItem("vectorKobo.tutorialDone");licBarClosed=!!localStorage.getItem("vectorKobo.licenseBarClosed");}catch(e){}
   hasLic=!!getLicense();
