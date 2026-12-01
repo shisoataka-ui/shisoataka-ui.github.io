@@ -791,7 +791,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
         <div class="swatches" id="swatches"></div>
         <div class="row"><span style="font-size:12px;color:var(--mut)">クリック＝塗り / Alt+クリック＝線の色</span><button class="btn" onclick="addCurrentToSwatches()">現在の色を追加</button></div>
 
-        <h3>🖨 Roland VersaWorks 特色（シールプリンター用）</h3>
+        <h3>🖨 シールプリンター用</h3>
         <div class="swatches" id="rolandSwatches"></div>
         <p class="perf-note">シールプリンター（Roland VersaWorks）が<b>名前で認識する特色</b>です。クリック＝選択中のオブジェクトの塗りに特色として適用／Alt+クリック＝線に適用します。PDF書き出しでは名前そのまま分離色（Separation）として出力されます（名前が機械認識の鍵なので表記は変更していません）。カットラインの色（CutContour／PerfCutContour）の切り替えは「印刷・互換」タブで行います。</p>
 
@@ -977,7 +977,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
 
       <!-- PRINT / COMPAT -->
       <div class="tabpage" id="tab-print">
-        <div class="help"><b>印刷・互換</b>：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きのベクターPDF、EPS、.ai（PDF互換）の読み込みと、.ai（PDF互換）の書き出しに対応します。Roland VersaWorksの特色（CutContour＝カット線など6色）も使えます。</div>
+        <div class="help"><b>印刷・互換</b>：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きのベクターPDF、EPS、.ai（PDF互換）の読み込みと、.ai（PDF互換）の書き出しに対応します。シールプリンター用の特色（CutContour＝カット線など6色）も使えます。</div>
         <h3>🖨 ドキュメントのカラーモード</h3>
         <div class="row"><select id="colorModeSel" style="flex:1"><option value="rgb">RGB（画面・Web向け）</option><option value="cmyk">CMYK（印刷向け）</option></select></div>
         <p class="perf-note">CMYKモードでは、色をCMYK値で指定・保持し、PDF書き出しがCMYKになります（画面表示はRGB近似です）。SVGはRGB前提の形式のため、CMYK値はデータとして保持しPDFで正確に出力します。</p>
@@ -991,7 +991,8 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
         </div>
         <div class="row"><button class="btn" onclick="applyCmykToSel()" style="flex:1">このCMYK値を選択中の塗りに設定</button></div>
         <h3>🔖 特色（スポットカラー）</h3>
-        <p class="perf-note">特色は「名前＋代替CMYK値」を登録して保持する方式です（PANTONE等のカラーライブラリ自体はライセンスの関係で搭載していません）。PDF書き出しでは分離色（Separation）として出力されます。Roland VersaWorks用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）は下に搭載済みです。</p>
+        <p class="perf-note">特色は「名前＋代替CMYK値」を登録して保持する方式です（PANTONE等のカラーライブラリ自体はライセンスの関係で搭載していません）。PDF書き出しでは分離色（Separation）として出力されます。シールプリンター用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）は下の「シールプリンター用」に搭載済みです。</p>
+        <h3>🖨 シールプリンター用</h3>
         <div id="rolandSpotPreset"></div>
         <div class="grid2">
           <label class="small">名前 <input type="text" id="spotName" placeholder="例：DIC 123" style="width:110px"></label>
@@ -1039,8 +1040,8 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
           <button onclick="checkExport()">書き出し前チェック（閉パス・重複・文字）</button>
           <button onclick="tplTestCut()">試し切りデータを開く</button>
         </div>
-        <div class="row"><label class="small">カットラインの色（VersaWorks特色） <select id="cutSpotSel" onchange="setCutSpot(this.value)"><option value="CutContour">CutContour（通常カット）</option><option value="PerfCutContour">PerfCutContour（ミシン目カット）</option></select></label></div>
-        <p class="perf-note">カットライン専用レイヤー「カットライン」の線は、選んだ特色で描かれます。PDF書き出しでは特色（Separation）として名前そのまま出力され、VersaWorksがカット線として認識します。SVG書き出しでも data-spot-stroke 属性に特色名が残ります。</p>
+        <div class="row"><label class="small">カットラインの色（シールプリンター用） <select id="cutSpotSel" onchange="setCutSpot(this.value)"><option value="CutContour">CutContour（通常カット）</option><option value="PerfCutContour">PerfCutContour（ミシン目カット）</option></select></label></div>
+        <p class="perf-note">カットライン専用レイヤー「カットライン」の線は、選んだ特色で描かれます。PDF書き出しでは特色（Separation）として名前そのまま出力され、シールプリンターがカット線として認識します。SVG書き出しでも data-spot-stroke 属性に特色名が残ります。</p>
         <p class="perf-note">レーザー用SVG：塗りは彫刻用に残し、輪郭をカット線（赤・ヘアライン）として書き出します（LightBurn等の色分け取り込みを想定）。カットラインは専用レイヤー「カットライン」に作られ、印刷データとは分離できます。kerf（切り代）補正は「配置・合体」タブのオフセット（±mm換算）で調整してください。</p>
         <h3>📋 Illustratorとの互換表（正直な対応状況）</h3>
         <table class="compat-table">
@@ -1053,7 +1054,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
           <tr><td>PDFで保存</td><td class="mk mk-good">◎</td><td>ベクター出力。CMYK・塗り足し・トンボ・特色・オーバープリント対応</td></tr>
           <tr><td>SVGを開く／保存</td><td class="mk mk-good">◎</td><td>往復でレイヤー名・オブジェクトID・名前を保持</td></tr>
           <tr><td>CMYKで作る</td><td class="mk mk-mid">○</td><td>CMYK値を保持し、PDFはCMYKで出力（画面はRGB近似表示）</td></tr>
-          <tr><td>特色</td><td class="mk mk-mid">○</td><td>特色名を登録して保持する方式（PANTONEライブラリ自体は未搭載）。Roland VersaWorks用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）を搭載し、PDFでは名前そのままSeparationで出力</td></tr>
+          <tr><td>特色</td><td class="mk mk-mid">○</td><td>特色名を登録して保持する方式（PANTONEライブラリ自体は未搭載）。シールプリンター用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）を搭載し、PDFでは名前そのままSeparationで出力</td></tr>
           <tr><td>複数のアートボード</td><td class="mk mk-good">◎</td><td>PDFは全ボードを複数ページで出力</td></tr>
           <tr><td>PSDを開く</td><td class="mk mk-mid">○</td><td>合成画像（フラット化された画像）のみ配置画像として読み込み。レイヤー分離・再編集はできません（レイヤー名は読み取って保持します）。合成画像のないPSDは開けません</td></tr>
         </table>
@@ -1191,7 +1192,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
       <li>複数アートボード、定規・ガイド・スナップ、Illustrator準拠のショートカット</li>
       <li>自動選択・はさみ・曲線・シェイプ形成・ものさし、リピート（円形／格子／鏡像）、リカラー、ワープ、グラフィックスタイル、画像トレース（簡易モードとVTracerによる高品質モード）</li>
       <li>SVG／PNG／JPG書き出し（実寸mm・dpi指定対応）、SVG・画像・プロジェクト読み込み</li>
-      <li>印刷・互換：ベクターPDF書き出し（CMYK／塗り足し／トンボ／特色／オーバープリント対応）、EPS書き出し、AI（.ai・PDF互換）書き出し、PDF・AI（PDF互換）・EPS・SVGの読み込み（特色はスウォッチに取り込み）、PSDの合成画像読み込み（レイヤー名を保持）、pdf-libによるPDFのページ情報取得・再保存、CMYK値の保持、特色の名前登録方式、Roland VersaWorks特色プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）</li>
+      <li>印刷・互換：ベクターPDF書き出し（CMYK／塗り足し／トンボ／特色／オーバープリント対応）、EPS書き出し、AI（.ai・PDF互換）書き出し、PDF・AI（PDF互換）・EPS・SVGの読み込み（特色はスウォッチに取り込み）、PSDの合成画像読み込み（レイヤー名を保持）、pdf-libによるPDFのページ情報取得・再保存、CMYK値の保持、特色の名前登録方式、シールプリンター用特色プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）</li>
     </ul>
     <p><b>安定性：</b>作業内容はこの端末のブラウザ内に自動保存され、閉じても下書きから復元できます。Undo/Redoは最大120ステップ（最低30回分を保証）まで対応します。多数のオブジェクトでも操作が重くなりにくいよう、描画の最適化を行っています。</p>
     <p><b>買い切り・完全オフライン：</b>カーヴェリアは買い切り型で、<b>完全オフラインで動作し、データが外部に送信されることはありません</b>。払い続けなくても、手元のファイルが開けなくなることはありません。</p>
@@ -1341,7 +1342,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
     <p><b>ペンのコツ：</b>クリック＝角のある点、ドラッグ＝なめらかな曲線の点（ハンドルが出ます）。最初の点をクリックすると形が閉じます。アンカー編集ツールでは点とハンドルを後から動かせます。</p>
     <p><b>買い切り型ソフトです：</b>月額料金はかかりません。作業はブラウザ内に自動保存され、次回開いたときに復元できます（正式な保存はプロジェクト保存をお使いください）。搭載機能や制限事項は上部バーの「製品情報」から確認できます。</p>
     <p><b>レベル切替：</b>上部の「レベル」で、入門（よく使う機能だけ＋テンプレート）／標準／プロ（全機能）を切り替えられます。右上の検索欄ではツールや機能を名前で探せます（IllustratorのDiscoverパネル相当）。</p>
-    <p><b>印刷・互換：</b>右パネル「印刷・互換」で、CMYK指定、特色の登録、オーバープリント、塗り足し・トンボ付きPDF書き出しができます。PDF／AI（PDF互換で保存されたもの）／EPS／SVGを開いて編集することもできます。.ai形式での保存（PDF互換形式・Illustratorで開けますが、Illustrator専用の編集情報は含まれません）にも対応しています。シールプリンター向けには、Roland VersaWorksの特色プリセット（CutContour＝カット線、PerfCutContour＝ミシン目カット線など6色）も使えます。</p>
+    <p><b>印刷・互換：</b>右パネル「印刷・互換」で、CMYK指定、特色の登録、オーバープリント、塗り足し・トンボ付きPDF書き出しができます。PDF／AI（PDF互換で保存されたもの）／EPS／SVGを開いて編集することもできます。.ai形式での保存（PDF互換形式・Illustratorで開けますが、Illustrator専用の編集情報は含まれません）にも対応しています。シールプリンター向けには、「シールプリンター用」の特色プリセット（CutContour＝カット線、PerfCutContour＝ミシン目カット線など6色）も使えます。</p>
     <div class="kbd-list">
       V 選択 / A アンカー編集 / P ペン / 曲線 Shift+` / B ブラシ / N 鉛筆 / T 文字 / M 長方形 / L 楕円 / I スポイト / W ブレンド / Y 自動選択 / C はさみ / Shift+M シェイプ形成 / Shift+C ハンドル変換 / R 回転 / S 拡大縮小 / O 反転 / H 手のひら / Z ズーム / Q なげなわ / G グラデーション欄へ / D 塗り・線を初期値に<br>
       Ctrl+Z 戻す / Ctrl+Shift+Z やり直し / Ctrl+C・V コピー＆貼付 / Ctrl+D 複製 / Ctrl+G グループ / Ctrl+A 全選択 / Ctrl+N 新規ドキュメント / Ctrl+S 保存 / Delete 削除 / 矢印キー 微移動（Shiftで10px）/ Space+ドラッグ 画面移動 / Alt+ドラッグ 複製しながら移動
@@ -15559,7 +15560,7 @@ function createCutline(){const sel=selObjs().filter(o=>o.type!=="text"&&o.type!=
     const added=state.objects.slice(before);
     const csDef=rolandSpot(cutSpotName())||ROLAND_SPOTS[0];ensureSpotRegistered(csDef);renderSpotList();
     added.forEach(n=>{n.layer=layer.id;n.fill="none";n.gradient=null;n.pattern="";n.stroke=cmykToHex(csDef.c,csDef.m,csDef.y,csDef.k);n.strokeWidth=1;n.name="カットライン";n.spotFill=null;n.spotStroke=csDef.name;n.cmykFill=null;});
-    state.selected=added.map(n=>n.id);pushHistory();renderAll();toast("「カットライン」レイヤーに "+added.length+" 本のカットラインを作成しました（線は特色「"+csDef.name+"」＝"+csDef.desc+"。VersaWorks向けPDFではこのレイヤーを表示したまま書き出してください。カット線が不要な印刷データでは非表示にして書き出します）");});}
+    state.selected=added.map(n=>n.id);pushHistory();renderAll();toast("「カットライン」レイヤーに "+added.length+" 本のカットラインを作成しました（線は特色「"+csDef.name+"」＝"+csDef.desc+"。シールプリンター向けPDFではこのレイヤーを表示したまま書き出してください。カット線が不要な印刷データでは非表示にして書き出します）");});}
 function checkExport(){const issues=[],warns=[];const seen=new Map();let dup=0;
   state.objects.forEach(o=>{if(o._isClipSrc)return;
     if(o.type==="path"&&o.fill&&o.fill!=="none"&&!o.closed)issues.push("開いたパスの塗り：「"+(o.name||"パス")+"」（加工では閉パスが必要です）");
@@ -15664,7 +15665,7 @@ function applyLevel(lv){document.body.classList.toggle("level-beginner",lv==="be
 const SEARCH_ACTIONS=[];
 function buildSearchActions(){SEARCH_ACTIONS.length=0;
   Object.keys(TOOLNAMES).forEach(t=>{SEARCH_ACTIONS.push({label:TOOLNAMES[t]+"ツール",sub:(TOOLHELP[t]||"").replace(/<[^>]+>/g,"").slice(0,64),run:()=>setTool(t)});});
-  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["Roland特色 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["Roland特色 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス登録",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["使い方・ショートカット",()=>$("helpDlg").showModal()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
+  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["シールプリンター用 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["シールプリンター用 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス登録",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["使い方・ショートカット",()=>$("helpDlg").showModal()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
 function initSearch(){const inp=$("toolSearch"),box=$("searchResults");if(!inp||!box)return;
   const render=q=>{const list=SEARCH_ACTIONS.filter(a=>!q||a.label.includes(q)||(a.sub||"").includes(q)).slice(0,9);
     box.innerHTML=list.length?list.map((a,i)=>`<button data-i="${i}"><b>${esc(a.label)}</b><span>${esc(a.sub||"")}</span></button>`).join(""):"<div class='sr-empty'>見つかりませんでした</div>";
