@@ -593,7 +593,7 @@ dialog{padding-right:52px}
     </div>
   </header>
   <div class="restore-bar" id="restoreBar" hidden><span>💾 前回の作業が自動保存されています（<b id="restoreWhen"></b>）。開いていたドキュメントをすべて復元しますか？</span><button class="btn primary" onclick="restoreDraft()">復元する</button><button class="btn" onclick="discardDraft()">破棄する</button><span style="color:var(--mut)">下書きはこの端末のブラウザ内にだけ保存されます</span></div>
-  <div class="restore-bar" id="licenseBar" hidden style="background:#eef2ff;border-color:#c7d2fe"><span>🔑 <b>未登録（試用）モード</b><span class="lic-long">です。編集とブラウザ内への自動保存は使えますが、書き出し（SVG／PNG／JPG／PDF／EPS）・プロジェクト保存・印刷はライセンス登録後に使えます。</span></span><button class="btn primary" onclick="openLicenseDialog()">ライセンス登録</button><button class="btn" onclick="closeLicenseBar()" title="閉じると次回から表示されません（登録は「表示」メニューの製品情報からいつでもできます）">閉じる</button></div>
+  <div class="restore-bar" id="licenseBar" hidden style="background:#eef2ff;border-color:#c7d2fe"><span>🔑 <b>未登録</b><span class="lic-long">です。カーヴェリアはライセンス登録後にのみ使えます。未登録の間は、編集・読み込み・書き出し・保存・印刷のいずれもできません。</span></span><button class="btn primary" onclick="openLicenseDialog()">ライセンス登録</button><button class="btn" onclick="closeLicenseBar()" title="閉じると次回から表示されません（登録は「表示」メニューの製品情報からいつでもできます）">閉じる</button></div>
 
   <!-- ======= DOCUMENT TABS ======= -->
   <div class="docbar" id="docBar">
@@ -926,7 +926,7 @@ dialog{padding-right:52px}
           <button onclick="applyExportPreset('print')">印刷入稿</button>
         </div>
         <h3>⬇ 書き出し</h3>
-        <p class="perf-note" id="exportLockNote" hidden style="color:#b45309;font-weight:700">🔒 未登録（試用）モードでは、書き出しとプロジェクト保存はできません。編集とブラウザ内への自動保存はそのまま使えます。ライセンス登録をすると、今の作品をそのまま書き出せます。</p>
+        <p class="perf-note" id="exportLockNote" hidden style="color:#b45309;font-weight:700">🔒 書き出しとプロジェクト保存は、ライセンス登録後に使えます。カーヴェリアはライセンス登録後にのみ使えます（未登録の間は編集・読み込み・保存・印刷もできません）。</p>
         <div class="grid2">
           <button onclick="exportFile('svg')">SVG（ベクター）</button><button onclick="exportFile('png')">PNG（透明）</button>
           <button onclick="exportFile('jpg')">JPG（写真風）</button>
@@ -988,7 +988,7 @@ dialog{padding-right:52px}
         <label class="small"><input type="checkbox" id="cropMarksChk" checked> トンボ（トリムマーク）を付ける</label></div>
         <p class="perf-note">国内印刷入稿の標準セットは「CMYK＋塗り足し3mm＋トンボ＋フォントのアウトライン化＋画像300dpi目安」です。本アプリのPDFは図形をベクターのまま出力し、文字は高解像度画像として埋め込むため見た目が崩れません。文字をパス化したい場合は2通りあります：①「見た目」パネルの文字設定でフォントファイル（TTF/OTF）を読み込んで行う実アウトライン化（opentype.js使用）、②フォント不要で、画面表示中のフォントの形をトレースしてパス化する方式（近似表現）。印刷入稿では、どちらも行わずPDF書き出しを使うのが最も崩れません。パターンはPDFでは単色近似になります。</p>
         <h3>⬇ 印刷用に書き出す</h3>
-        <p class="perf-note" id="exportLockNotePrint" hidden style="color:#b45309;font-weight:700">🔒 未登録（試用）モードでは、PDF／EPS／SVG／PNGの書き出しと印刷はできません。ライセンス登録後に使えます。</p>
+        <p class="perf-note" id="exportLockNotePrint" hidden style="color:#b45309;font-weight:700">🔒 PDF／EPS／SVG／PNGの書き出しと印刷は、ライセンス登録後に使えます。カーヴェリアはライセンス登録後にのみ使えます（未登録の間は編集・読み込み・保存もできません）。</p>
         <div class="grid2">
           <button onclick="exportPDF()">PDF（図形はベクター・文字は画像埋め込み／全ボード）</button>
           <button onclick="exportEPS()">EPS（現在のボード）</button>
@@ -1095,24 +1095,23 @@ dialog{padding-right:52px}
   </div>
   <p style="font-size:12px;line-height:1.7">この端末の端末ID：<b id="licDevId">—</b><br><span style="color:var(--mut)">端末IDはブラウザ・OS・画面などの組み合わせから自動生成されます（個人を特定する情報は含みません）。</span></p>
   <p id="licMsg" style="font-size:12px;min-height:18px"></p>
-  <p style="font-size:11.5px;color:var(--mut);line-height:1.7">登録すると、書き出すSVGとプロジェクトファイルに購入者IDがメタデータとして自動で記録されます（流出時の追跡のため）。未登録（試用）では編集とブラウザ内への自動保存は使えますが、書き出し（SVG／PNG／JPG／PDF／EPS・レーザー用SVG）・プロジェクト保存・SVGコードのコピー・印刷はできません。登録すると、そのまま全て使えるようになります。</p>
+  <p style="font-size:11.5px;color:var(--mut);line-height:1.7">登録すると、書き出すSVGとプロジェクトファイルに購入者IDがメタデータとして自動で記録されます（流出時の追跡のため）。カーヴェリアはライセンス登録後にのみ使えます。未登録の間はこの画面から先へ進めず、編集・読み込み・書き出し（SVG／PNG／JPG／PDF／EPS・レーザー用SVG）・プロジェクト保存・SVGコードのコピー・印刷のいずれもできません。</p>
   <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
     <button class="btn" id="licDevicesBtn">登録端末の管理</button>
-    <button class="btn" id="licLater">後で登録する</button>
     <button class="btn primary" id="licSave">登録する</button>
   </div>
 </dialog>
 <dialog id="exportBlockDlg">
   <h3 style="margin-top:0">🔒 書き出しはライセンス登録後に使えます</h3>
-  <p style="font-size:13px;line-height:1.9">現在は<b>未登録（試用）モード</b>です。試用モードでは、ファイルの書き出し系統（アプリの外へファイルを持ち出す機能）は使えません。</p>
+  <p style="font-size:13px;line-height:1.9">現在は<b>未登録</b>です。ファイルの書き出し系統（アプリの外へファイルを持ち出す機能）は、ライセンス登録後に使えます。</p>
   <p id="exportBlockWhat" style="font-size:12.5px;line-height:1.8;color:var(--mut)"></p>
-  <p style="font-size:12.5px;line-height:1.8">対象：SVG／PNG／JPG／PDF／EPSの書き出し、レーザー用SVG、プロジェクトファイルの保存、PDFの再保存、SVGコードのコピー、印刷。<br>編集作業とブラウザ内への自動保存はそのまま使えます。作業データは消えませんので、登録すれば今の作品をそのまま書き出せます。</p>
+  <p style="font-size:12.5px;line-height:1.8">対象：SVG／PNG／JPG／PDF／EPSの書き出し、レーザー用SVG、プロジェクトファイルの保存、PDFの再保存、SVGコードのコピー、印刷。</p>
   <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
     <button class="btn" onclick="document.getElementById('exportBlockDlg').close()">閉じる</button>
     <button class="btn primary" onclick="document.getElementById('exportBlockDlg').close();openLicenseDialog()">ライセンス登録する</button>
   </div>
 </dialog>
-<div id="printNotice">このページの印刷は、未登録（試用）モードでは使えません。印刷・書き出しはライセンス登録後に使えます。カーヴェリア（CURVELIA）</div>
+<div id="printNotice">このページの印刷は、未登録では使えません。印刷・書き出しはライセンス登録後に使えます。カーヴェリア（CURVELIA）</div>
 <dialog id="deviceDlg">
   <h3 style="margin-top:0">登録端末の管理</h3>
   <p style="font-size:12.5px;line-height:1.8">1ライセンスで登録できる端末は<b>2台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。</p>
@@ -1151,8 +1150,8 @@ dialog{padding-right:52px}
     </ul>
     <p><b>安定性：</b>作業内容はこの端末のブラウザ内に自動保存され、閉じても下書きから復元できます。Undo/Redoは最大120ステップ（最低30回分を保証）まで対応します。多数のオブジェクトでも操作が重くなりにくいよう、描画の最適化を行っています。</p>
     <p><b>買い切り・完全オフライン：</b>カーヴェリアは買い切り型で、<b>完全オフラインで動作し、データが外部に送信されることはありません</b>。払い続けなくても、手元のファイルが開けなくなることはありません。</p>
-    <p><b>ライセンス登録制：</b>購入者専用サポートとアップデートは正規購入者のみを対象とします。<b>1ライセンスで端末2台まで登録可</b>（登録端末は月1回のオンライン確認を行います）。<span id="licStatus">現在の登録状況：未登録（試用モード）</span> <button class="btn" onclick="document.getElementById('productDlg').close();openLicenseDialog()">ライセンス登録</button> <button class="btn" onclick="document.getElementById('productDlg').close();openDeviceManager()">登録端末の管理</button></p>
-    <p style="font-size:12px;color:var(--mut)">書き出すSVGとプロジェクトファイルには、購入者IDがメタデータとして自動で記録されます（流出時の追跡用です）。未登録（試用）では、書き出し・プロジェクト保存・印刷はできません（編集とブラウザ内への自動保存は使えます）。</p>
+    <p><b>ライセンス登録制：</b>購入者専用サポートとアップデートは正規購入者のみを対象とします。<b>1ライセンスで端末2台まで登録可</b>（登録端末は月1回のオンライン確認を行います）。<span id="licStatus">現在の登録状況：未登録</span> <button class="btn" onclick="document.getElementById('productDlg').close();openLicenseDialog()">ライセンス登録</button> <button class="btn" onclick="document.getElementById('productDlg').close();openDeviceManager()">登録端末の管理</button></p>
+    <p style="font-size:12px;color:var(--mut)">書き出すSVGとプロジェクトファイルには、購入者IDがメタデータとして自動で記録されます（流出時の追跡用です）。カーヴェリアはライセンス登録後にのみ使えます。未登録の間は、編集・読み込み・書き出し・プロジェクト保存・印刷のいずれもできません。</p>
     <p><b>読み込み時の安全検査（Aegis）：</b>読み込むファイル（SVG／PDF／EPS／PSD／画像）は、取り込み時に <b>Aegis</b> が端末内で検査し、スクリプト・イベント属性・外部参照などの危険な要素を取り除いてから取り込みます。検査結果は必ず画面に表示します。これは端末内で完結する簡易検査であり、サーバー側のウイルススキャン（ClamAV等）ではありません。</p>
     <p><b>購入者専用Athena（別売り予定）：</b>カーヴェリアの使い方に加え、レーザー加工・印刷入稿の相談に特化した専用Athenaを、購入者向け追加オプションとして提供予定です（本体の最終版完成後に提供）。</p>
     <p><button class="btn" data-install-btn onclick="openInstall()">📱 アプリ化する（ホーム画面に追加／インストール）</button> <span style="font-size:12px;color:var(--mut)">ホーム画面に追加すると、ブラウザのバーのない単独アプリとして起動できます。</span></p>
@@ -1232,7 +1231,7 @@ dialog{padding-right:52px}
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
     <button class="btn primary" id="firstLicCode" style="min-height:52px;font-size:14px">🔑 ライセンスコードを入力する</button>
   </div>
-  <p style="font-size:12px;color:var(--mut);line-height:1.8;margin-top:12px">フィードバック用コード（VK-FB01 のような形式）でも登録できます。後から登録・変更する場合は、上部メニュー「表示」→「ライセンス登録」からいつでもできます。</p>
+  <p style="font-size:12px;color:var(--mut);line-height:1.8;margin-top:12px">フィードバック用コード（VK-FB01 のような形式）でも登録できます。カーヴェリアはライセンス登録後にのみ使えます（未登録の間は、この画面から先へ進めません）。登録内容の変更は、登録後に上部メニュー「表示」→「ライセンス登録」からできます。</p>
 </dialog>
 <!-- ===== M2 初回モード選択（初回のみ・選ぶまで本編へ進めない） ===== -->
 <dialog id="firstModeDlg" data-no-x="1">
@@ -13494,7 +13493,7 @@ function stripHistForDraft(data){if(!data)return blankDocData();const c=JSON.par
 let _emgAt=0;
 let _emgHoldUntil=0; // B2: 下書きを破棄しても、緊急バックアップはしばらく（10分）上書きしない
 function rotateEmergency(str){const now=Date.now();if(now<_emgHoldUntil)return;if(now-_emgAt<60000)return;_emgAt=now;try{const e1=localStorage.getItem("vectorKobo.emg.1");if(e1)localStorage.setItem("vectorKobo.emg.2",e1);const e0=localStorage.getItem("vectorKobo.emg.0");if(e0)localStorage.setItem("vectorKobo.emg.1",e0);localStorage.setItem("vectorKobo.emg.0",str);}catch(e){}}
-function saveDraft(){const el=$("stSave");const _rb=$("restoreBar");if(_rb&&!_rb.hidden)return; /* 検証で再現した不具合の修正：復元バー表示中（前回の下書きを復元するか決める前）は、起動直後の空の状態で下書きを上書きしない。従来は再読み込み後約1秒で下書きが空に置き換わり、「復元する」を押しても0件しか戻らなかった（保存済みの作業が静かに消える） */
+function saveDraft(){if(!isLicensed())return; /* 未登録の間は自動保存も動かさない */ const el=$("stSave");const _rb=$("restoreBar");if(_rb&&!_rb.hidden)return; /* 検証で再現した不具合の修正：復元バー表示中（前回の下書きを復元するか決める前）は、起動直後の空の状態で下書きを上書きしない。従来は再読み込み後約1秒で下書きが空に置き換わり、「復元する」を押しても0件しか戻らなかった（保存済みの作業が静かに消える） */
   try{const cur=docs.find(d=>d.id===activeDocId);if(cur)cur.data=captureDocData();
   const pack={v:1,savedAt:Date.now(),activeDocId,docs:docs.map(d=>({id:d.id,name:d.name,data:stripHistForDraft(d.data)}))};
   const str=JSON.stringify(pack);const tm=new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -13505,12 +13504,12 @@ function saveDraft(){const el=$("stSave");const _rb=$("restoreBar");if(_rb&&!_rb
   if(el)el.textContent=(currentDevice&&currentDevice.effective==="phone")?"保存済み ✓":("保存済み ✓ "+tm);
   rotateEmergency(str);
  }catch(e){if(el)el.textContent="自動保存: 利用できません";}}
-function checkDraft(){try{const raw=localStorage.getItem(DRAFT_KEY)||localStorage.getItem("vectorKobo.emg.0");if(!raw)return;const d=JSON.parse(raw);let has=false;
+function checkDraft(){if(!isLicensed())return; /* 未登録の間は復元バーも出さない（下書きの復元は登録後のみ） */ try{const raw=localStorage.getItem(DRAFT_KEY)||localStorage.getItem("vectorKobo.emg.0");if(!raw)return;const d=JSON.parse(raw);let has=false;
   if(d&&Array.isArray(d.docs))has=d.docs.some(x=>x.data&&Array.isArray(x.data.objects)&&x.data.objects.length>0);
   else if(d&&d.data)has=Array.isArray(d.data.objects)&&d.data.objects.length>0;
   if(has){$("restoreWhen").textContent=new Date(d.savedAt||Date.now()).toLocaleString("ja-JP");$("restoreBar").hidden=false;}}catch(e){}}
 function maybeShowLicenseBar(){try{const l=getLicense();if(l&&l.id)return;if(localStorage.getItem("vectorKobo.licenseAsked"))return;if(localStorage.getItem("vectorKobo.licenseBarClosed"))return;const bar=$("licenseBar");if(bar)bar.hidden=false;}catch(e){}}
-function restoreDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||localStorage.getItem("vectorKobo.emg.0"));if(!d)return;
+function restoreDraft(){if(!isLicensed())return; /* 未登録の間は自動保存データを復元しない */ try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY)||localStorage.getItem("vectorKobo.emg.0"));if(!d)return;
   let list=null,act=null;
   if(Array.isArray(d.docs)&&d.docs.length){list=d.docs;act=d.activeDocId;}
   else if(d.data&&Array.isArray(d.data.objects)){list=[{id:"doc-restored",name:"復元したドキュメント",data:d.data}];}
@@ -13844,6 +13843,7 @@ function aegisReport(removed){ /* H2: 検査結果は必ず表示する（黙っ
   if(removed>0)toast("Aegis検査：危険な要素 "+removed+" 件を除去して取り込みました");
   else toast("Aegis検査：問題は見つかりませんでした");}
 function checkImportSize(f,label){ /* H3/B1: 異常に大きいファイルは理由を表示して止める（上限20MB） */
+  if(!isLicensed()){toast("ファイルの読み込みは、ライセンス登録後に使えます");return false;} /* 未登録の間は全ての読み込みを止める（全ファイル入力の共通入口） */
   if(f&&f.size>20*1024*1024){toast(label+"が大きすぎます（"+(f.size/1048576).toFixed(1)+"MB）。上限は20MBです。小さくしてから読み込んでください");return false;}return true;}
 function sanitizeSvgInnerString(s){try{const d=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+(s||"")+"</svg>","image/svg+xml");const r=d.querySelector("svg");sanitizeSvgRoot(r);return r.innerHTML;}catch(e){return "";}}
 /* ============ EXPORT / IMPORT ============ */
@@ -13874,7 +13874,7 @@ function isLicensed(){try{const l=getLicense();return !!(l&&l.id);}catch(e){retu
 function requireLicense(what){
   if(isLicensed())return true;
   const d=$("exportBlockDlg");const w=$("exportBlockWhat");
-  if(w)w.textContent=what?("\u300C"+what+"\u300Dはファイルの書き出し（外部への持ち出し）にあたるため、試用モードでは実行できませんでした。"):"";
+  if(w)w.textContent=what?("\u300C"+what+"\u300Dはファイルの書き出し（外部への持ち出し）にあたるため、未登録の間は実行できませんでした。"):"";
   if(d&&!d.open){try{d.showModal();}catch(e){toast("書き出しはライセンス登録後に使えます");}}
   return false;
 }
@@ -13891,6 +13891,10 @@ function applyExportLockUI(){
   const n1=$("exportLockNote");if(n1)n1.hidden=!locked;
   const n2=$("exportLockNotePrint");if(n2)n2.hidden=!locked;
 }
+/* ============ 未登録ガード（実行時チェック）: 登録が完了するまで、本編UIへのポインタ操作を capture 段階で遮断する ============ */
+function licGateAllows(t){return !!(t&&t.closest&&t.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#exportBlockDlg,#splash"));}
+function licPointerGuard(e){if(isLicensed())return;if(licGateAllows(e.target))return;e.preventDefault();e.stopPropagation();}
+["pointerdown","mousedown","click","dblclick","contextmenu"].forEach(ev=>document.addEventListener(ev,licPointerGuard,true));
 window.addEventListener("beforeprint",()=>{if(!isLicensed()){try{document.documentElement.dataset.lic="trial";}catch(e){}}});
 function download(name,blob){if(!requireLicense("ファイルの保存"))return false;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true;}
 function licenseExportNote(){try{const l=getLicense();if(l&&l.id)return;if(localStorage.getItem("vectorKobo.licenseAsked"))return;localStorage.setItem("vectorKobo.licenseAsked","1");setTimeout(()=>toast("試用モードで書き出しました。気に入ったら「表示」メニューの製品情報からライセンス登録ができます"),900);}catch(e){}}
@@ -13975,6 +13979,7 @@ function loadStarter(){
 /* ============ KEYBOARD ============ */
 let _arrowBurst=0;
 window.addEventListener("keydown",e=>{
+  if(!isLicensed()){const gt=e.target;if(!(gt&&gt.closest&&gt.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#exportBlockDlg")))e.preventDefault();return;} /* 未登録の間は本編のショートカット（保存・書き出し・編集系）を一切動かさない。登録画面内の入力だけを通す */
   const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if(e.key===" "&&!typing){spaceDown=true;e.preventDefault();}
   if(typing)return;
@@ -14872,8 +14877,13 @@ function inputDialog(title,fields,cb){const d=document.createElement("dialog");d
 
 /* ============ LICENSE（購入ID登録・フィンガープリント） ============ */
 const LIC_KEY="vectorKobo.license.v1";
+/* ================================================================
+   残念、見つかっちゃった。ここを書き換えれば動くかもしれないけど、
+   書き出したデータには購入IDが残るし、アップデートも受け取れなくなるよ。
+   正規のライセンスコードは販売ページでどうぞ。
+   ================================================================ */
 function licenseChecksum(payload){const chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";let sum=0;const s="VK"+payload;for(let i=0;i<s.length;i++)sum+=s.charCodeAt(i)*(i+1);return chars[sum%36];}
-function validateLicenseKey(key){if(typeof key!=="string")return false; /* BH-L8: 文字列以外は例外でなく false を返す */ const k=key.trim().toUpperCase();
+function validateLicenseKey(key){if(!window._licEggShown){window._licEggShown=1;try{console.log("残念、見つかっちゃった。");}catch(e){}}if(typeof key!=="string")return false; /* BH-L8: 文字列以外は例外でなく false を返す */ const k=key.trim().toUpperCase();
   if(/^VK-FB(0[1-9]|1[0-9]|20)$/.test(k))return true; /* G9: フィードバック用コード（VK-FB01〜VK-FB20）でも登録できる */
   const m=/^VK-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9])$/.exec(k);if(!m)return false;return licenseChecksum(m[1]+m[2]+m[3])===m[4];}
 function getLicense(){try{return JSON.parse(localStorage.getItem(LIC_KEY)||"null");}catch(e){return null;}}
@@ -14899,9 +14909,15 @@ function licenseCheckState(l){if(!l||!l.id||!Array.isArray(l.devices))return nul
 function licFmtDate(ts){if(!ts)return "—";const d=new Date(ts);return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();}
 function licenseComment(){const l=getLicense();const id=l&&l.id?l.id:"UNREGISTERED-TRIAL";const nm=l&&l.name?(" / "+String(l.name).replace(/-->/g,"")):"";return `<!-- CURVELIA | Purchaser-ID: ${id}${nm} | Licensed copy. Redistribution is prohibited by the license terms. -->`;}
 function maskLicense(id){if(id==null||id==="")return"";id=String(id); /* BH-L7: 保存値の id が数値型など文字列でなくても起動が止まらないよう型を寄せる */ if(/^VK-FB/i.test(id))return id;return id.slice(0,7)+"••••-••••-"+id.slice(-1);}
-function refreshLicenseUI(){const l=getLicense();if(l&&l.id)ensureLicenseDevices(l);const st=$("licStatus");if(st)st.textContent="現在の登録状況："+(l&&l.id?("登録済み（購入ID: "+maskLicense(l.id)+(l.name?"／"+l.name:"")+"）"+licenseDeviceSummary(l)):"未登録（試用モード）");const bar=$("licenseBar");if(bar&&l&&l.id)bar.hidden=true;try{applyExportLockUI();}catch(e){}}
+function refreshLicenseUI(){const l=getLicense();if(l&&l.id)ensureLicenseDevices(l);const st=$("licStatus");if(st)st.textContent="現在の登録状況："+(l&&l.id?("登録済み（購入ID: "+maskLicense(l.id)+(l.name?"／"+l.name:"")+"）"+licenseDeviceSummary(l)):"未登録");const bar=$("licenseBar");if(bar&&l&&l.id)bar.hidden=true;try{applyExportLockUI();}catch(e){}}
 function licenseDeviceSummary(l){if(!l||!Array.isArray(l.devices))return "";const cs=licenseCheckState(l);let s="／登録端末 "+l.devices.length+"/"+LIC_MAX_DEVICES+"台";if(cs&&cs.state==="check-needed")s+="・月1回のオンライン確認が必要です";else if(cs&&cs.state==="unregistered-device")s+="・この端末は未登録";return s;}
-function openLicenseDialog(){const l=getLicense();if(l){$("licKey").value=l.id||"";$("licName").value=l.name||"";const mine=(l.devices||[]).find(d=>d.devId===getDeviceId());$("licDevName").value=mine?mine.devName:"";}if(!$("licDevName").value)$("licDevName").value=defaultDeviceName();$("licDevId").textContent=getDeviceId();$("licMsg").textContent="";$("licenseDlg").showModal();}
+let _licViaDevices=false; /* 登録画面→端末管理への遷移中フラグ（端末管理を閉じたら必ず登録画面に戻すための目印） */
+function openLicenseDialog(){const d=$("licenseDlg");const l=getLicense();if(l){$("licKey").value=l.id||"";$("licName").value=l.name||"";const mine=(l.devices||[]).find(x=>x.devId===getDeviceId());$("licDevName").value=mine?mine.devName:"";}if(!$("licDevName").value)$("licDevName").value=defaultDeviceName();$("licDevId").textContent=getDeviceId();$("licMsg").textContent="";
+  const locked=!isLicensed();d.dataset.lockClose=locked?"1":"0"; /* 未登録の間は✕ボタンでも閉じられない。登録済みの人が設定から開いた場合は従来どおり閉じられる */
+  if(!d.open){try{d.showModal();}catch(e){}}
+  if(d._dlgX)d._dlgX.style.display=locked?"none":"flex";}
+$("licenseDlg").addEventListener("cancel",e=>{if(!isLicensed())e.preventDefault();}); /* 未登録の間は Esc でも閉じられない */
+$("deviceDlg").addEventListener("close",()=>{if(!isLicensed())openLicenseDialog();}); /* 「登録端末の管理」を閉じたら、未登録の間は必ず登録画面に戻る */
 $("licSave").addEventListener("click",()=>{const key=$("licKey").value.trim().toUpperCase();if(!validateLicenseKey(key)){$("licMsg").innerHTML="<span style='color:#b91c1c'>購入IDの形式が正しくありません（VK-XXXX-XXXX-XXXX-X の形式で、チェック文字が一致するもの／フィードバック用コードは VK-FB01〜VK-FB20）</span>";return;}
   const prev=getLicense();const myId=getDeviceId();const devName=($("licDevName").value||"").trim()||defaultDeviceName();
   let devices=(prev&&prev.id===key&&Array.isArray(prev.devices))?prev.devices.slice():[];
@@ -14911,8 +14927,7 @@ $("licSave").addEventListener("click",()=>{const key=$("licKey").value.trim().to
   else{mine.devName=devName;mine.lastCheckedAt=Date.now();}
   try{localStorage.setItem(LIC_KEY,JSON.stringify({id:key,name:$("licName").value.trim(),at:(prev&&prev.id===key&&prev.at)?prev.at:Date.now(),devices}));localStorage.setItem("vectorKobo.licenseAsked","1");}catch(e){}
   $("licenseDlg").close();refreshLicenseUI();toast("ライセンスを登録し、この端末を紐付けました（登録端末 "+devices.length+"/"+LIC_MAX_DEVICES+"台）");});
-$("licLater").addEventListener("click",()=>{$("licenseDlg").close();try{localStorage.setItem("vectorKobo.licenseAsked","1");if(!localStorage.getItem("vectorKobo.licenseChoice"))localStorage.setItem("vectorKobo.licenseChoice","deferred");}catch(e){}refreshLicenseUI();});
-$("licDevicesBtn").addEventListener("click",()=>{$("licenseDlg").close();openDeviceManager();});
+$("licDevicesBtn").addEventListener("click",()=>{_licViaDevices=true;$("licenseDlg").close();openDeviceManager();});
 function openDeviceManager(){renderDeviceList();$("deviceDlg").showModal();}
 function renderDeviceList(){const w=$("deviceList");if(!w)return;const l=getLicense();const myId=getDeviceId();const info=$("deviceCheckInfo");
   if(!l||!l.id){w.innerHTML="<p style='font-size:12.5px'>ライセンスが未登録です。先にライセンス登録を行ってください。</p>";if(info)info.textContent="";return;}
@@ -15176,7 +15191,7 @@ async function traceSelectedImage(mode,vtOpts){const o=selObjs().find(x=>x.type=
 
 /* ============ FONT OUTLINE（opentype.js・利用者フォントのみ） ============ */
 let _userFont=null;
-$("fontFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;e.target.value="";f.arrayBuffer().then(buf=>{try{if(!window.opentype)throw new Error("フォント解析ライブラリが読み込めていません");_userFont=window.opentype.parse(buf);$("fontName").textContent=f.name+"（読み込み済み）";toast("フォントを読み込みました："+f.name);}catch(err){const msg=String(err&&err.message||err);toast(/ttcf/.test(msg)?"TTC形式（.ttc＝複数フォントの詰め合わせファイル）は読み込めません。TTF/OTFの単体フォントファイルをご利用ください":"フォントを読み込めませんでした："+msg);}});});
+$("fontFile").addEventListener("change",e=>{if(!isLicensed()){e.target.value="";return;}const f=e.target.files[0];if(!f)return;e.target.value="";f.arrayBuffer().then(buf=>{try{if(!window.opentype)throw new Error("フォント解析ライブラリが読み込めていません");_userFont=window.opentype.parse(buf);$("fontName").textContent=f.name+"（読み込み済み）";toast("フォントを読み込みました："+f.name);}catch(err){const msg=String(err&&err.message||err);toast(/ttcf/.test(msg)?"TTC形式（.ttc＝複数フォントの詰め合わせファイル）は読み込めません。TTF/OTFの単体フォントファイルをご利用ください":"フォントを読み込めませんでした："+msg);}});});
 function outlineTextWithFontAsk(){const sel=selObjs().filter(o=>o.type==="text");if(!sel.length)return toast("まず文字オブジェクトを選んでください");
   if(_userFont){askConfirm("フォントでアウトライン化すると、文字はパスに変換され、文字としての編集はできなくなります。（「元に戻す」Ctrl+Z では戻せます）",outlineTextWithFont);return;}
   /* FB6-Q2: フォント未読み込みでも無反応にせず、表示フォントのトレース方式でそのまま実行できる導線にする */
@@ -15464,7 +15479,7 @@ const TUT_STEPS=[
   {t:"2. 描いて、選んで、直す",b:"キャンバスでドラッグして描いたら、「選択」ツールでクリックして選び、右パネルで色・大きさ・位置を変えます。失敗しても Ctrl+Z でいつでも戻れます。"},
   {t:"3. ペンとアンカー",b:"自由な形は「ペン」で点をつないで描きます。クリック＝角、ドラッグ＝曲線。簡単に曲線を描きたいときは「曲線」ツールがおすすめです。"},
   {t:"4. ドキュメントは複数開ける",b:"上部のタブがドキュメントです。「＋新規ドキュメント」で増やせます。作業は自動保存され、次回は続きから始められます。"},
-  {t:"5. 書き出し",b:"完成したら右パネル「書き出し」からSVG/PNGを保存します（書き出しはライセンス登録後に使えます。試用中は編集と自動保存のみです）。印刷所に出すときは「印刷・互換」タブのPDF（CMYK・塗り足し・トンボ付き）が使えます。レーザー用SVGやステッカーのカットラインもここから作れます。"},
+  {t:"5. 書き出し",b:"完成したら右パネル「書き出し」からSVG/PNGを保存します（書き出しを含む全機能は、ライセンス登録後に使えます）。印刷所に出すときは「印刷・互換」タブのPDF（CMYK・塗り足し・トンボ付き）が使えます。レーザー用SVGやステッカーのカットラインもここから作れます。"},
   {t:"レベル切替",b:"上部の「レベル」を「入門」にすると、よく使う機能だけの簡単な画面になります。慣れてきたら「標準」「プロ」に切り替えてください。"}];
 let tutIdx=0,_tutList=TUT_STEPS;
 function startTutorial(){_tutList=document.body.classList.contains("level-beginner")?TUT_STEPS.slice(0,3):TUT_STEPS;tutIdx=0;showTutStep();$("tutCard").classList.add("open");}
@@ -15489,11 +15504,11 @@ function initCompat(){
   $("cropMarksChk").addEventListener("change",e=>{state.cropMarks=e.target.checked;saveDraftSoon();});
   $("opOverprint").addEventListener("change",e=>{selObjs().forEach(o=>o.overprint=e.target.checked);pushHistory();renderAll();refreshPrintPanel();});
   window._postBoot=function(){ /* 起動フロー（同意書→ライセンス選択→ロック）完了後に表示する通常の案内 */
-    if(!hasLic&&!asked){ // 初回案内は一本化：復元バー優先、タッチヒント表示中はライセンス案内を後回し（どちらかを閉じたら出す）
+    if(!isLicensed()&&!asked){ // 初回案内は一本化：復元バー優先、タッチヒント表示中はライセンス案内を後回し（どちらかを閉じたら出す）。登録状態は起動時点の値でなく実行時に判定する（初回フローで登録した直後でも誤表示しない）
       const rb=$("restoreBar");const th=$("touchHint");const hintOn=th&&th.style.display!=="none";
       if(!licBarClosed&&(!rb||rb.hidden)&&!hintOn)$("licenseBar").hidden=false;}
     else if(!tutDone)setTimeout(()=>{try{startTutorial();}catch(e){}},1000);
-    if(hasLic){try{const _l=getLicense();ensureLicenseDevices(_l);const _cs=licenseCheckState(_l);if(_cs&&_cs.state==="check-needed")setTimeout(()=>toast("月1回のオンライン確認が必要です。製品情報の「登録端末の管理」から確認を実行してください"),1600);}catch(e){}}};
+    if(isLicensed()){try{const _l=getLicense();ensureLicenseDevices(_l);const _cs=licenseCheckState(_l);if(_cs&&_cs.state==="check-needed")setTimeout(()=>toast("月1回のオンライン確認が必要です。製品情報の「登録端末の管理」から確認を実行してください"),1600);}catch(e){}}};
 }
 
 
@@ -15525,9 +15540,9 @@ function placeDlgX(d){const b=d._dlgX;if(!b)return;const r=d.getBoundingClientRe
 function enhanceDialog(d){if(!d||d._dlgX||d.dataset.noX)return; /* data-no-x（同意書・初回ライセンス選択）は対象外（J4） */
   const b=document.createElement("button");b.className="dlg-x";b.type="button";b.textContent="✕";b.setAttribute("aria-label","閉じる");b.title="閉じる";
   /* 確認ダイアログ（はい／いいえ）では、✕は「閉じる＝キャンセル」として扱い、確定側には倒れない（I3） */
-  b.addEventListener("click",()=>{try{d.close();}catch(e){}});
+  b.addEventListener("click",()=>{if(d.dataset.lockClose==="1")return; /* ロック中（未登録時のライセンス登録画面）は✕で閉じられない */ try{d.close();}catch(e){}});
   document.body.appendChild(b);d._dlgX=b;b.style.display="none";
-  new MutationObserver(()=>{const open=d.open;b.style.display=open?"flex":"none";if(open)requestAnimationFrame(()=>placeDlgX(d));}).observe(d,{attributes:true,attributeFilter:["open"]});}
+  new MutationObserver(()=>{const open=d.open&&d.dataset.lockClose!=="1";b.style.display=open?"flex":"none";if(open)requestAnimationFrame(()=>placeDlgX(d));}).observe(d,{attributes:true,attributeFilter:["open"]});}
 function enhanceAllDialogs(){document.querySelectorAll("dialog").forEach(enhanceDialog);}
 new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(!n||!n.tagName)return;if(n.tagName==="DIALOG")enhanceDialog(n);if(n.querySelectorAll)n.querySelectorAll("dialog").forEach(enhanceDialog);}));}).observe(document.body,{childList:true,subtree:true});
 window.addEventListener("resize",()=>document.querySelectorAll("dialog[open]").forEach(placeDlgX));
@@ -15622,7 +15637,10 @@ $("agreeDlg").addEventListener("cancel",e=>{if(_agreeBoot)e.preventDefault();});
 function openFirstLicenseChoice(){const d=$("firstLicDlg");if(!d||d.open)return;try{d.showModal();}catch(e){}}
 $("firstLicDlg").addEventListener("cancel",e=>{e.preventDefault();}); /* コード入力へ進むまで閉じられない */
 $("firstLicCode").addEventListener("click",()=>{$("firstLicDlg").close();openLicenseDialog();
-  const d=$("licenseDlg");const onClose=()=>{d.removeEventListener("close",onClose);try{if(!localStorage.getItem("vectorKobo.licenseChoice"))localStorage.setItem("vectorKobo.licenseChoice",isLicensed()?"registered":"deferred");}catch(e){}modeGate();};
+  const d=$("licenseDlg");const onClose=()=>{if(_licViaDevices){_licViaDevices=false;return;} /* 端末管理へ移っただけならフローは継続する（端末管理を閉じると登録画面に戻る） */
+    d.removeEventListener("close",onClose);
+    if(isLicensed()){try{localStorage.setItem("vectorKobo.licenseChoice","registered");}catch(e){}modeGate();}
+    else{openFirstLicenseChoice();} /* 未登録のままではモード選択にも本編にも進ませない：必ずライセンス画面に戻す */};
   d.addEventListener("close",onClose);});
 
 /* ============ M2: 初回モード選択（ライセンス選択の直後・初回のみ・選ぶまで進めない） ============ */
@@ -15649,7 +15667,7 @@ function firstRunFlow(){
   let agreed=false,choiceMade=false;
   try{agreed=!!localStorage.getItem("vectorKobo.agreedAt");choiceMade=!!localStorage.getItem("vectorKobo.licenseChoice");}catch(e){}
   if(!agreed){openAgreement(true);return;} /* J1: 同意書が最優先（復元バー・他の案内より前） */
-  if(!isLicensed()&&!choiceMade){openFirstLicenseChoice();return;} /* G9補強: 初回は必ず表示。2回目以降は出さない */
+  if(!isLicensed()){openFirstLicenseChoice();return;} /* 未登録では本編に入れない：起動のたびに登録状態を確認し、登録が完了するまでここで止める（途中で再読み込みしても同じ） */
   lockGate();}
 function bootSequence(){const splash=$("splash");
   setTimeout(()=>{if(splash)splash.classList.add("hide");setTimeout(()=>{if(splash)splash.remove();},500);firstRunFlow();},950); /* L1: 約1秒で自動的に次へ */
