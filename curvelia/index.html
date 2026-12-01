@@ -494,6 +494,25 @@ dialog{padding-right:52px}
 /* C4 ペンホバーのハイライト（画面座標オーバーレイ） */
 #penHoverRing{position:fixed;z-index:65;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #00A8A0;border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 0 3px rgba(0,168,160,.18)}
 #hoverBox{position:fixed;z-index:64;border:1.5px dashed rgba(108,76,241,.75);border-radius:3px;pointer-events:none;display:none}
+/* ===== PC向け：上部バー一式を詰めてキャンバスを広げる（機能・並び順は不変。対象はデスクトップUIのみ。
+   ゆったりレイアウト（relaxed）とタッチ主体（is-coarse）のときは適用せず、押しやすさを優先する） ===== */
+body.is-desktop:not(.relaxed):not(.is-coarse) .topbar{padding:3px 8px;gap:4px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .topbar button,body.is-desktop:not(.relaxed):not(.is-coarse) .topbar select,body.is-desktop:not(.relaxed):not(.is-coarse) .topbar input{min-height:30px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .topbar .btn{padding:4px 10px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .menu>button{padding:3px 8px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .logo{font-size:14px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .prod-badge{padding:3px 9px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .device-badge{padding:3px 8px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .swatch-mini{width:26px;height:26px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .topbar input[type=number]{width:56px;padding:3px 5px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .docbar{padding:3px 8px 0;gap:4px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .doctab{padding:5px 7px 5px 11px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .doc-nav{padding-bottom:3px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .doc-nav button{min-height:28px;padding:2px 9px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .statusbar{padding:3px 10px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .statusbar .btn{min-height:30px;padding:4px 10px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-top{height:18px}
+body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
 </style>
 <script>try{var _tm0=localStorage.getItem("vectorKobo.theme")||"system";var _dk0=_tm0==="dark"||(_tm0==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dk0?"dark":"light";document.documentElement.dataset.themeMode=_tm0;}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
@@ -1232,6 +1251,23 @@ dialog{padding-right:52px}
     <button class="btn primary" id="firstLicCode" style="min-height:52px;font-size:14px">🔑 ライセンスコードを入力する</button>
   </div>
   <p style="font-size:12px;color:var(--mut);line-height:1.8;margin-top:12px">フィードバック用コード（VK-FB01 のような形式）でも登録できます。カーヴェリアはライセンス登録後にのみ使えます（未登録の間は、この画面から先へ進めません）。登録内容の変更は、登録後に上部メニュー「表示」→「ライセンス登録」からできます。</p>
+</dialog>
+<!-- ===== 初回フロー：アプリ化ステップ（同意直後・ライセンスコード入力の前。任意なので✕／背景クリック／「このまま続ける」で閉じて先へ進める） ===== -->
+<dialog id="installStepDlg">
+  <h3 style="margin-top:0">📱 アプリとしてインストール（任意）</h3>
+  <p style="font-size:13px;line-height:1.9">ライセンスコードの入力の前に、ひとつだけご案内です。カーヴェリアは、この端末に<b>アプリとしてインストール</b>できます。インストールすると：</p>
+  <ul style="font-size:13px;line-height:1.9;margin:6px 0;padding-left:20px">
+    <li>ホーム画面／アプリ一覧のアイコンから、すぐ開けます</li>
+    <li>ブラウザのアドレスバー等がない<b>全画面</b>で、キャンバスを広く使えます</li>
+    <li>データ（下書き・これからのライセンス登録）は、今のブラウザとそのまま引き継がれます</li>
+  </ul>
+  <div id="installStepHow" style="font-size:13px;line-height:1.9"></div>
+  <p id="installStepMsg" style="font-size:12.5px;line-height:1.8;min-height:18px"></p>
+  <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap">
+    <button class="btn" id="installStepSkip">このまま続ける</button>
+    <button class="btn primary" id="installStepBtn">📱 アプリとしてインストール</button>
+  </div>
+  <p style="font-size:12px;color:var(--mut);line-height:1.8;margin-top:10px">インストールは任意です。しなくても、このままライセンスコードの入力へ進めます（後からでも「表示」メニューの「アプリ化する」からできます）。</p>
 </dialog>
 <!-- ===== M2 初回モード選択（初回のみ・選ぶまで本編へ進めない） ===== -->
 <dialog id="firstModeDlg" data-no-x="1">
@@ -13892,7 +13928,7 @@ function applyExportLockUI(){
   const n2=$("exportLockNotePrint");if(n2)n2.hidden=!locked;
 }
 /* ============ 未登録ガード（実行時チェック）: 登録が完了するまで、本編UIへのポインタ操作を capture 段階で遮断する ============ */
-function licGateAllows(t){return !!(t&&t.closest&&t.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#exportBlockDlg,#splash"));}
+function licGateAllows(t){return !!(t&&t.closest&&t.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#exportBlockDlg,#installStepDlg,#splash,.dlg-x"));} /* .dlg-x（固定✕）は body 直下に置かれるため個別に許可。ライセンス登録画面の✕はロック中は非表示＋ハンドラ側でも閉じないので、必須ゲートは弱まらない */
 function licPointerGuard(e){if(isLicensed())return;if(licGateAllows(e.target))return;e.preventDefault();e.stopPropagation();}
 ["pointerdown","mousedown","click","dblclick","contextmenu"].forEach(ev=>document.addEventListener(ev,licPointerGuard,true));
 window.addEventListener("beforeprint",()=>{if(!isLicensed()){try{document.documentElement.dataset.lic="trial";}catch(e){}}});
@@ -15571,6 +15607,12 @@ function enhanceDialog(d){if(!d||d._dlgX||d.dataset.noX)return; /* data-no-x（�
   const b=document.createElement("button");b.className="dlg-x";b.type="button";b.textContent="✕";b.setAttribute("aria-label","閉じる");b.title="閉じる";
   /* 確認ダイアログ（はい／いいえ）では、✕は「閉じる＝キャンセル」として扱い、確定側には倒れない（I3） */
   b.addEventListener("click",()=>{if(d.dataset.lockClose==="1")return; /* ロック中（未登録時のライセンス登録画面）は✕で閉じられない */ try{d.close();}catch(e){}});
+  /* 背景（ダイアログの外側）クリックでも閉じられるように統一する。対象は✕と同じ一般ダイアログのみ：
+     data-no-x（同意書・初回ライセンス選択・初回モード選択）は enhanceDialog 自体が対象外で従来どおり閉じられず、
+     ロック中（未登録時のライセンス登録画面）も✕と同じく閉じない */
+  d.addEventListener("click",e=>{if(e.target!==d)return;if(d.dataset.lockClose==="1")return;
+    const r=d.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){try{d.close();}catch(err){}}});
   document.body.appendChild(b);d._dlgX=b;b.style.display="none";
   new MutationObserver(()=>{const open=d.open&&d.dataset.lockClose!=="1";b.style.display=open?"flex":"none";if(open)requestAnimationFrame(()=>placeDlgX(d));}).observe(d,{attributes:true,attributeFilter:["open"]});}
 function enhanceAllDialogs(){document.querySelectorAll("dialog").forEach(enhanceDialog);}
@@ -15627,8 +15669,8 @@ $("lockResetBtn").addEventListener("click",()=>{const code=$("lockResetCode").va
 
 /* ============ M: アプリ化（beforeinstallprompt 捕捉／standalone 判定／端末別案内） ============ */
 let _installPrompt=null,_installFn=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();_installPrompt=e;_installFn=e.prompt.bind(e);updateInstallUI();});
-window.addEventListener("appinstalled",()=>{_installPrompt=null;_installFn=null;updateInstallUI();toast("アプリ化されました。ホーム画面／アプリ一覧から起動できます");});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();_installPrompt=e;_installFn=e.prompt.bind(e);updateInstallUI();try{updateInstallStepUI();}catch(err){}});
+window.addEventListener("appinstalled",()=>{_installPrompt=null;_installFn=null;updateInstallUI();try{updateInstallStepUI();}catch(err){}toast("アプリ化されました。ホーム画面／アプリ一覧から起動できます");});
 function isStandalone(){try{return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}catch(e){return false;}}
 function updateInstallUI(){const done=isStandalone();
   document.querySelectorAll("[data-install-btn]").forEach(b=>{if(done){b.disabled=true;b.textContent="✅ アプリ化済みです（単独アプリとして起動中）";}else{b.disabled=false;if(b.id==="installGoBtn")b.textContent="📱 アプリ化する";}});
@@ -15644,6 +15686,38 @@ function openInstall(){updateInstallUI();$("installDlg").showModal();}
 async function doInstall(){if(isStandalone())return;
   if(_installFn){try{await _installFn();await _installPrompt.userChoice;_installPrompt=null;_installFn=null;updateInstallUI();}catch(e){}}
   else toast("この環境では直接ダイアログを出せません。表示されている手順で追加してください");}
+
+/* ============ 初回フロー：アプリ化ステップ（同意書で「同意する」を押した直後・ライセンスコード入力の前に1枚だけ挟む。任意） ============
+   - 出すのは初回フローの同意直後のみ。同意は端末に1回だけ記録されるため、2回目以降の起動では同意画面自体が出ず、このステップにも到達しない
+   - すでにアプリとして起動中（standalone判定）の場合はステップ自体を出さず、そのままライセンス入力へ進む
+   - 閉じ方（「このまま続ける」／固定✕／背景クリック／Esc）によらず、閉じたら必ずライセンス入力へ進める */
+let _installStepFlow=false; /* ステップ表示中フラグ（close イベントでライセンス入力へ進めるための目印） */
+function installStepShown(){try{return !!localStorage.getItem("vectorKobo.installStep");}catch(e){return false;}}
+function updateInstallStepUI(){const how=$("installStepHow");if(!how)return;const btn=$("installStepBtn");
+  if(isStandalone()){how.innerHTML="この端末では<b>すでにアプリ化済み</b>です。このまま「このまま続ける」を押してください。";if(btn)btn.disabled=true;return;}
+  if(btn)btn.disabled=false;
+  const ua=navigator.userAgent||"";const ios=/iPhone|iPad/.test(ua)||(/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1);
+  if(_installPrompt){how.innerHTML="下の「アプリとしてインストール」ボタンを押すと、ブラウザのインストール確認が表示されます。";}
+  else if(ios){how.innerHTML="iPhone／iPad（Safari）では、インストール確認を直接出すことができません。次の手順で追加してください：<br>1. 画面の <b>共有ボタン（四角に上向き矢印）</b> をタップ<br>2. メニューの <b>「ホーム画面に追加」</b> をタップ<br>3. 右上の <b>「追加」</b> をタップ<br>追加できたら、この画面に戻って「このまま続ける」を押してください。※ Safari 以外のブラウザで開いている場合は、先に Safari でこのページを開き直してください。";}
+  else if(/Android/.test(ua)){how.innerHTML="下のボタンを押しても確認が出ない場合は、ブラウザのメニュー（︙）から <b>「アプリをインストール」</b> または <b>「ホーム画面に追加」</b> を選んでください。";}
+  else if(/Firefox/.test(ua)){how.innerHTML="Firefox では、アドレスバーの右側のアイコン、またはメニューの「アプリをインストール／ホーム画面に追加」から追加できます。";}
+  else{how.innerHTML="下のボタンを押しても確認が出ない場合は、ブラウザのメニューから <b>「アプリをインストール」</b> を選ぶか、アドレスバー右端のインストールアイコンを使ってください。";}}
+function openInstallStep(){const d=$("installStepDlg");if(!d||d.open)return;
+  try{localStorage.setItem("vectorKobo.installStep","1");}catch(e){} /* 表示済みを記録（同意が再表示されるような場合でも二重に出さない） */
+  _installStepFlow=true;updateInstallStepUI();const m=$("installStepMsg");if(m)m.textContent="";
+  try{d.showModal();}catch(e){_installStepFlow=false;firstRunFlow();}}
+async function doInstallStep(){if(isStandalone())return;
+  if(_installFn&&_installPrompt){try{await _installFn();const ch=await _installPrompt.userChoice;_installPrompt=null;_installFn=null;updateInstallUI();updateInstallStepUI();
+    const m=$("installStepMsg");if(m)m.innerHTML=(ch&&ch.outcome==="accepted")
+      ?"<span style='color:#047857'>インストールを受け付けました。ホーム画面／アプリ一覧にアイコンが追加されます。「このまま続ける」でライセンス入力へ進んでください。</span>"
+      :"インストールはキャンセルされました。よければ「このまま続ける」でライセンス入力へ進んでください。";}catch(e){}}
+  else{const m=$("installStepMsg");if(m)m.textContent="この環境ではインストール確認を直接出せません。ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでください（詳しい手順は上に表示しています）。";}}
+function afterAgreeFlow(){ /* 同意直後の分岐：アプリ化ステップを挟んでから、通常の初回フロー（ライセンス入力）へ */
+  if(!isStandalone()&&!installStepShown()){openInstallStep();return;}
+  firstRunFlow();}
+$("installStepBtn").addEventListener("click",doInstallStep);
+$("installStepSkip").addEventListener("click",()=>{try{$("installStepDlg").close();}catch(e){}});
+$("installStepDlg").addEventListener("close",()=>{if(_installStepFlow){_installStepFlow=false;firstRunFlow();}}); /* どの閉じ方でもライセンス入力へ進める */
 /* apple-touch-icon（単一HTML内で完結させるため、ロゴを canvas で描いて動的に設定） */
 try{const cv=document.createElement("canvas");cv.width=180;cv.height=180;const x=cv.getContext("2d");x.fillStyle="#14101f";x.fillRect(0,0,180,180);x.lineCap="round";x.lineWidth=15;
   x.strokeStyle="#6C4CF1";x.beginPath();x.moveTo(126,38);x.bezierCurveTo(74,20,30,58,44,102);x.bezierCurveTo(54,134,92,148,128,132);x.stroke();
@@ -15659,7 +15733,7 @@ function openAgreement(boot){_agreeBoot=!!boot;const d=$("agreeDlg");if(!d)retur
   if(boot){if(rc)rc.remove();}
   else if(!rc){rc=document.createElement("button");rc.className="btn";rc.id="agreeReadClose";rc.type="button";rc.textContent="閉じる";rc.addEventListener("click",()=>$("agreeDlg").close());$("agreeOkBtn").parentNode.insertBefore(rc,$("agreeOkBtn"));}
   if(!d.open)try{d.showModal();}catch(e){}}
-$("agreeOkBtn").addEventListener("click",()=>{try{localStorage.setItem("vectorKobo.agreedAt",new Date().toISOString());}catch(e){}$("agreeDlg").close();if(_agreeBoot)firstRunFlow();});
+$("agreeOkBtn").addEventListener("click",()=>{try{localStorage.setItem("vectorKobo.agreedAt",new Date().toISOString());}catch(e){}$("agreeDlg").close();if(_agreeBoot)afterAgreeFlow(); /* 同意直後のみアプリ化ステップを挟み、その後ライセンス入力へ */});
 $("agreeDenyBtn").addEventListener("click",()=>{$("agreeDenyMsg").textContent="ライセンス条件に同意いただけない場合、カーヴェリアはご利用いただけません。内容をご確認のうえ「同意する」を押してください。この画面は「同意する」でのみ閉じられます。";});
 $("agreeDlg").addEventListener("cancel",e=>{if(_agreeBoot)e.preventDefault();}); /* 初回フローでは Esc でも閉じられない */
 
@@ -15688,7 +15762,7 @@ function chooseFirstMode(lv){try{localStorage.setItem("vectorKobo.modeChosen","1
 document.querySelectorAll("[data-first-mode]").forEach(b=>b.addEventListener("click",()=>chooseFirstMode(b.dataset.firstMode)));
 function modeGate(){if(_freshDevice&&!modeChosenDone()){openFirstModeChoice();return;}lockGate();}
 
-/* ============ L3/J5: 起動フロー（スプラッシュ → 同意書 → ライセンス選択 → ロック → 本編）。端末種別・下書きの有無で順番は変わらない ============ */
+/* ============ L3/J5: 起動フロー（スプラッシュ → 同意書 → アプリ化ステップ（初回・同意直後のみ／任意） → ライセンス選択 → ロック → 本編）。端末種別・下書きの有無で順番は変わらない ============ */
 function postBootNotices(){if(window._postBoot)try{window._postBoot();}catch(e){}}
 function lockGate(){const cfg=getLockCfg();
   if(cfg&&cfg.enabled&&(cfg.pinHash||cfg.passkey))showLockScreen(cfg);
