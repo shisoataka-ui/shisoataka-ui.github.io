@@ -13,11 +13,13 @@
   --line:#d8e4de; --teal:#0e7a6d; --teal-d:#0a5c53; --coral:#e85d3d; --sun:#f5b81d;
   --chip:#e6f3ef; --user:#0e7a6d; --warn:#b3261e; --warnbg:#fdecea;
   --shadow:0 6px 24px rgba(16,60,50,.10); --radius:14px;
+  --coral-badge-bg:#c2431f; --coral-badge-fg:#ffffff;
 }
 @media (prefers-color-scheme:dark){
   :root{ --bg:#101a17; --panel:#182420; --panel2:#1d2c27; --ink:#e8f2ee; --ink2:#b7cbc2;
   --line:#2e453c; --teal:#2cb39f; --teal-d:#5ecdb9; --coral:#ff8266; --sun:#ffcf4d;
-  --chip:#22392f; --user:#14685c; --warn:#ff9d94; --warnbg:#3a1f1c; --shadow:0 6px 24px rgba(0,0,0,.4); }
+  --chip:#22392f; --user:#14685c; --warn:#ff9d94; --warnbg:#3a1f1c; --shadow:0 6px 24px rgba(0,0,0,.4);
+  --coral-badge-bg:#ff8266; --coral-badge-fg:#33130a; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -47,6 +49,20 @@ h1,h2,h3{line-height:1.3;margin:0}
 .gate-note{font-size:12.5px;color:var(--ink2);margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
 .gate-note code{font-family:ui-monospace,Consolas,monospace;background:var(--chip);padding:1px 5px;border-radius:5px}
 
+/* ---------- 初回フロー（同意文・アプリ化の促し） ---------- */
+#consent,#installStep{display:none;min-height:100dvh;align-items:center;justify-content:center;padding:20px 14px;background:linear-gradient(160deg,#e9f6f1 0%,#fdfdfb 55%,#fff3e2 100%)}
+@media (prefers-color-scheme:dark){#consent,#installStep{background:linear-gradient(160deg,#12241f 0%,#101a17 55%,#241c10 100%)}}
+html[data-theme="dark"] #consent,html[data-theme="dark"] #installStep{background:linear-gradient(160deg,#12241f 0%,#101a17 55%,#241c10 100%)}
+html[data-theme="light"] #consent,html[data-theme="light"] #installStep{background:linear-gradient(160deg,#e9f6f1 0%,#fdfdfb 55%,#fff3e2 100%)}
+.terms-box{border:1.5px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px 16px;max-height:46dvh;overflow-y:auto;font-size:13.5px;margin:14px 0}
+.terms-box h3{font-size:14px;margin:14px 0 4px}
+.terms-box h3:first-child{margin-top:0}
+.terms-box p{margin:4px 0;color:var(--ink2)}
+.terms-box ul{margin:4px 0 4px 1.2em;padding:0;color:var(--ink2)}
+.flow-note{font-size:12.5px;color:var(--ink2);margin-top:12px;text-align:center}
+.ios-how{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;margin:12px 0;text-align:left}
+.ios-how ol{margin:6px 0 2px 1.3em;padding:0}
+
 /* ---------- アプリ本体 ---------- */
 #app{display:none}
 .topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
@@ -56,10 +72,20 @@ h1,h2,h3{line-height:1.3;margin:0}
 .topbar .t2{font-size:11.5px;color:var(--ink2)}
 .topbar .spacer{flex:1}
 .lic-badge{font-size:12px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-family:ui-monospace,Consolas,monospace}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
-.tab{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;font-size:14px;min-height:40px}
-.tab[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
-.tab .cnt{background:var(--coral);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.nav-chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px}
+.nchip{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:700;font-size:13px;min-height:34px}
+.nchip[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.nchip .cnt{background:var(--coral-badge-bg);color:var(--coral-badge-fg);border-radius:999px;font-size:11px;padding:1px 7px;margin-left:5px;vertical-align:2px}
+.menu-btn{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;width:44px;height:44px;font-size:21px;cursor:pointer;line-height:1;flex:none}
+.menu-panel{display:none;position:absolute;top:calc(100% + 6px);right:10px;width:min(330px,calc(100vw - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;z-index:40;text-align:left}
+.menu-panel.on{display:block}
+.menu-sec{font-size:12px;font-weight:800;color:var(--ink2);margin:10px 0 5px}
+.menu-sec:first-child{margin-top:0}
+.menu-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:14px;font-weight:600;margin-bottom:6px;min-height:42px;color:var(--ink)}
+.menu-row[aria-selected="true"]{border-color:var(--teal);color:var(--teal-d)}
+.menu-row .cnt{background:var(--coral-badge-bg);color:var(--coral-badge-fg);border-radius:999px;font-size:11px;padding:1px 7px;margin-left:auto}
+.menu-row .cnt + .cnt{margin-left:6px}
+.menu-lic{font-size:13.5px;color:var(--ink2);margin:2px 0 8px}
 .panel{display:none}.panel.on{display:block}
 
 /* チャット */
@@ -70,7 +96,7 @@ h1,h2,h3{line-height:1.3;margin:0}
 .athena-head .owl{width:30px;height:30px}
 .athena-head .nm{font-weight:800;font-size:14px}
 .cat-label{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff}
-.cat-usage{background:#0e7a6d}.cat-making{background:#e85d3d}.cat-explain{background:#9a6a00}.cat-export{background:#2563eb}.cat-license{background:#b3261e}.cat-none{background:#5f7168}
+.cat-usage{background:#0e7a6d}.cat-making{background:#c2431f}.cat-explain{background:#9a6a00}.cat-export{background:#2563eb}.cat-license{background:#b3261e}.cat-none{background:#5f7168}
 .athena-card{background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 16px 16px;box-shadow:var(--shadow);padding:14px 16px}
 .athena-card .qtitle{font-weight:800;font-size:15.5px;margin-bottom:6px}
 .athena-card .body{white-space:pre-wrap;word-break:break-word;font-size:14.5px}
@@ -112,12 +138,12 @@ h1,h2,h3{line-height:1.3;margin:0}
 .modal-bg.on{display:flex}
 .modal{background:var(--panel);border-radius:16px;padding:22px;max-width:400px;width:100%;box-shadow:var(--shadow)}
 .modal h3{margin-bottom:8px}
-.modal p{font-size:14px;color:var(--ink2)}
+.modal p{font-size:14px;color:var(--ink2);white-space:pre-wrap}
 .modal .row{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
 
 .cat-trouble{background:#7a3ea8}
-html[data-theme="dark"]{--bg:#101a17;--panel:#182420;--panel2:#1d2c27;--ink:#e8f2ee;--ink2:#b7cbc2;--line:#2e453c;--teal:#2cb39f;--teal-d:#5ecdb9;--coral:#ff8266;--sun:#ffcf4d;--chip:#22392f;--user:#14685c;--warn:#ff9d94;--warnbg:#3a1f1c;--shadow:0 6px 24px rgba(0,0,0,.4)}
-html[data-theme="light"]{--bg:#fdfdfb;--panel:#ffffff;--panel2:#f2f7f5;--ink:#17312c;--ink2:#43584f;--line:#d8e4de;--teal:#0e7a6d;--teal-d:#0a5c53;--coral:#e85d3d;--sun:#f5b81d;--chip:#e6f3ef;--user:#0e7a6d;--warn:#b3261e;--warnbg:#fdecea;--shadow:0 6px 24px rgba(16,60,50,.10)}
+html[data-theme="dark"]{--bg:#101a17;--panel:#182420;--panel2:#1d2c27;--ink:#e8f2ee;--ink2:#b7cbc2;--line:#2e453c;--teal:#2cb39f;--teal-d:#5ecdb9;--coral:#ff8266;--sun:#ffcf4d;--chip:#22392f;--user:#14685c;--warn:#ff9d94;--warnbg:#3a1f1c;--shadow:0 6px 24px rgba(0,0,0,.4);--coral-badge-bg:#ff8266;--coral-badge-fg:#33130a}
+html[data-theme="light"]{--bg:#fdfdfb;--panel:#ffffff;--panel2:#f2f7f5;--ink:#17312c;--ink2:#43584f;--line:#d8e4de;--teal:#0e7a6d;--teal-d:#0a5c53;--coral:#e85d3d;--sun:#f5b81d;--chip:#e6f3ef;--user:#0e7a6d;--warn:#b3261e;--warnbg:#fdecea;--shadow:0 6px 24px rgba(16,60,50,.10);--coral-badge-bg:#c2431f;--coral-badge-fg:#ffffff}
 html[data-theme="dark"] #gate{background:linear-gradient(160deg,#12241f 0%,#101a17 55%,#241c10 100%)}
 html[data-theme="light"] #gate{background:linear-gradient(160deg,#e9f6f1 0%,#fdfdfb 55%,#fff3e2 100%)}
 body.fs-s{font-size:13.5px} body.fs-l{font-size:17.5px}
@@ -154,12 +180,20 @@ html[data-theme="dark"] .cta-wish{background:linear-gradient(120deg,#33211c,#2c2
 .form-ok{display:none;background:var(--chip);border:1px solid var(--teal);border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px;font-weight:600}
 .wish-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px}
 .wish-item .w-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
-.wish-type{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff;background:var(--coral)}
-.wish-type.t-feature{background:#0e7a6d}.wish-type.t-hard{background:#9a6a00}.wish-type.t-bug{background:#b3261e}.wish-type.t-other{background:#5f7168}
+.wish-type{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;color:var(--coral-badge-fg);background:var(--coral-badge-bg)}
+.wish-type.t-feature{background:#0e7a6d;color:#fff}.wish-type.t-hard{background:#9a6a00;color:#fff}.wish-type.t-bug{background:#b3261e;color:#fff}.wish-type.t-other{background:#5f7168;color:#fff}
 .wish-item .w-title{font-weight:800;font-size:15px}
 .wish-item .w-body{white-space:pre-wrap;word-break:break-word;font-size:14px}
 .wish-item .w-meta{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .wish-item .w-at{font-size:12px;color:var(--ink2)}
+.wish-notice{display:none;background:#fff8e1;border:1.5px solid var(--sun);color:#6b5200;border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 14px;font-weight:600}
+html[data-theme="dark"] .wish-notice{background:#2c2410;color:#ffcf4d}
+@media (prefers-color-scheme:dark){ .wish-notice{background:#2c2410;color:#ffcf4d} html[data-theme="light"] .wish-notice{background:#fff8e1;color:#6b5200} }
+.wish-notice.on{display:block}
+.wish-notice .btn{margin-top:8px}
+.wish-sent{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--chip);color:var(--teal-d);border:1px solid var(--teal)}
+.wish-unsent{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:#fff3e2;color:#9a6a00;border:1px solid var(--sun)}
+html[data-theme="dark"] .wish-unsent{background:#2c2410;color:#ffcf4d}
 .purpose-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;margin-bottom:14px}
 .purpose-btn{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 12px;cursor:pointer;text-align:left}
 .purpose-btn[aria-pressed="true"]{border-color:var(--teal);background:var(--chip)}
@@ -193,11 +227,70 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
 #printArea.on{display:block;background:#ffffff;color:#17312c;border:1.5px solid var(--line);border-radius:14px;padding:18px;margin:14px auto;max-width:1060px;width:calc(100% - 28px);box-shadow:var(--shadow)}
 #printArea h1{font-size:19px;margin-bottom:6px}
 #printArea .pv-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f2f7f5;border-radius:10px;padding:8px 11px;margin-bottom:12px;font-size:13px}
-@media print{ #gate,#app,.modal-bg{display:none!important} #printArea{display:block!important;font-family:sans-serif;color:#000;padding:20px;box-shadow:none;border:none} #printArea .pv-bar{display:none} #printArea h1{font-size:20px} }
+@media print{ #gate,#app,.modal-bg,#consent,#installStep{display:none!important} #printArea{display:block!important;font-family:sans-serif;color:#000;padding:20px;box-shadow:none;border:none} #printArea .pv-bar{display:none} #printArea h1{font-size:20px} }
+/* 入力欄は16px以上に固定（iOSフォーカス時の自動ズーム回避） */
+.composer input,.list-tools input,.wish-form select,.wish-form input[type="text"],.wish-form textarea{font-size:16px}
+.msg-athena{scroll-margin-top:84px}
+.privacy-note{font-size:12.5px;color:var(--warn);font-weight:600;margin:10px 0 0}
 @media (max-width:560px){ .msg-athena{max-width:96%} .gate-card{padding:22px 17px} }
 </style>
 </head>
 <body>
+
+<!-- ================= 初回フロー：同意文 ================= -->
+<div id="consent">
+  <div class="gate-card">
+    <div class="gate-logo">
+      <span class="owl" id="owlConsent"></span>
+      <div>
+        <div class="gate-title">ご利用にあたって</div>
+        <p class="gate-sub">Athena for CURVELIA の利用条件です</p>
+      </div>
+    </div>
+    <p class="desc">はじめに、以下の利用条件を最後までお読みください。「同意して進む」を押すと、同意した記録がこの端末に保存され、次回からはこの画面は表示されません。</p>
+    <div class="terms-box" id="termsBox">
+      <h3>第1条（このアプリについて）</h3>
+      <p>「Athena for CURVELIA」（以下「本アプリ」）は、ベクター編集アプリ「カーヴェリア（CURVELIA）」をご購入の方専用のサポートアプリです。本アプリは生成AIではなく、カーヴェリアの知識ベースを検索して回答します。知識ベースにない内容については、作り話をせず「分かりません」とお答えします。</p>
+      <h3>第2条（対象とライセンス認証）</h3>
+      <p>本アプリは、カーヴェリアのライセンスコードをお持ちの方のみご利用いただけます。初回にコードによる認証を行います。認証はこの端末の中だけで行われ、コードが外部に送信されることはありません。コードは購入者ご本人のみが使用し、第三者へ譲渡・共有しないでください。</p>
+      <h3>第3条（外部通信について）</h3>
+      <p>本アプリの内容のうち、外部へ送られるのは「改善要望意見箱」に書かれた内容だけです。要望は、まずこの端末の中に保存され、毎月月初めにまとめて販売者へ送る方式です。送信は自動では行われません。月が変わって最初に本アプリを開いたとき、まだ送っていない要望があればお知らせしますので、その際に書き出してお送りください。</p>
+      <p>チャットでの質問内容、ライセンスコード、お気に入りや履歴など、それ以外の情報が外部に送信されることは一切ありません。</p>
+      <h3>第4条（端末内への保存）</h3>
+      <p>認証の記録、質問の履歴、お気に入り、改善要望などは、この端末の中（ブラウザの保存領域）にだけ保存されます。ブラウザのデータを消去するとこれらの記録も消え、認証は再入力が必要になります。ライセンスコードの控えは必ず残しておいてください。</p>
+      <h3>第5条（回答の正確性について）</h3>
+      <p>回答は知識ベースに基づきますが、内容の完全性・正確性を保証するものではありません。重要な作業の前には、カーヴェリア本体の表示や公式の案内もあわせてご確認ください。</p>
+      <h3>第6条（禁止事項）</h3>
+      <ul>
+        <li>ライセンスコードの第三者への譲渡・貸与・共有</li>
+        <li>本アプリの内容の無断転載・再配布</li>
+        <li>不正な方法による認証の回避</li>
+      </ul>
+      <h3>第7条（条件の変更）</h3>
+      <p>この同意文の内容は、機能の追加などにあわせて変更されることがあります。変更があった場合は、再度の同意をお願いすることがあります。</p>
+    </div>
+    <button class="btn btn-primary" id="btnAgree" type="button">同意して進む</button>
+    <p class="flow-note">同意いただけない場合は、このまま画面を閉じてください。</p>
+  </div>
+</div>
+
+<!-- ================= 初回フロー：アプリ化の促し ================= -->
+<div id="installStep">
+  <div class="gate-card">
+    <div class="gate-logo">
+      <span class="owl" id="owlInstall"></span>
+      <div>
+        <div class="gate-title">アプリとして使う</div>
+        <p class="gate-sub">ホーム画面に追加すると便利です</p>
+      </div>
+    </div>
+    <p class="desc">このAthenaは、ホーム画面に追加してアプリのように使えます。追加すると、ブラウザのタブを探さずにすぐ開けて、全画面で見やすくなります。追加しなくても、このままブラウザで使えます。</p>
+    <button class="btn btn-primary" id="btnInstallApp" type="button">📲 ホーム画面に追加する</button>
+    <div class="ios-how" id="installHow" style="display:none"></div>
+    <button class="btn btn-ghost" id="btnInstallSkip" type="button" style="width:100%;margin-top:10px">このまま続ける</button>
+    <p class="flow-note">この案内は初回だけ表示されます。あとからブラウザのメニューで追加することもできます。</p>
+  </div>
+</div>
 
 <!-- ================= ライセンス認証 ================= -->
 <div id="gate">
@@ -217,6 +310,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
       <button class="btn btn-primary" type="submit">認証してはじめる</button>
     </form>
     <div class="gate-note">
+      ・<strong>長いコードは、途中で区切らず、そのまま全部入力してください。</strong><br>
       コードの形式：<code>VK-XXXX-XXXX-XXXX-C</code>（最後の1文字は確認用の文字です）<br>
       ・「0（ゼロ）」と「O（オー）」、「1（イチ）」と「I（アイ）」の取り違えにご注意ください。<br>
       ・フィードバック用コード <code>VK-FB01</code> 〜 <code>VK-FB20</code> でも認証できます。<br>
@@ -235,24 +329,28 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
         <div class="t2">カーヴェリア購入者専用サポート</div>
       </div>
       <span class="spacer"></span>
-      <span class="lic-badge" id="licBadge"></span>
-      <button class="btn btn-ghost btn-small" id="btnChangeCode" type="button">コード変更</button>
-      <button class="btn btn-ghost btn-small" id="btnLogout" type="button">登録解除</button>
+      <button class="menu-btn" id="btnMenu" type="button" aria-label="メニュー" aria-expanded="false">≡</button>
+    </div>
+    <div class="menu-panel" id="menuPanel">
+      <div class="menu-sec">メニュー</div>
+      <button class="menu-row" id="tabList" type="button">📚 カテゴリから探す</button>
+      <button class="menu-row" id="tabFav" type="button">★ お気に入り・履歴<span class="cnt" id="favCnt" style="display:none" title="お気に入りの件数">0</span><span class="cnt" id="histCnt" style="display:none" title="履歴の件数">0</span></button>
+      <button class="menu-row" id="tabUnknown" type="button">📝 分からなかった質問<span class="cnt" id="unknownCnt" style="display:none">0</span></button>
+      <button class="menu-row" id="tabSettings" type="button">⚙ 設定</button>
+      <div class="menu-sec">ライセンス管理</div>
+      <p class="menu-lic" id="menuLicState">認証済みです</p>
+      <div class="seg"><button type="button" id="btnChangeCodeM">コードを変更する</button><button type="button" id="btnLogoutM">登録を解除する</button></div>
     </div>
   </div>
 
   <div class="wrap">
     <div class="kb-banner" id="kbBanner" role="status"></div>
     <div class="kill-banner" id="killBanner" role="alert">⚠ 現在、知識ベースの更新作業のため回答を停止しています。しばらくしてから再度お試しください。</div>
-    <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tabChat" aria-selected="true" type="button">💬 チャットで質問</button>
-      <button class="tab" role="tab" id="tabWish" aria-selected="false" type="button">✉ 改善要望意見箱<span class="cnt" id="wishCnt" style="display:none">0</span></button>
-      <button class="tab" role="tab" id="tabFixed" aria-selected="false" type="button">📌 固定の質問</button>
-      <button class="tab" role="tab" id="tabShapes" aria-selected="false" type="button">🔷 形から探す</button>
-      <button class="tab" role="tab" id="tabList" aria-selected="false" type="button">📚 カテゴリから探す</button>
-      <button class="tab" role="tab" id="tabFav" aria-selected="false" type="button">★ お気に入り・履歴</button>
-      <button class="tab" role="tab" id="tabSettings" aria-selected="false" type="button">⚙ 設定</button>
-      <button class="tab" role="tab" id="tabUnknown" aria-selected="false" type="button">📝 分からなかった質問<span class="cnt" id="unknownCnt" style="display:none">0</span></button>
+    <div class="nav-chips" role="tablist">
+      <button class="nchip" role="tab" id="tabChat" aria-selected="true" type="button">💬 チャットで質問</button>
+      <button class="nchip" role="tab" id="tabWish" aria-selected="false" type="button">✉ 改善要望意見箱<span class="cnt" id="wishCnt" style="display:none">0</span></button>
+      <button class="nchip" role="tab" id="tabFixed" aria-selected="false" type="button">📌 固定の質問</button>
+      <button class="nchip" role="tab" id="tabShapes" aria-selected="false" type="button">🔷 形から探す</button>
     </div>
 
     <!-- チャット -->
@@ -264,7 +362,8 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
           <p id="kbStats"></p>
           <div class="chips" id="starterChips"></div>
           <button class="cta-fixed" id="ctaFixed" type="button"><span class="big">🤔 何を聞けばいいか分からない方はこちら</span><span class="small">やりたいことから選ぶだけで、そのまま質問できます（固定の質問コーナー）</span></button>
-          <button class="cta-wish" id="ctaWish" type="button"><span class="big">✉ カーヴェリアへの改善要望を送る</span><span class="small">購入者専用Athenaの特典です。「こんな機能がほしい」「ここが使いにくい」を、改善要望意見箱から開発者へ届けられます</span></button>
+          <button class="cta-wish" id="ctaWish" type="button"><span class="big">✉ カーヴェリアへの改善要望を送る</span><span class="small">購入者専用Athenaの特典です。「こんな機能がほしい」「ここが使いにくい」を、改善要望意見箱から開発者へ届けられます（要望は端末内に貯まり、毎月月初めにまとめて送る方式です）</span></button>
+          <div class="wish-notice" id="wishNoticeHome" role="status" style="margin:10px 0 0"><span id="wishNoticeHomeText"></span><br><button class="btn btn-ghost btn-small" id="btnWishNoticeGoHome" type="button">意見箱を開く</button></div>
           <div class="pop-box"><div class="pt">⭐ よくある質問</div><div class="chips" id="popularChips"></div></div>
         </div>
       </div>
@@ -313,14 +412,14 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
     <!-- 設定 -->
     <section class="panel" id="panelSettings">
       <div class="set-card"><h3>バージョン</h3><p id="verInfo"></p><p id="kbUpdateInfo">知識ベースの更新は、起動時に配布元へ小さなバージョンファイル（kb.json）を確認しに行きます。取得できない環境では内蔵の知識でそのまま動作します。</p></div>
-      <div class="set-card"><h3>ライセンス管理</h3><p>登録中のコード：<span class="masked" id="licMasked"></span></p><p>認証情報はこの端末の中にだけ保存され、サーバーへ端末情報が送られることはありません。</p><div class="seg"><button type="button" id="btnChangeCode2">コードを変更する</button><button type="button" id="btnLogout2">登録を解除する</button></div></div>
       <div class="set-card"><h3>表示設定</h3><p>テーマ</p><div class="seg" id="themeSeg"><button type="button" data-theme-v="auto">端末に合わせる</button><button type="button" data-theme-v="light">ライト</button><button type="button" data-theme-v="dark">ダーク</button></div><p style="margin-top:12px">文字サイズ</p><div class="seg" id="fontSeg"><button type="button" data-font-v="s">小さめ</button><button type="button" data-font-v="m">標準</button><button type="button" data-font-v="l">大きめ</button></div></div>
-      <div class="set-card"><h3>学習候補（販売者へ送り返せます）</h3><p id="learnInfo"></p><p>答えられなかった質問と「役に立たなかった」評価は、学習候補としてこの端末に整理して貯まります。販売者へ送ると、知識の追加・改善に使われます。</p><div class="seg"><button type="button" id="btnLearnCopyTxt">テキストでコピー</button><button type="button" id="btnLearnCopyJson">JSONでコピー</button><button type="button" id="btnLearnDl">ダウンロード</button><button type="button" id="btnGotoUnknown">分からなかった質問を見る</button></div></div>
+      <div class="set-card"><h3>学習候補（販売者へ送り返せます）</h3><p id="learnInfo"></p><p>答えられなかった質問と「役に立たなかった」評価は、学習候補としてこの端末に整理して貯まります。販売者へ送ると、知識の追加・改善に使われます。</p><p class="privacy-note">⚠ 学習候補には質問の文章がそのまま含まれます。氏名・電話番号・メールアドレスなどの個人情報を質問に書かないでください。送る前に内容をご確認ください。</p><div class="seg"><button type="button" id="btnLearnCopyTxt">テキストでコピー</button><button type="button" id="btnLearnCopyJson">JSONでコピー</button><button type="button" id="btnLearnDl">ダウンロード</button><button type="button" id="btnGotoUnknown">分からなかった質問を見る</button></div></div>
     </section>
 
     <!-- 分からなかった質問 -->
     <section class="panel" id="panelUnknown">
       <p class="stats">Athenaが知識ベースで答えられなかった質問の一覧です。この端末の中にだけ記録されています。後のアップデートで回答が追加されることがあります。</p>
+      <p class="privacy-note" style="margin:0 0 10px">⚠ ここには質問の文章がそのまま記録されます。氏名・電話番号などの個人情報は質問に書かないでください。</p>
       <div id="unknownList"></div>
       <div class="seg" style="margin:8px 0"><button type="button" id="btnUnknownCopyTxt">テキストでコピー</button><button type="button" id="btnUnknownCopyJson">JSONでコピー</button><button type="button" id="btnUnknownDl">ダウンロード</button></div>
       <button class="btn btn-ghost btn-small" id="btnClearUnknown" type="button" style="margin-top:8px">記録をすべて消す</button>
@@ -331,8 +430,9 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
       <div class="welcome" style="margin-bottom:14px">
         <h2>✉ カーヴェリア改善要望意見箱</h2>
         <p><strong>購入者専用Athenaの特典です。</strong>いただいた要望は、今後のカーヴェリアのアップデートの参考にします。「こんな機能がほしい」「ここが使いにくい」「ここがおかしい」など、気づいたことをお寄せください。</p>
-        <p>書いた要望は、まずこの端末の中に保存されます。販売者へ送るときは、下の「要望を書き出して送る」から書き出して、その内容をお送りください。</p>
+        <p>要望はこの端末内に保存され、<strong>毎月月初めにまとめて販売者へ送る方式</strong>です。月が変わって最初に開いたとき、まだ送っていない要望があれば自動で送信します。送信できなかったときは下にお知らせが出ますので、「今すぐ送信」ボタン、または「要望を書き出して送る」からお送りください。送信できた要望は「送信済み」として記録されます。</p>
       </div>
+      <div class="wish-notice" id="wishNotice" role="status"><span id="wishNoticeText"></span><br><button class="btn btn-ghost btn-small" id="btnWishNoticeGo" type="button">書き出しへ進む</button></div>
       <form class="wish-form" id="wishForm" autocomplete="off">
         <label for="wishType">種類</label>
         <select id="wishType">
@@ -345,15 +445,28 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
         <input type="text" id="wishTitle" placeholder="例：図形を等間隔に並べる機能がほしい" maxlength="120">
         <label for="wishBody">内容</label>
         <textarea id="wishBody" placeholder="どんな場面で、どう困っているか／どうなってほしいかを書いてください。不具合の報告のときは、起きた操作の順番やエラーの文面があると助かります。"></textarea>
+        <p class="privacy-note">⚠ 氏名・電話番号・メールアドレスなどの個人情報は書かないでください。書いた内容は、送るときにそのまま販売者へ渡ります。</p>
         <div class="form-err" id="wishErr" role="alert"></div>
         <div class="form-ok" id="wishOk" role="status"></div>
         <button class="btn btn-primary" type="submit">意見箱に保存する</button>
       </form>
       <h2 style="font-size:16px;margin-bottom:8px">保存した要望</h2>
       <div id="wishList" style="margin-bottom:16px"></div>
-      <div class="set-card">
+      <div class="set-card" id="wishSendCard">
+        <h3>販売者へ送信</h3>
+        <p>まだ送っていない要望は、毎月月初めにこのアプリを開いたとき、自動でまとめて販売者へ送信されます。今すぐ送りたいときは、下のボタンを押してください。送信できた要望には「✓ 送信済み」の記録が付きます。送信できなかった要望は端末内に残り、下の書き出しでも送れます。</p>
+        <p id="wishAutoInfo"></p>
+        <button class="btn btn-primary" type="button" id="btnWishSendNow">今すぐ送信</button>
+      </div>
+      <div class="set-card" id="wishExportCard">
         <h3>要望を書き出して送る</h3>
-        <p>保存した要望をまとめて書き出せます。書き出した内容（コピーした文章、またはダウンロードしたファイル）を、販売者へお送りください。</p>
+        <p>まだ送っていない要望をまとめて書き出せます。書き出すと、その要望は「送信済み」として記録されます。</p>
+        <p><strong>送り先・送り方（3ステップ）：</strong></p>
+        <p>1. 下のボタンで、要望をコピーするか、ファイル（JSON）をダウンロードします。<br>
+        2. 送り先は<strong>販売者</strong>です。購入した売り場のメッセージ機能（オンラインで購入した方はその売り場のメッセージ、会場で購入した方は購入時・販売プレートなどで案内された連絡先）へ、コピーした文章を貼るか、ダウンロードしたファイルを添付して送ってください。<br>
+        3. 送るタイミングは<strong>毎月月初めにまとめて</strong>で大丈夫です。月が変わって最初に開いたとき、まだ送っていない要望があればこの画面とホームでお知らせします。</p>
+        <p>通常は、月初めの自動送信で販売者に届きます。自動送信できなかった分や急ぎの分は、上の「今すぐ送信」か、この書き出し（ステップ2まで）でお送りください。</p>
+        <p id="wishSendInfo"></p>
         <div class="seg"><button type="button" id="btnWishCopyTxt">テキストでコピー</button><button type="button" id="btnWishCopyJson">JSONでコピー</button><button type="button" id="btnWishDl">ダウンロード</button></div>
       </div>
     </section>
@@ -382,6 +495,8 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
 var OWL_SVG = '<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#0e7a6d"/><ellipse cx="32" cy="38" rx="17" ry="15" fill="#fdfdfb"/><circle cx="24" cy="27" r="8.5" fill="#fdfdfb"/><circle cx="40" cy="27" r="8.5" fill="#fdfdfb"/><circle cx="24" cy="27" r="4" fill="#17312c"/><circle cx="40" cy="27" r="4" fill="#17312c"/><path d="M28 33 L36 33 L32 38 Z" fill="#f5b81d"/><path d="M14 12 L22 20 M50 12 L42 20" stroke="#f5b81d" stroke-width="3.4" stroke-linecap="round"/></svg>';
 document.getElementById('owlGate').innerHTML = OWL_SVG;
 document.getElementById('owlHead').innerHTML = OWL_SVG;
+document.getElementById('owlConsent').innerHTML = OWL_SVG;
+document.getElementById('owlInstall').innerHTML = OWL_SVG;
 
 /* ============ 形イメージ（SVGパス描画） ============ */
 function svgWrap(inner, vb){ return '<svg viewBox="'+(vb||'0 0 200 160')+'" role="img">'+inner+'</svg>'; }
@@ -425,12 +540,12 @@ var KB_BUILTIN = [
 {c:'u',q:'ベジェ曲線の描き方とハンドルの調整方法は？',k:['ベジェ','曲線','ハンドル','カーブ','滑らか'],s:'pen',a:'ペンツールでドラッグすると、その方向にハンドル（方向線）が伸びて曲線になります。\n・曲がり具合はハンドルの長さ、向きはハンドルの角度で決まります\n・描いた後で直したいときは、アンカー編集（ダイレクト選択）でポイントを選び、ハンドルの先端をドラッグします\n・片側だけ動かすと角のある曲線、両側連動だと滑らかな曲線になります'},
 {c:'u',q:'アンカーポイントを追加・削除・移動するには？',k:['アンカー','ポイント追加','ポイント削除','頂点','編集'],s:'pen',a:'アンカー編集ツール（ダイレクト選択）を使います。\n・移動：ポイントをドラッグ\n・追加：パスの線の上をクリック\n・削除：ポイントを選んでDeleteキー\n・角と曲線の切り替え：ポイントを選んで「滑らかに／角に」操作をします\nポイントを減らすほど形は滑らかに、増やすほど細かく調整できます。'},
 {c:'u',q:'四角形や円などの基本図形の作り方は？',k:['四角形','長方形','円','楕円','図形','丸','しかく'],a:'図形ツールから作りたい形を選び、キャンバスをドラッグします。\n・Shiftキーを押しながらドラッグ：正方形・正円になります\n・ドラッグ後に角の丸みや大きさは変形で調整できます\n塗りなしの図形でも、内側をタップして選択・移動できます。'},
-{c:'u',q:'多角形（三角形・五角形など）の作り方は？',k:['三角形','五角形','多角形','ポリゴン','角の数'],s:'polygon',a:'多角形ツールでドラッグすると多角形が作れます。辺の数はツールの設定（角の数）で変えられます。\n・3：三角形、5：五角形、6：六角形\n・Shiftキーで向きをそろえて配置できます'},
+{c:'u',q:'多角形（三角形・五角形など）の作り方は？',k:['三角形','五角形','多角形','ポリゴン','角の数','五角図形など）'],s:'polygon',a:'多角形ツールでドラッグすると多角形が作れます。辺の数はツールの設定（角の数）で変えられます。\n・3：三角形、5：五角形、6：六角形\n・Shiftキーで向きをそろえて配置できます'},
 {c:'u',q:'鉛筆ツールの使い方は？',k:['鉛筆','手書き','フリーハンド','なめらかさ'],a:'鉛筆ツールは、ドラッグした軌跡そのままにパスを引く道具です。手書きの線やラフな形に向いています。\n・線がギザギザしすぎるときは「滑らかさ」の設定を上げると、軌跡が自動で整えられます\n・描いた後からアンカー編集で微調整もできます'},
 {c:'u',q:'ブラシツールの使い方は？',k:['ブラシ','筆','手描き','太さ','筆跡'],a:'ブラシツールは、筆のようなタッチでパスを描く道具です。ドラッグで描き、線の太さや筆の種類はツール設定で変えられます。\n手書き風のイラストや文字の装飾に向いています。描いた線は通常のパスと同じように後から編集できます。'},
 {c:'u',q:'消しゴムで部分的に消すには？',k:['消しゴム','部分消去','消す','削る','消去'],a:'消しゴムツールで消したい部分をなぞると、その部分だけパスが消去されます（部分消去）。\n・図形の一部を切り取りたい、線の一部だけ消したいときに使います\n・全体を消したいときは、オブジェクトを選んでDeleteキーの方が確実です\n消しすぎた場合はUndo（元に戻す）で戻せます。'},
-{c:'u',q:'文字の入力方法を教えて',k:['文字','テキスト','入力','フォント','文字サイズ'],a:'文字ツールを選んでキャンバスをクリックし、入力します。\n・フォント、サイズ、色は文字パネル／プロパティで変更できます\n・入力欄は初期状態で空欄なので、そのまま打ち始めて大丈夫です\n・文字を図形として加工したい場合は「アウトライン化」を使います（書き出し分野の回答もご覧ください）'},
-{c:'u',q:'パス上文字（線に沿った文字）の作り方は？',k:['パス上文字','沿わせる','線に沿う','曲線に文字','テキストオンpath'],s:'circleText',a:'パス上文字は、パス（線）の形に沿って文字を並べる機能です。\n手順：\n1. 沿わせたいパスを先に描く（円・曲線など）\n2. 文字を選んでパス上文字を適用する\n3. 開始位置や反転はハンドルで調整できます\n円形ロゴやバッジの文字によく使われます。詳しい手順は制作補助の「文字を円に沿わせたい」もご覧ください。'},
+{c:'u',q:'文字の入力方法を教えて',k:['文字','テキスト','入力','フォント','文字サイズ','文字入力'],a:'文字ツールを選んでキャンバスをクリックし、入力します。\n・フォント、サイズ、色は文字パネル／プロパティで変更できます\n・入力欄は初期状態で空欄なので、そのまま打ち始めて大丈夫です\n・文字を図形として加工したい場合は「アウトライン化」を使います（書き出し分野の回答もご覧ください）'},
+{c:'u',q:'パス上文字（線に沿った文字）の作り方は？',k:['パス上文字','沿わせる','線に沿う','曲線に文字','テキストオンpath','丸く配置','円形','円に沿って','円に沿わせる','丸く並べる','円周','リング文字','バッチ文字','文字を丸く','円形の文字','丸く文字を配置','文字を丸く配置','パス上テキスト（線に沿ったテキスト）','パス上テキストについて'],s:'circleText',a:'パス上文字は、パス（線）の形に沿って文字を並べる機能です。\n手順：\n1. 沿わせたいパスを先に描く（円・曲線など）\n2. 文字を選んでパス上文字を適用する\n3. 開始位置や反転はハンドルで調整できます\n円形ロゴやバッジの文字によく使われます。詳しい手順は制作補助の「文字を円に沿わせたい」もご覧ください。'},
 {c:'u',q:'縦書き文字の作り方は？',k:['縦書き','たてがき','縦組み'],a:'文字を選んだ状態で、文字設定の「縦書き」をONにすると縦組みになります。\n和風のデザイン、ポスターの見出し、表札風のレイアウトに向いています。ルビ（ふりがな）も縦書きに対応しています。'},
 {c:'u',q:'ルビ（ふりがな）の付け方は？',k:['ルビ','ふりがな','読みがな','振り仮名'],a:'ルビを付けたい文字を選択し、文字設定から「ルビ」を選んで読みを入力します。\n・ルビのサイズや位置は設定で調整できます\n・縦書きの文字にも付けられます\n名前や難しい漢字の読みを示したいときに便利です。'},
 {c:'u',q:'グラデーションの作り方と編集方法は？',k:['グラデーション','グラデ','色の変化','グラデーション編集','角度'],s:'gradient',a:'図形を選んで塗りにグラデーションを適用します。\n・色のつなぎ目（カラーストップ）をクリックして色を変え、ドラッグで位置を調整\n・角度はグラデーションの向きを設定します（0°は右向きが基準で、Illustratorと同じ向きです）\n・線（線画）にも塗りとは別にグラデーションを設定できます\n注意：角度の向きはIllustrator準拠に統一されているため、0°以外を使った作りかけデータでは見た目の向きが変わることがあります。'},
@@ -440,7 +555,7 @@ var KB_BUILTIN = [
 {c:'u',q:'ブレンドの作り方を教えて',k:['ブレンド','中間','グラデーション変化','段数','なめらか変化'],s:'blend',a:'ブレンドは、2つの図形の間に中間の形を自動で作る機能です。\n手順：\n1. 変化させたい2つの図形を用意する（形・色が違ってよい）\n2. 両方を選んでブレンドを適用する\n3. 段数（間の個数）を設定する\n形が少しずつ変わる表現や、立体感のある装飾に使えます。'},
 {c:'u',q:'整列の使い方（左揃え・中央揃えなど）は？',k:['整列','揃える','左揃え','中央','配置'],a:'複数のオブジェクトを選んで整列パネルを使うと、左・中央・右、上・中央・下で位置をそろえられます。\n・基準は「選択範囲」または「アートボード」から選べます\n・1つだけ選んだ場合はアートボード基準で整列できます'},
 {c:'u',q:'分布（等間隔に並べる）の使い方は？',k:['分布','等間隔','均等','間隔をそろえる'],a:'分布は、複数のオブジェクトの間隔を均等にする機能です。\nオブジェクトを3つ以上選んで、水平方向／垂直方向の分布を実行すると、端の2つはそのままで間が等間隔になります。並びもののレイアウト調整に便利です。'},
-{c:'u',q:'拡大・縮小・回転・反転などの変形方法は？',k:['変形','拡大','縮小','回転','反転','サイズ変更','傾ける'],a:'オブジェクトを選ぶと周囲にハンドルが出ます。\n・角のハンドルをドラッグ：拡大・縮小（Shiftで縦横比固定）\n・外側をドラッグ：回転\n・数値で正確に変えたいときは変形パネルで幅・高さ・角度を入力します\n・反転は変形メニューの「水平／垂直に反転」です'},
+{c:'u',q:'拡大・縮小・回転・反転などの変形方法は？',k:['変形','拡大','縮小','回転','反転','サイズ変更','傾ける','変形が分からない'],a:'オブジェクトを選ぶと周囲にハンドルが出ます。\n・角のハンドルをドラッグ：拡大・縮小（Shiftで縦横比固定）\n・外側をドラッグ：回転\n・数値で正確に変えたいときは変形パネルで幅・高さ・角度を入力します\n・反転は変形メニューの「水平／垂直に反転」です'},
 {c:'u',q:'グループ化の方法と解除方法は？',k:['グループ','まとめる','グループ解除','複数選択'],a:'複数のオブジェクトを選んで「グループ化」すると、1つのまとまりとして移動・変形できます。\n・解除は「グループ解除」です\n・グループの中の1つだけ編集したいときは、ダブルクリックでグループ編集に入れます\nレイヤーとは違い、見た目のまとまりを作る機能です。'},
 {c:'u',q:'複合パスの作り方と使いどころは？',k:['複合パス','穴','くり抜き','ドーナツ','重なり'],s:'donut',a:'複合パスは、重なった複数のパスを1つとして扱い、重なった部分を穴として抜く仕組みです。\n手順：抜きたい形と抜かれる形を重ねて両方選び、「複合パスを作成」を実行します。\nドーナツ形や、文字の穴（「あ」の内側など）の表現に使います。楕円どうしの複合パスも輪郭が崩れないよう計算されます。'},
 {c:'u',q:'クリッピングマスクの作り方を教えて',k:['クリッピングマスク','マスク','切り抜き','形で切る','はみ出し隠す'],s:'mask',a:'クリッピングマスクは、上の図形の形で下の内容を切り抜いて見せる機能です。\n手順：\n1. 切り抜きたい内容を用意する\n2. その上に、切り抜く形（マスク形）を重ねる（マスク形が一番上）\n3. 両方を選んで「クリッピングマスクを作成」\n写真風の切り抜きや、図形の中に模様を収めたいときに使います。解除も同じメニューからできます。'},
@@ -453,57 +568,57 @@ var KB_BUILTIN = [
 {c:'u',q:'定規とガイドの使い方は？',k:['定規','ガイド','ガイドライン','目安線','位置合わせ'],a:'定規を表示すると、端からガイドラインを引けます。\n・引き方：定規の上からキャンバスへドラッグ\n・移動：ガイドを選んでドラッグ／数値指定\n・削除：ガイドを選んでDeleteキー\nガイドは印刷や書き出しには含まれない、位置合わせ専用の目安です。'},
 {c:'u',q:'Undo（元に戻す）とRedo（やり直し）の方法は？',k:['Undo','Redo','元に戻す','やり直し','アンドゥ','取り消し'],a:'・Undo：Ctrl+Z（スマホ・タブレットでは「元に戻す」ボタン）\n・Redo：Ctrl+Shift+Z／Ctrl+Y（「やり直す」ボタン）\n操作履歴は長く保持されるので、連続でたくさん戻しても大丈夫です。間違えて消したときも、まずUndoを試してください。'},
 {c:'u',q:'入門・標準・プロのモードの違いは？',k:['モード','入門モード','標準モード','プロモード','初心者','ツール数'],a:'モードは、表示されるツールの範囲の違いです。機能そのものが制限されるわけではありません。\n・入門：基本の15ツールだけに絞った、迷いにくい構成\n・標準：通常の制作に必要なツール一式\n・プロ：細かい設定まで含めた全ツール\nモードはいつでも切り替えられます。'},
-{c:'u',q:'スマホとPCで画面（UI）はどう違う？',k:['スマホ','PC','タブレット','画面の違い','UI','端末'],a:'端末の画面サイズに合わせてUIが自動で変わります。\n・スマホ：キャンバスが一番大きく見えるよう、上部は簡略化・小型化されています。アートボード全体が画面に収まるよう調整されます\n・PC：パネルを左右に広く使える構成です\nデータ形式は共通なので、スマホで始めてPCで仕上げることもできます。'},
+{c:'u',q:'スマホとPCで画面（UI）はどう違う？',k:['スマホ','PC','タブレット','画面の違い','UI','端末','スマホしたい'],a:'端末の画面サイズに合わせてUIが自動で変わります。\n・スマホ：キャンバスが一番大きく見えるよう、上部は簡略化・小型化されています。アートボード全体が画面に収まるよう調整されます\n・PC：パネルを左右に広く使える構成です\nデータ形式は共通なので、スマホで始めてPCで仕上げることもできます。'},
 {c:'u',q:'アプリロックとは？設定方法は？',k:['アプリロック','ロック','暗証番号','PIN','セキュリティ'],a:'アプリロックは、アプリを開くときに暗証番号（PIN）などを求める機能です。人に見られたくない作品を守るために使います。\n設定は設定メニューの「アプリロック」から行います。ロックの解除方法を忘れると開けなくなるので、解除方法は必ず控えてください。'},
 {c:'u',q:'Aegisライト（読み込み時の安全チェック）とは？',k:['Aegis','エイジス','安全チェック','読み込みチェック','セキュリティ','ファイルチェック'],a:'Aegisライトは、ファイルの読み込み時に行われる安全チェックです。取り込もうとするデータに問題がないかを自動で確認し、問題がある場合は読み込みを止めて知らせます。\n通常の操作で意識する必要はありません。「チェックで止められた」と表示されたら、そのファイルは取り込まず、入手元を確認してください。'},
 {c:'u',q:'レーザー補助表示のON／OFFはどこで切り替える？',k:['レーザー補助','補助表示','トグル','切り抜き色','警告表示'],s:'laser',a:'表示メニューと設定の両方に「レーザー補助表示」のトグルがあり、ガイド表示の隣に置かれています。\nONにすると：\n・閉じた図形の内側（切り抜かれる部分）が半透明オレンジで色付けされます\n・切ると落ちてしまう内側の部分や穴は、赤＋破線で警告表示されます\nこれは表示だけの補助で、書き出しデータには入りません。詳しくは書き出し分野の「レーザー補助表示とは」もご覧ください。'},
 {c:'u',q:'塗りなしの図形を内側から選ぶ・動かすには？',k:['塗りなし','選択できない','動かせない','内側タップ','線だけの図形'],a:'塗りがない図形でも、内側をタップ／クリックすれば選択でき、そのままドラッグで移動できます。線の上を正確に狙う必要はありません。\nもし選べない場合は、別のオブジェクトにロックや非表示がかかっていないか、レイヤーを確認してください。'},
-{c:'u',q:'連続で図形を描くときのコツは？',k:['連続描画','続けて描く','何度も描く','図形をたくさん'],a:'図形ツールは、1つ描いた後もそのまま続けて次の図形をドラッグで描けます。ツールを選び直す必要はありません。たくさん並べるときは、描いた後に整列・分布で間隔をそろえるときれいに仕上がります。'}
+{c:'u',q:'連続で図形を描くときのコツは？',k:['連続描画','続けて描く','何度も描く','図形をたくさん','コツ'],a:'図形ツールは、1つ描いた後もそのまま続けて次の図形をドラッグで描けます。ツールを選び直す必要はありません。たくさん並べるときは、描いた後に整列・分布で間隔をそろえるときれいに仕上がります。'}
 ];
 KB_BUILTIN = KB_BUILTIN.concat([
 /* ---------- 制作補助（逆引き） 22件 ---------- */
-{c:'m',q:'星の作り方を教えて',k:['星','スター','星形','ほし'],s:'star',a:'星は多角形ツールの応用で作るのが一番簡単です。\n手順：\n1. スター（星形）ツール、または多角形ツールで「星」形を選びます\n2. キャンバスをドラッグして大きさを決めます\n3. 角の数（5つ星なら5）と、へこみ具合（内側の深さ）を設定で調整します\n4. 塗りと線の色を決めれば完成です\n先端を丸くしたいときは、角の丸みを設定するか、アンカーを少し内側へ移動します。'},
+{c:'m',q:'星の作り方を教えて',k:['星','スター','星形','ほし','星ってどうやる','星したい','星が分からない','星って何','星ができない','星とは'],s:'star',a:'星は多角形ツールの応用で作るのが一番簡単です。\n手順：\n1. スター（星形）ツール、または多角形ツールで「星」形を選びます\n2. キャンバスをドラッグして大きさを決めます\n3. 角の数（5つ星なら5）と、へこみ具合（内側の深さ）を設定で調整します\n4. 塗りと線の色を決めれば完成です\n先端を丸くしたいときは、角の丸みを設定するか、アンカーを少し内側へ移動します。'},
 {c:'m',q:'ハートの作り方を教えて',k:['ハート','heart','愛','ハート形'],s:'heart',a:'ハートは円2つと四角形の合体＋下部の調整で作れます。\n手順：\n1. 円を2つ横に並べ、下に四角形（または三角形）を重ねます\n2. 全部選んでパスファインダーの「合体」\n3. 下の角をアンカー編集で下へ引っ張り、先端をとがらせます\n4. 上のくぼみ部分のアンカーを少し下げると、きれいなハートになります\n左右対称にしたいときは、半分を作って反転コピー→合体が確実です。'},
 {c:'m',q:'歯車の作り方を教えて',k:['歯車','ギア','ギヤ','歯車形'],s:'gear',a:'歯車は「円＋歯の繰り返し＋中心の穴」で作ります。\n手順：\n1. 中心になる円を描きます\n2. 歯になる小さな四角形を円の上に1つ置きます\n3. 回転コピーで歯をぐるりと等間隔に並べます（例：30°ずつ12個）\n4. 全部選んでパスファインダーの「合体」\n5. 中心に小さい円を重ねて複合パスにすると穴が開きます\n歯の数と大きさで印象が大きく変わります。'},
-{c:'m',q:'花の作り方を教えて',k:['花','フラワー','花びら','お花'],s:'flower',a:'花は「花びら1枚＋回転コピー」が基本です。\n手順：\n1. 楕円を1つ描いて花びらにします（先端をアンカー編集で少しとがらせると花びららしくなります）\n2. 花びらの下端を中心にして回転コピーし、5〜8枚をぐるりと並べます\n3. 中心に円を置いて花の芯にします\n4. 色を変えれば完成です\n花びらの枚数と重なり具合で、桜やひまわり風にもできます。'},
+{c:'m',q:'花の作り方を教えて',k:['花','フラワー','花びら','お花','花ってどうやる','花したい','花が分からない','花って何','花ができない','花を作りたい','花とは','花のやり方'],s:'flower',a:'花は「花びら1枚＋回転コピー」が基本です。\n手順：\n1. 楕円を1つ描いて花びらにします（先端をアンカー編集で少しとがらせると花びららしくなります）\n2. 花びらの下端を中心にして回転コピーし、5〜8枚をぐるりと並べます\n3. 中心に円を置いて花の芯にします\n4. 色を変えれば完成です\n花びらの枚数と重なり具合で、桜やひまわり風にもできます。'},
 {c:'m',q:'吹き出しの作り方を教えて',k:['吹き出し','ふきだし','セリフ','バルーン','会話'],s:'bubble',a:'吹き出しは角丸四角形（または楕円）＋しっぽの三角形で作ります。\n手順：\n1. 角丸四角形を描きます\n2. しっぽになる三角形を、話している人の方向へ向けて重ねます\n3. 両方選んでパスファインダーの「合体」\n4. 中に文字を入力すれば完成です\nしっぽの付け根のアンカーを動かすと、向きや長さを後から調整できます。'},
-{c:'m',q:'波線の作り方を教えて',k:['波線','なみなみ','波','ウェーブ','曲線模様'],s:'wave',a:'波線はペンツールの曲線を繰り返すのが基本です。\n手順：\n1. ペンツールで、山→谷→山と等間隔にドラッグして波を描きます\n2. 波が1〜2周期できたら、それをコピーして横に連結すると長くできます\n3. 線の太さ・色を調整して完成です\nきれいにそろえたいときは、ガイドを引いて山と谷の高さをそろえると整います。'},
+{c:'m',q:'波線の作り方を教えて',k:['波線','なみなみ','波','ウェーブ','曲線模様','波線を長く','均等な波線','波線連結','波線つなぐ','波ラインについて'],s:'wave',a:'波線はペンツールの曲線を繰り返すのが基本です。\n手順：\n1. ペンツールで、山→谷→山と等間隔にドラッグして波を描きます\n2. 波が1〜2周期できたら、それをコピーして横に連結すると長くできます\n3. 線の太さ・色を調整して完成です\n【均等に作るコツ】ガイドを2本（山の高さと谷の深さ）引いて、すべての山と谷をそのガイドに合わせると、波の高さが均等になります。間隔はグリッドやスナップを使うとそろいます。\n【長くつなぐ方法】1周期分をきれいに作ってからコピーし、端点どうしを近づけて「連結」で1本につなぐと、継ぎ目の目立たない長い波線になります。つないだ後はアンカー編集で継ぎ目を滑らかにしてください。'},
 {c:'m',q:'ギザギザ（ジグザグ）の作り方を教えて',k:['ギザギザ','ジグザグ','ギザ','稲妻風','鋸'],s:'zigzag',a:'ギザギザはペンツールのクリックだけで作れます。\n手順：\n1. ペンツールで、上→下→上→下と交互にクリックして折れ線を描きます\n2. 間隔と高さをそろえると整ったジグザグになります\n3. 閉じた形にすれば、ギザギザの図形（シールの縁など）にもなります\n等間隔にしたいときはガイドを使うと正確です。'},
-{c:'m',q:'文字を円に沿わせたい',k:['円に沿わせる','円形文字','丸い文字','ロゴ文字','パス上文字やり方'],s:'circleText',a:'パス上文字を使います。\n手順：\n1. 円を描きます（この円が文字の通り道になります）\n2. 文字を用意して、その円パスにパス上文字を適用します\n3. 開始位置のハンドルをドラッグして、文字の位置を回して調整します\n4. 円の大きさを変えると文字のカーブも変わります\n円形ロゴやバッジの定番の作り方です。円そのものは最後に線・塗りをなしにします。'},
-{c:'m',q:'グラデーションの文字を作りたい',k:['グラデーション文字','グラデ文字','色が変わる文字','虹色文字'],s:'gradText',a:'文字の塗りにグラデーションを設定するだけです。\n手順：\n1. 文字を入力します\n2. 文字を選んで、塗りをグラデーションに切り替えます\n3. カラーストップの色と角度を調整します\n文字のまま編集できるので、文言の差し替えも簡単です。図形化したい場合だけアウトライン化してください。'},
+{c:'m',q:'文字を円に沿わせたい',k:['円に沿わせる','円形文字','丸い文字','ロゴ文字','パス上文字やり方','丸く配置','円に沿って','円形に配置','丸く並べる','円周文字','バッチ文字','文字を丸く','円形の文字','丸く文字を配置','文字を丸く配置','円に沿わせるってどうやるの','円に沿わせるしたい','えんに沿わせる','文字を丸に沿わせたい','テキストを円に沿わせたい','円に沿わせるが分からない','円に沿わせるって何','円に沿わせるができない','ロゴ','円周','円に沿わせるとは','円に沿わせるのやり方'],s:'circleText',a:'パス上文字を使います。\n手順：\n1. 円を描きます（この円が文字の通り道になります）\n2. 文字を用意して、その円パスにパス上文字を適用します\n3. 開始位置のハンドルをドラッグして、文字の位置を回して調整します\n4. 円の大きさを変えると文字のカーブも変わります\n円形ロゴやバッジの定番の作り方です。円そのものは最後に線・塗りをなしにします。'},
+{c:'m',q:'グラデーションの文字を作りたい',k:['グラデーション文字','グラデ文字','色が変わる文字','虹色文字','グラデーション','グラデーションのテキストを作りたい','グラデーションテキスト','色が変わる','虹色'],s:'gradText',a:'文字の塗りにグラデーションを設定するだけです。\n手順：\n1. 文字を入力します\n2. 文字を選んで、塗りをグラデーションに切り替えます\n3. カラーストップの色と角度を調整します\n文字のまま編集できるので、文言の差し替えも簡単です。図形化したい場合だけアウトライン化してください。'},
 {c:'m',q:'レーザーで切り抜くデータを作りたい',k:['レーザー','切り抜き','カットデータ','レーザーカッター','彫刻'],s:'laser',a:'レーザー切り抜きデータの基本手順です。\n1. 切り抜きたい形を閉じたパスで描きます（開いたパスは切れません）\n2. カットラインは専用レイヤーに分けます\n3. 「レーザー補助表示」をONにして確認します：切り抜かれる部分は半透明オレンジ、切ると落ちてしまう内側の部分や穴は赤＋破線で警告されます\n4. 警告が出た部分は、つなぎ（ブリッジ）を入れるか、デザインを見直します\n5. レーザー用SVGで書き出します\n文字を切り抜く場合は、先にアウトライン化してください。'},
 {c:'m',q:'円形のステッカー・丸いロゴを作りたい',k:['ステッカー','丸いロゴ','円形ロゴ','シール','丸シール'],s:'badge',a:'丸いステッカー／ロゴの基本構成です。\n手順：\n1. 大きな円を描きます（外枠）\n2. 内側に少し小さい円を重ね、二重丸の枠にします\n3. 中央に図形や文字を配置し、外周にはパス上文字で名前などを沿わせます\n4. 整列の「中央揃え」で各パーツの中心をそろえます\n印刷する場合は、書き出しで実寸mmと塗り足しを確認してください。'},
-{c:'m',q:'三日月（月）の作り方を教えて',k:['月','三日月','ムーン',' crescent'],s:'moon',a:'三日月は円2つの型抜きで作ります。\n手順：\n1. 大きい円を描きます\n2. 少しずらして、もう1つの円を重ねます\n3. パスファインダーの「前面で型抜き」（または複合パス）で、重なった分を抜きます\nずらす量で三日月の太さが変わります。'},
-{c:'m',q:'雲の作り方を教えて',k:['雲','クラウド','もくもく','雲形'],s:'cloud',a:'雲は円をいくつか重ねて合体させます。\n手順：\n1. 大きさの違う円を3〜5個、横に重なるように並べます\n2. 下辺に四角形を重ねて底を平らにします\n3. 全部選んでパスファインダーの「合体」\n4. 下の角を少し丸めると雲らしくなります'},
+{c:'m',q:'三日月（月）の作り方を教えて',k:['三日月','ムーン','crescent'],s:'moon',a:'三日月は円2つの型抜きで作ります。\n手順：\n1. 大きい円を描きます\n2. 少しずらして、もう1つの円を重ねます\n3. パスファインダーの「前面で型抜き」（または複合パス）で、重なった分を抜きます\nずらす量で三日月の太さが変わります。'},
+{c:'m',q:'雲の作り方を教えて',k:['雲','クラウド','もくもく','雲形','雲ってどうやる','雲したい','雲が分からない','雲って何','雲ができない','雲を作りたい','雲とは','雲のやり方'],s:'cloud',a:'雲は円をいくつか重ねて合体させます。\n手順：\n1. 大きさの違う円を3〜5個、横に重なるように並べます\n2. 下辺に四角形を重ねて底を平らにします\n3. 全部選んでパスファインダーの「合体」\n4. 下の角を少し丸めると雲らしくなります'},
 {c:'m',q:'矢印の作り方を教えて',k:['矢印','アロー','方向','誘導'],s:'arrow',a:'矢印は四角形＋三角形の合体が簡単です。\n手順：\n1. 細長い四角形（軸）を描きます\n2. 先端に三角形（矢じり）を重ねます\n3. 両方選んでパスファインダーの「合体」\n回転させれば好きな向きにできます。曲がった矢印にしたいときは、アンカー編集で軸を曲げます。'},
 {c:'m',q:'チェック柄・繰り返し模様の背景を作りたい',k:['チェック','柄','背景','繰り返し','模様背景','ドット柄'],s:'pattern',a:'繰り返し模様はパターン機能が最適です。\n手順：\n1. 模様の元になる図形を1タイル分作ります（水玉なら円1つ、チェックなら四角の組み合わせ）\n2. パターンとして登録します\n3. 背景用の大きな四角形に、そのパターンを塗りとして適用します\n4. パターンの大きさ・角度を調整して完成です\nタイルの継ぎ目が目立つときは、元の配置を少しずらして調整します。'},
-{c:'m',q:'文字に縁取り（フチ）を付けたい',k:['縁取り','フチ','袋文字','輪郭文字','縁付き文字'],s:'outlineText',a:'文字の線（輪郭）に色と太さを設定すると縁取りになります。\n手順：\n1. 文字を入力し、塗りの色を決めます\n2. 線の色を決めて、線の太さを太くします\n3. 線が文字の外側に出るよう、線の位置設定を調整します\n太くしすぎると文字の穴（「あ」の内側など）が潰れるので、様子を見ながら調整してください。図形として固定したい場合はアウトライン化します。'},
-{c:'m',q:'文字や図形に影を付けて立体感を出したい',k:['影','ドロップシャドウ','立体感','浮き出す','陰'],a:'影は「同じ形をずらして後ろに置く」のが基本です。\n手順：\n1. 影を付けたいオブジェクトをコピーします\n2. コピー側をグレー〜薄い色にして、少し右下へずらします\n3. レイヤー順序でコピーを元の後ろ（下）へ送ります\n4. ずれ量を小さくすると自然な影、大きくするとポップな印象になります\nグループ化しておくと一緒に動かせて便利です。'},
-{c:'m',q:'切り抜き文字（穴あき文字）を作りたい',k:['切り抜き文字','穴あき','ステンシル','抜き文字'],s:'outlineText',a:'切り抜き文字は複合パスで作ります。\n手順：\n1. 文字を入力してアウトライン化します\n2. 後ろに四角形などの台を置きます\n3. 文字と台を選んで複合パスを作成すると、文字の形に穴が開きます\nレーザーで切り抜く場合は、内側が落ちてしまう部分（「日」の内側など）にレーザー補助表示の警告が出ます。警告部分にはつなぎを入れてください。'},
+{c:'m',q:'文字に縁取り（フチ）を付けたい',k:['縁取り','フチ','袋文字','輪郭文字','縁付き文字','縁付き'],s:'outlineText',a:'文字の線（輪郭）に色と太さを設定すると縁取りになります。\n手順：\n1. 文字を入力し、塗りの色を決めます\n2. 線の色を決めて、線の太さを太くします\n3. 線が文字の外側に出るよう、線の位置設定を調整します\n太くしすぎると文字の穴（「あ」の内側など）が潰れるので、様子を見ながら調整してください。図形として固定したい場合はアウトライン化します。'},
+{c:'m',q:'文字や図形に影を付けて立体感を出したい',k:['影','ドロップシャドウ','立体感','浮き出す','陰','影ってどうやる','影したい','影が分からない','影って何','影ができない','影とは','影のやり方'],a:'影は「同じ形をずらして後ろに置く」のが基本です。\n手順：\n1. 影を付けたいオブジェクトをコピーします\n2. コピー側をグレー〜薄い色にして、少し右下へずらします\n3. レイヤー順序でコピーを元の後ろ（下）へ送ります\n4. ずれ量を小さくすると自然な影、大きくするとポップな印象になります\nグループ化しておくと一緒に動かせて便利です。'},
+{c:'m',q:'切り抜き文字（穴あき文字）を作りたい',k:['切り抜き文字','穴あき','ステンシル','抜き文字','切り抜きテキストについて'],s:'outlineText',a:'切り抜き文字は複合パスで作ります。\n手順：\n1. 文字を入力してアウトライン化します\n2. 後ろに四角形などの台を置きます\n3. 文字と台を選んで複合パスを作成すると、文字の形に穴が開きます\nレーザーで切り抜く場合は、内側が落ちてしまう部分（「日」の内側など）にレーザー補助表示の警告が出ます。警告部分にはつなぎを入れてください。'},
 {c:'m',q:'ドーナツ形・同心円を作りたい',k:['ドーナツ','同心円','輪','リング','二重丸'],s:'donut',a:'ドーナツ形は複合パスで作ります。\n手順：\n1. 大きい円と、その中心に小さい円を描きます（整列の中央揃えで中心をそろえます）\n2. 両方選んで「複合パスを作成」\nこれで中心に穴の開いた1つの図形になります。同心円の線だけ描きたい場合は、円を重ねて線のみ設定しても作れます。'},
 {c:'m',q:'渦巻き（スパイラル）を作りたい',k:['渦巻き','スパイラル','ぐるぐる','うず'],s:'spiral',a:'渦巻きは、円弧をつなげるか、ブレンドの応用で作ります。\n手順（基本）：\n1. 半円を描き、少し大きな半円と交互につなげて渦の形にします\n2. アンカー編集でつなぎ目を滑らかにします\n手順（応用）：小さい円と大きい円をブレンドすると、滑らかな渦状の変化が作れます。'},
 {c:'m',q:'バッジ・メダル風の形を作りたい',k:['バッジ','メダル','勲章','リボン','賞'],s:'badge',a:'バッジは「円＋リボン」の組み合わせです。\n手順：\n1. 円を2つ重ねて二重丸の台を作ります\n2. 下に短冊形（四角形）を2枚、V字に交差させてリボンにします\n3. リボンの下端をアンカー編集でV字に切り込みます\n4. 中央に星や文字を置けば完成です\n色を金・銀・銅に変えるとメダルらしくなります。'},
 {c:'m',q:'ギザギザ縁のシール（クーポン券風）を作りたい',k:['シール','クーポン','ギザギザ縁','星形シール','爆発型'],s:'star',a:'縁がギザギザのシールは星形ツールの応用です。\n手順：\n1. 星形を作り、角の数を多め（12〜20）にします\n2. へこみ具合を浅くすると、爆発型・ギザギザ縁の形になります\n3. 中に文字を中央揃えで配置します\n「SALE」「おすすめ」などのポップに向いています。'},
 /* ---------- 機能解説 20件 ---------- */
-{c:'e',q:'ペンツールでは何ができる？どんな表現に向いている？',k:['ペンツールとは','ペンで何ができる','ペンの用途','ペン表現'],s:'pen',a:'【何ができる】クリックとドラッグで、直線と曲線を自由に組み合わせたパス（線・図形の輪郭）が描けます。カーヴェリアで最も自由度の高い描画手段です。\n【どんな表現】滑らかな曲線のイラスト、ロゴの輪郭、キャラクターのラインなど。\n【向いている作品】ロゴ制作、イラスト、レーザーで切り抜く輪郭データ。'},
-{c:'e',q:'グラデーションでは何ができる？どんな表現に向いている？',k:['グラデーションとは','グラデで何ができる','グラデ表現','色の変化表現'],s:'gradient',a:'【何ができる】1つの塗りの中で、色から色へ滑らかに変化させられます。向き（角度）と色の位置も調整できます。\n【どんな表現】空や夕焼け、金属やガラスの質感、立体感のあるボタンなど。\n【向いている作品】ポスターの背景、立体感のあるロゴ、イラストの陰影。'},
+{c:'e',q:'ペンツールでは何ができる？どんな表現に向いている？',k:['ペンツールとは','ペンで何ができる','ペンの用途','ペン表現','ペンツール'],s:'pen',a:'【何ができる】クリックとドラッグで、直線と曲線を自由に組み合わせたパス（線・図形の輪郭）が描けます。カーヴェリアで最も自由度の高い描画手段です。\n【どんな表現】滑らかな曲線のイラスト、ロゴの輪郭、キャラクターのラインなど。\n【向いている作品】ロゴ制作、イラスト、レーザーで切り抜く輪郭データ。'},
+{c:'e',q:'グラデーションでは何ができる？どんな表現に向いている？',k:['グラデーションとは','グラデで何ができる','グラデ表現','色の変化表現','グラデーションとはってどうやるの','グラデーションとはしたい','グラデーションとはが分からない','グラデーションとはって何','グラデーションとはができない','グラデーションとはとは','グラデーションとはのやり方'],s:'gradient',a:'【何ができる】1つの塗りの中で、色から色へ滑らかに変化させられます。向き（角度）と色の位置も調整できます。\n【どんな表現】空や夕焼け、金属やガラスの質感、立体感のあるボタンなど。\n【向いている作品】ポスターの背景、立体感のあるロゴ、イラストの陰影。'},
 {c:'e',q:'パターンでは何ができる？どんな表現に向いている？',k:['パターンとは','パターンで何ができる','模様表現','柄の表現'],s:'pattern',a:'【何ができる】登録した模様を、図形の塗りとしてタイル状に繰り返し敷き詰められます。大きさや角度も変えられます。\n【どんな表現】水玉・ストライプ・チェックなどの柄、包装紙のような一面の模様。\n【向いている作品】背景デザイン、布・紙ものの柄、ステッカーの台紙。'},
 {c:'e',q:'ブレンドでは何ができる？どんな表現に向いている？',k:['ブレンドとは','ブレンドで何ができる','ブレンド表現','中間形'],s:'blend',a:'【何ができる】2つの図形の間に、形と色が少しずつ変化する中間の図形を自動で並べられます。段数も指定できます。\n【どんな表現】形の変形アニメーションのような流れ、波紋、立体パイプのような表現。\n【向いている作品】抽象的なアート、背景の装飾、変化を楽しむデザイン。'},
 {c:'e',q:'パスファインダーでは何ができる？どんな表現に向いている？',k:['パスファインダーとは','パスファインダーで何ができる','図形計算','合体表現'],a:'【何ができる】重なった図形どうしを計算して、合体・交差・型抜き・分割・トリムなど新しい形を作れます。\n【どんな表現】基本図形の組み合わせでは作れない複雑な輪郭、ロゴのシンボルマーク。\n【向いている作品】ロゴ、アイコン、ピクトグラム、切り抜きデータの下作り。'},
 {c:'e',q:'クリッピングマスクでは何ができる？どんな表現に向いている？',k:['マスクとは','クリッピングマスクで何ができる','切り抜き表現'],s:'mask',a:'【何ができる】上の図形の形で、下の内容（図形や模様）を切り抜いて見せられます。元の内容は消えず、マスクを解除すれば戻ります。\n【どんな表現】円や星の形に切り抜いたイラスト、文字の形に切り抜いた模様。\n【向いている作品】ステッカー、SNS画像、模様入りタイトル文字。'},
 {c:'e',q:'複合パスでは何ができる？どんな表現に向いている？',k:['複合パスとは','複合パスで何ができる','穴の表現'],s:'donut',a:'【何ができる】重なったパスを1つとして扱い、重なり部分を「穴」として抜けます。\n【どんな表現】ドーナツ形、窓の開いた壁、文字の内側の穴の正確な再現。\n【向いている作品】切り抜きデータ、ロゴ、穴あきデザイン全般。'},
 {c:'e',q:'レイヤーでは何ができる？どんな表現に向いている？',k:['レイヤーとは','レイヤーで何ができる','重ね方','管理表現'],s:'layers',a:'【何ができる】作品を層に分けて管理できます。表示／非表示、ロック、順序変更で、部分ごとの作業がしやすくなります。\n【どんな表現】表現そのものより「作り方」を支える機能です。背景・本体・装飾を分けることで、後からの修正が楽になります。\n【向いている作品】パーツの多いイラスト、カットラインを分けるレーザーデータ、共同で直す可能性のあるデータ。'},
-{c:'e',q:'パス上文字では何ができる？どんな表現に向いている？',k:['パス上文字とは','パス上文字で何ができる','沿う文字表現'],s:'circleText',a:'【何ができる】円や曲線などのパスに沿って文字を並べられます。開始位置や反転も調整できます。\n【どんな表現】円形ロゴの外周文字、アーチ状のタイトル、曲線に沿うキャッチコピー。\n【向いている作品】ロゴ、バッジ、シール、看板デザイン。'},
+{c:'e',q:'パス上文字では何ができる？どんな表現に向いている？',k:['パス上文字とは','パス上文字で何ができる','沿う文字表現','円形文字とは','丸い文字表現','パス上テキスト'],s:'circleText',a:'【何ができる】円や曲線などのパスに沿って文字を並べられます。開始位置や反転も調整できます。\n【どんな表現】円形ロゴの外周文字、アーチ状のタイトル、曲線に沿うキャッチコピー。\n【向いている作品】ロゴ、バッジ、シール、看板デザイン。'},
 {c:'e',q:'スウォッチでは何ができる？どんな表現に向いている？',k:['スウォッチとは','スウォッチで何ができる','色管理','色をそろえる'],a:'【何ができる】よく使う色・グラデーション・パターンを登録して、ワンクリックで呼び出せます。\n【どんな表現】表現を支える機能です。作品全体の色をそろえ、ブランドカラーをぶらさないために使います。\n【向いている作品】シリーズもののデザイン、色数が決まっているロゴや印刷物。'},
 {c:'e',q:'スポイトでは何ができる？どんな表現に向いている？',k:['スポイトとは','スポイトで何ができる','色を合わせる'],a:'【何ができる】クリックしたオブジェクトの色などの属性を拾い、別のオブジェクトへ反映できます。\n【どんな表現】表現を支える機能です。数値を調べ直さずに色合わせができるため、統一感のある配色を素早く作れます。\n【向いている作品】色数の多いイラスト、既存デザインに合わせた追加パーツ作り。'},
-{c:'e',q:'整列・分布では何ができる？どんな表現に向いている？',k:['整列とは','分布とは','整列で何ができる','きれいに並べる'],a:'【何ができる】複数のオブジェクトの位置をそろえ（整列）、間隔を均等にできます（分布）。アートボード基準の配置もできます。\n【どんな表現】整ったレイアウト、グリッドの効いたデザイン。\n【向いている作品】名刺・チラシのレイアウト、アイコンの並び、表組み風のデザイン。'},
-{c:'e',q:'アウトライン化では何ができる？どんな表現に向いている？',k:['アウトラインとは','アウトラインで何ができる','図形化表現'],s:'outlineText',a:'【何ができる】文字や線を、編集できるパス（図形）に変換します。フォント環境に依存しなくなります。\n【どんな表現】文字の一部分を変形させるロゴ加工、線の太さそのものを形にする表現。\n【向いている作品】ロゴの仕上げ、レーザー切り抜き、印刷入稿データ。'},
+{c:'e',q:'整列・分布では何ができる？どんな表現に向いている？',k:['整列とは','分布とは','整列で何ができる','きれいに並べる','整列とはってどうやるの','整列とはしたい','揃える','整列とはが分からない','整列とはって何','整列とはとは','整列とはのやり方'],a:'【何ができる】複数のオブジェクトの位置をそろえ（整列）、間隔を均等にできます（分布）。アートボード基準の配置もできます。\n【どんな表現】整ったレイアウト、グリッドの効いたデザイン。\n【向いている作品】名刺・チラシのレイアウト、アイコンの並び、表組み風のデザイン。'},
+{c:'e',q:'アウトライン化では何ができる？どんな表現に向いている？',k:['アウトラインとは','アウトラインで何ができる','図形化表現','アウトラインとはしたい','アウトラインとはが分からない','アウトラインとはのやり方'],s:'outlineText',a:'【何ができる】文字や線を、編集できるパス（図形）に変換します。フォント環境に依存しなくなります。\n【どんな表現】文字の一部分を変形させるロゴ加工、線の太さそのものを形にする表現。\n【向いている作品】ロゴの仕上げ、レーザー切り抜き、印刷入稿データ。'},
 {c:'e',q:'アートボードでは何ができる？どんな表現に向いている？',k:['アートボードとは','アートボードで何ができる','複数サイズ'],s:'board',a:'【何ができる】1つのドキュメントに複数のキャンバスを持てます。サイズはそれぞれ別々に設定できます。\n【どんな表現】表現を支える機能です。名刺・ポスター・SNS画像など、同じデザインの展開をまとめて管理できます。\n【向いている作品】サイズ展開のある印刷物セット、シリーズデザイン。'},
-{c:'e',q:'ガイド・定規では何ができる？どんな表現に向いている？',k:['ガイドとは','定規とは','ガイドで何ができる','正確な配置'],a:'【何ができる】印刷されない目安線を引いて、配置やサイズ合わせを正確にできます。\n【どんな表現】表現を支える機能です。左右対称、等間隔、中心合わせなど「正確さ」が要る場面で効きます。\n【向いている作品】ロゴ、図面に近いレイアウト、切り抜き位置がシビアなデータ。'},
-{c:'e',q:'入門モードでは何ができる？どんな人に向いている？',k:['入門モードとは','入門モード特徴','初心者向け','モード解説'],a:'【何ができる】基本の15ツールだけが表示される構成で、迷わずに描き始められます。作れるものの範囲は他のモードと同じで、表示される道具が絞られているだけです。\n【どんな表現】基本図形とペンを使ったシンプルな作品全般。\n【向いている人・作品】初めて触る人、子ども向けワークショップ、短時間で形にしたいとき。'},
-{c:'e',q:'プロモードでは何ができる？どんな表現に向いている？',k:['プロモードとは','プロモード特徴','全機能','細かい設定'],a:'【何ができる】細かい設定を含む全ツール・全パネルが表示されます。印刷用の書き出し設定（CMYK・塗り足し・特色など）もここで扱います。\n【どんな表現】印刷入稿レベルの正確なデータ作り、複雑なパス編集。\n【向いている作品】印刷物、レーザー加工データ、ロゴの本制作。'},
+{c:'e',q:'ガイド・定規では何ができる？どんな表現に向いている？',k:['ガイドとは','定規とは','ガイドで何ができる','正確な配置','ガイド'],a:'【何ができる】印刷されない目安線を引いて、配置やサイズ合わせを正確にできます。\n【どんな表現】表現を支える機能です。左右対称、等間隔、中心合わせなど「正確さ」が要る場面で効きます。\n【向いている作品】ロゴ、図面に近いレイアウト、切り抜き位置がシビアなデータ。'},
+{c:'e',q:'入門モードでは何ができる？どんな人に向いている？',k:['入門モードとは','入門モード特徴','初心者向け','モード解説','入門モード'],a:'【何ができる】基本の15ツールだけが表示される構成で、迷わずに描き始められます。作れるものの範囲は他のモードと同じで、表示される道具が絞られているだけです。\n【どんな表現】基本図形とペンを使ったシンプルな作品全般。\n【向いている人・作品】初めて触る人、子ども向けワークショップ、短時間で形にしたいとき。'},
+{c:'e',q:'プロモードでは何ができる？どんな表現に向いている？',k:['プロモードとは','プロモード特徴','全機能','細かい設定','プロモード'],a:'【何ができる】細かい設定を含む全ツール・全パネルが表示されます。印刷用の書き出し設定（CMYK・塗り足し・特色など）もここで扱います。\n【どんな表現】印刷入稿レベルの正確なデータ作り、複雑なパス編集。\n【向いている作品】印刷物、レーザー加工データ、ロゴの本制作。'},
 {c:'e',q:'レーザー補助表示では何ができる？どんな場面に向いている？',k:['レーザー補助とは','補助表示で何ができる','落ちる部分警告','レーザー確認'],s:'laser',a:'【何ができる】表示をONにすると、閉じた図形の内側（切り抜かれる部分）が半透明オレンジで色付けされ、切ると落ちてしまう内側の部分や穴が赤＋破線で警告されます。ガイド表示の隣のトグルで切り替えます。\n【どんな表現】表現ではなく「失敗を防ぐ確認」の機能です。書き出しには含まれません。\n【向いている場面】レーザーカッターで切り抜く前の最終確認、文字や細かい内側のあるデザイン。'},
-{c:'e',q:'Aegisライトでは何ができる？どんな役割？',k:['Aegisとは','エイジスとは','Aegisライト役割','安全チェックとは'],a:'【何ができる】ファイル読み込み時に、データに問題がないかを自動でチェックし、問題があれば読み込みを止めて知らせます。\n【どんな表現】表現の機能ではなく、安全のための見張り役です。\n【向いている場面】外部から受け取ったSVGやPDFなどを取り込むとき全般。通常は意識せず使えます。'},
+{c:'e',q:'Aegisライトでは何ができる？どんな役割？',k:['Aegisとは','エイジスとは','Aegisライト役割','安全チェックとは','Aegisとはってどうやるの','Aegisとはしたい','Aegisとはが分からない','Aegisとはって何','Aegisとはができない','Aegisとはとは','Aegisとはのやり方'],a:'【何ができる】ファイル読み込み時に、データに問題がないかを自動でチェックし、問題があれば読み込みを止めて知らせます。\n【どんな表現】表現の機能ではなく、安全のための見張り役です。\n【向いている場面】外部から受け取ったSVGやPDFなどを取り込むとき全般。通常は意識せず使えます。'},
 {c:'e',q:'グループ化では何ができる？どんな表現に向いている？',k:['グループとは','グループで何ができる','まとめる表現'],a:'【何ができる】複数のオブジェクトを1つのまとまりとして扱い、一緒に移動・拡大・回転できます。中だけの編集（グループ編集）もできます。\n【どんな表現】表現を支える機能です。パーツの集まり（花1輪、ボタン1個など）を部品として扱えます。\n【向いている作品】繰り返し使うモチーフ、パーツの多いイラスト。'}
 ]);
 KB_BUILTIN = KB_BUILTIN.concat([
@@ -512,74 +627,74 @@ KB_BUILTIN = KB_BUILTIN.concat([
 {c:'x',q:'PNGで書き出す方法とdpiの選び方は？',k:['PNG','画像書き出し','dpi','解像度','透過'],a:'書き出しでPNGを選び、サイズと解像度（dpi）を指定します。\n・PNGには指定したdpi情報が埋め込まれるので、印刷ソフトでも正しい大きさで扱えます\n・目安：画面用は150dpi、印刷用は300dpi、細かい線画は600dpi\n・背景を透明にしたい場合は透過PNGを選べます'},
 {c:'x',q:'JPGで書き出す方法を教えて',k:['JPG','JPEG','画像書き出し','写真形式'],a:'書き出しでJPGを選びます。JPGは透過できない代わりに容量を小さくできます。写真的なグラデーションが多い画像や、メール・SNS共有に向いています。画質（圧縮率）とdpiもあわせて指定できます。'},
 {c:'x',q:'実寸mmで書き出すには？',k:['実寸','mm','ミリ','大きさ指定','サイズ指定書き出し'],a:'書き出し設定で「実寸（mm）」を指定すると、作った大きさそのままで書き出せます。アートボードやオブジェクトの寸法はmm単位で確認・入力できます。\n印刷物やレーザー加工など、大きさが重要な用途では必ず実寸＋dpi（PNG/JPGの場合）を確認してください。'},
-{c:'x',q:'ベクターPDFで書き出す方法を教えて',k:['PDF','ベクターPDF','印刷用PDF','入稿'],a:'書き出しでPDFを選びます。図形はベクターのまま保持されるので、印刷でも輪郭が滑らかです。\n印刷入稿では次の設定もあわせて確認します：カラーはCMYK、塗り足し3mm、トンボ、必要に応じて特色とオーバープリント（それぞれ別の回答があります）。'},
+{c:'x',q:'ベクターPDFで書き出す方法を教えて',k:['PDF','ベクターPDF','印刷用PDF','入稿','PDFで書き出し','PDF書き出し'],a:'書き出しでPDFを選びます。図形はベクターのまま保持されるので、印刷でも輪郭が滑らかです。\n注意：PDFの中の文字は、ベクターの文字ではなく画像として埋め込まれる仕様です。文字をベクターのまま渡したい場合は、先に文字をアウトライン化してから書き出してください。\n印刷入稿では次の設定もあわせて確認します：カラーはCMYK、塗り足し3mm、トンボ、必要に応じて特色とオーバープリント（それぞれ別の回答があります）。'},
 {c:'x',q:'CMYKで書き出すには？',k:['CMYK','印刷カラー','カラーモード','RGB違い'],a:'ベクターPDFの書き出し設定でカラーをCMYKにします。印刷物はCMYKが基本です。\n注意：画面表示（RGB）で見た鮮やかな色は、CMYKでは少し落ち着いた色になることがあります。入稿前にPDFで色味を確認してください。'},
 {c:'x',q:'塗り足し3mmとトンボの設定方法は？',k:['塗り足し','トンボ','断裁','裁ち落とし','入稿設定'],a:'印刷用PDFの書き出し設定で行います。\n・塗り足し：仕上がりサイズの外側に3mm、絵柄を延長する設定です。断裁のズレで白フチが出るのを防ぎます\n・トンボ：断裁位置を示すマークです。あわせてONにします\n背景色があるデザインでは、塗り足し分まで絵柄を伸ばしておくことが大切です。'},
-{c:'x',q:'特色（スポットカラー）の指定方法は？',k:['特色','スポットカラー','特別色','金色印刷'],a:'色の設定で特色（スポットカラー）を指定し、ベクターPDFに書き出すと、印刷側で専用インクとして扱われます。金・銀・蛍光色など、CMYKで再現できない色のための仕組みです。使う特色は印刷所の指定に合わせてください。'},
+{c:'x',q:'特色（スポットカラー）の指定方法は？',k:['特色','スポットカラー','特別色','金色印刷','特色印刷','特色の書き出し','特色書き出し','特色印刷の書き出し','特いろ','特カラー'],a:'色の設定で特色（スポットカラー）を指定し、ベクターPDFに書き出すと、印刷側で専用インクとして扱われます。金・銀・蛍光色など、CMYKで再現できない色のための仕組みです。使う特色は印刷所の指定に合わせてください。\n書き出しまでの具体的な手順は「特色印刷用の書き出し手順は？」をご覧ください。'},
 {c:'x',q:'オーバープリントとは？設定方法は？',k:['オーバープリント','重ね刷り','乗せ刷り','印刷設定'],a:'オーバープリントは、上の色を刷るときに下の色を抜かず、そのまま重ねて刷る指定です。色が混ざって見える効果や、黒文字の版ズレ対策に使われます。\nオブジェクトごとに設定でき、ベクターPDFへ反映されます。意図しない重なりは色が濁る原因になるので、印刷所の指示がある場合に使ってください。'},
-{c:'x',q:'EPSで書き出す方法を教えて',k:['EPS','イーピーエス','書き出しEPS','印刷形式','EPSで書き出し','EPS書き出し'],a:'書き出しでEPSを選べます。EPSは印刷業界で長く使われてきたベクター形式で、対応する入稿先や古い制作フローとの受け渡しに使います。新規の用途ではPDFかSVGが扱いやすいことが多いです。'},
-{c:'x',q:'レーザー用SVGの書き出し方法は？',k:['レーザー用SVG','レーザー書き出し','カットデータ書き出し','加工用'],s:'laser',a:'レーザー用SVGとして書き出すと、加工機が扱いやすい形で出力されます。\n書き出し前の確認：\n1. カットラインが閉じたパスになっている\n2. カットライン専用レイヤーに分かれている\n3. レーザー補助表示で「落ちる部分」の警告が出ていない\n4. 文字はアウトライン化済み\nこの4点を確認してから書き出してください。'},
+{c:'x',q:'EPSで書き出す方法を教えて',k:['EPS','イーピーエス','書き出しEPS','印刷形式','EPSで書き出し','EPS書き出し'],a:'書き出しでEPSを選べます。EPSは印刷業界で長く使われてきたベクター形式で、対応する入稿先や古い制作フローとの受け渡しに使います。新規の用途ではPDFかSVGが扱いやすいことが多いです。\n注意（制限）：EPSで書き出されるのは、現在のボードのみです（複数ボードの一括書き出しはできません）。また、文字は画像化の対象外のため、EPSに文字を含めたい場合は、先に文字をアウトライン化してください。'},
+{c:'x',q:'レーザー用SVGの書き出し方法は？',k:['レーザー用SVG','レーザー書き出し','カットデータ書き出し','加工用','レーザー用SVGの書き出し','レーザー用SVGってどうやるの','レーザー用SVGしたい','エクスポート方法は','レーザー用SVGが分からない','レーザー用SVGって何','レーザー用SVGができない','レーザー用SVGとは','レーザー用SVGのやり方'],s:'laser',a:'レーザー用SVGとして書き出すと、加工機が扱いやすい形で出力されます。\n書き出し前の確認：\n1. カットラインが閉じたパスになっている\n2. カットライン専用レイヤーに分かれている\n3. レーザー補助表示で「落ちる部分」の警告が出ていない\n4. 文字はアウトライン化済み\nこの4点を確認してから書き出してください。'},
 {c:'x',q:'カットライン専用レイヤーとは？作り方は？',k:['カットライン','専用レイヤー','レイヤー分け','切り取り線'],s:'layers',a:'レーザー加工では、切る線（カットライン）だけを集めた専用レイヤーを作るのが基本です。\n作り方：新規レイヤーを作って「カット」などの名前を付け、カットしたいパスだけをそのレイヤーに移動します。彫刻部分やガイドと混ざらないので、書き出しや加工機側での指定を間違えにくくなります。'},
-{c:'x',q:'PDFファイルを読み込むには？',k:['PDF読み込み','PDF取り込み','インポートPDF','開く'],a:'ファイルメニューの「開く／読み込み」からPDFを選ぶと取り込めます。読み込み時にはAegisライトの安全チェックが自動で行われます。\nベクターで作られたPDFは、パスとして編集できる形で取り込める場合があります。画像化されたPDFは画像として配置されます。'},
-{c:'x',q:'AIファイル（.ai）を読み込むことはできる？',k:['AIファイル','ai読み込み','Illustratorファイル','取り込みai'],a:'はい、読み込みに対応しています。「開く／読み込み」から.aiファイルを選んでください。読み込み時にはAegisライトの安全チェックが自動で行われます。\nただし、カーヴェリアから.ai形式で保存することはできません（理由と代替手段は別の回答をご覧ください）。'},
-{c:'x',q:'EPSファイルを読み込むには？',k:['EPS読み込み','EPS取り込み','インポートEPS'],a:'「開く／読み込み」からEPSファイルを選ぶと取り込めます。ベクターのパスとして扱える形で読み込まれ、読み込み時にはAegisライトの安全チェックが自動で行われます。'},
-{c:'x',q:'SVGファイルを編集できる形で読み込むには？',k:['SVG読み込み','SVG取り込み','編集できる形','インポートSVG','SVG開く'],a:'「開く／読み込み」からSVGを選ぶと、編集できるパスとして取り込めます（画像として貼るだけではありません）。\n取り込んだ後は、アンカー編集やパスファインダーなど通常の編集ができます。読み込み時にはAegisライトの安全チェックが自動で行われます。'},
+{c:'x',q:'PDFファイルを読み込むには？',k:['PDF読み込み','PDF取り込み','インポートPDF','開く','PDFファイルを読み込むに','PDF読み込みしたい','PDFデータを読み込むには','読み込み','PDFファイル読み込み'],a:'ファイルメニューの「開く／読み込み」からPDFを選ぶと取り込めます。読み込み時にはAegisライトの安全チェックが自動で行われます。\nベクターで作られたPDFは、パスとして編集できる形で取り込める場合があります。画像化されたPDFは画像として配置されます。'},
+{c:'x',q:'AIファイル（.ai）を読み込むことはできる？',k:['AIファイル','ai読み込み','Illustratorファイル','取り込みai','AIファイルしたい','AIデータ','AIデータについて','AIファイルが分からない','AIファイルができない'],a:'読み込めるのは、PDF互換で保存された.aiファイルのみです。「開く／読み込み」から.aiファイルを選んでください。読み込み時にはAegisライトの安全チェックが自動で行われます。\nPDF互換で保存されていない.aiファイルは読み込めないことがあります。その場合は、Illustrator側で「PDF互換ファイルを作成」を有効にして保存し直すか、PDFやSVGに書き出してから取り込んでください。\nなお、カーヴェリアから.ai形式で保存することはできません（理由と代替手段は別の回答をご覧ください）。'},
+{c:'x',q:'EPSファイルを読み込むには？',k:['EPS','EPS読み込み','EPS取り込み','インポートEPS'],a:'「開く／読み込み」からEPSファイルを選ぶと取り込めます。ただしEPSの読み込みは簡易対応です：基本的なベクターのパスは取り込めますが、複雑な効果・グラデーション・特殊な要素は再現できない場合があります。読み込み時にはAegisライトの安全チェックが自動で行われます。取り込んだ直後に、全体表示で見た目を確認してください。'},
+{c:'x',q:'SVGファイルを編集できる形で読み込むには？',k:['SVG読み込み','SVG取り込み','編集できる形','インポートSVG','SVG開く','SVG読み込みってどうやるの','SVG読み込みしたい','SVG読み込みが分からない','SVG読み込みって何','SVG読み込みとは','SVG読み込みのやり方','読み込み'],a:'「開く／読み込み」からSVGを選ぶと、編集できるパスとして取り込めます（画像として貼るだけではありません）。\n取り込んだ後は、アンカー編集やパスファインダーなど通常の編集ができます。読み込み時にはAegisライトの安全チェックが自動で行われます。'},
 {c:'x',q:'PSDファイルを読み込むことはできる？',k:['PSD','Photoshop','PSD読み込み','PSD取り込み'],a:'はい、読み込みに対応しています。「開く／読み込み」からPSDファイルを選んでください。画像データとして取り込まれるため、そのままパス編集はできませんが、配置して上にベクターを描く下絵などに使えます。読み込み時にはAegisライトの安全チェックが自動で行われます。'},
 {c:'x',q:'なぜ.ai形式で保存できないの？代替手段は？',k:['ai保存','保存できない','.ai','代替','Illustrator渡す'],a:'カーヴェリアは.ai形式での保存（書き出し）には対応していません。.aiはIllustrator独自の形式のためです。\n代替手段：\n・Illustratorへ渡したいとき：ベクターPDFまたはSVG、EPSで書き出してください。Illustrator側で読み込めます\n・印刷入稿：ベクターPDFが標準的です\n読み込み（.aiを開くこと）は可能です。'},
-{c:'x',q:'レーザー補助表示とは？（書き出しとの関係）',k:['レーザー補助表示とは','補助表示詳細','色付け警告','トグル場所'],s:'laser',a:'レーザー補助表示は、切り抜きの失敗を防ぐための表示機能です。\n・場所：表示メニューと設定の両方にトグルがあり、ガイド表示の隣です（ツールの出し分けはありません）\n・ONのとき：閉じた図形の内側（切り抜かれる部分）が半透明オレンジで色付けされ、切ると落ちてしまう内側の部分や穴は赤＋破線で警告表示されます\n・書き出しへの影響：表示だけの補助なので、SVGやPNGなどの書き出しデータには入りません'},
-{c:'x',q:'印刷用データの最終確認ポイントは？',k:['印刷確認','入稿チェック','最終確認','印刷チェックリスト','確認ポイント','印刷の確認'],a:'書き出し前のチェックリストです。\n□ カラーはCMYKになっている\n□ 塗り足し3mmとトンボが設定されている\n□ 画像の解像度は300dpi目安になっている\n□ 文字は必要に応じてアウトライン化した（またはフォントの扱いを印刷所と確認した）\n□ 実寸mmが注文サイズと合っている\nベクターPDFで書き出して、PDF自体を一度開いて見た目を確認すると確実です。'},
-{c:'x',q:'書き出しでエラーになるときは？',k:['書き出しエラー','書き出しできない','異常な寸法','失敗'],a:'寸法に計算できない異常な値（Infinityなど）が含まれる場合、不正なファイルを作らないよう、書き出しは事前に止まって知らせます。\n対処：対象オブジェクトの幅・高さの数値を確認し、正しい寸法を入力し直してから、もう一度書き出してください。'},
+{c:'x',q:'レーザー補助表示とは？（書き出しとの関係）',k:['レーザー補助表示とは','補助表示詳細','色付け警告','トグル場所','レーザー補助見え方'],s:'laser',a:'レーザー補助表示は、切り抜きの失敗を防ぐための表示機能です。\n・場所：表示メニューと設定の両方にトグルがあり、ガイド表示の隣です（ツールの出し分けはありません）\n・ONのとき：閉じた図形の内側（切り抜かれる部分）が半透明オレンジで色付けされ、切ると落ちてしまう内側の部分や穴は赤＋破線で警告表示されます\n・書き出しへの影響：表示だけの補助なので、SVGやPNGなどの書き出しデータには入りません'},
+{c:'x',q:'印刷用データの最終確認ポイントは？',k:['印刷確認','入稿チェック','最終確認','印刷チェックリスト','確認ポイント','印刷の確認','いんさつ確認','プリント確認について'],a:'書き出し前のチェックリストです。\n□ カラーはCMYKになっている\n□ 塗り足し3mmとトンボが設定されている\n□ 画像の解像度は300dpi目安になっている\n□ 文字は必要に応じてアウトライン化した（またはフォントの扱いを印刷所と確認した）\n□ 実寸mmが注文サイズと合っている\nベクターPDFで書き出して、PDF自体を一度開いて見た目を確認すると確実です。'},
+{c:'x',q:'書き出しでエラーになるときは？',k:['書き出しエラー','書き出しできない','異常な寸法','失敗','書き出しでエラーになるとき','きはと書き出しでエラーになる','エクスポートでエラーになるときは','書き出しで不具合になるときは','書き出し不具合について'],a:'寸法に計算できない異常な値（Infinityなど）が含まれる場合、不正なファイルを作らないよう、書き出しは事前に止まって知らせます。\n対処：対象オブジェクトの幅・高さの数値を確認し、正しい寸法を入力し直してから、もう一度書き出してください。'},
 /* ---------- ライセンス 20件 ---------- */
 {c:'l',q:'ライセンスコードはどこで入力する？（初回）',k:['コード入力','入力場所','初回','ライセンス入力','認証場所'],s:'key',a:'初めて起動したときは、まずライセンス条件への同意画面が表示され、同意するとライセンス登録の選択画面（コード入力／試用）が出ます。そこでお手元のコードを入力してください。\nこのAthenaでも、最初に同じコードで認証する仕組みになっています。'},
 {c:'l',q:'ライセンスコードを後から入力・変更するには？（メニューから）',k:['後から入力','コード変更','メニューから','再入力','登録し直し'],s:'key',a:'初回を過ぎた後は、メニューのライセンス登録（コード入力）の項目から入力・変更できます。新しいコードに変えたいときも同じ場所です。\nこのAthenaでは、画面上の「コード変更」ボタンから変更できます。'},
-{c:'l',q:'スマホでライセンスコードを入力する入口はどこ？',k:['スマホ入力','スマホの入口','モバイル認証','スマホライセンス'],s:'key',a:'スマホでは、初回起動時の登録画面がそのまま入口です。初回以外では、メニュー（≡など）の中のライセンス登録の項目から入れます。\n入力欄では大文字・小文字は区別されませんが、「0とO」「1とI」の取り違えにご注意ください。'},
+{c:'l',q:'スマホでライセンスコードを入力する入口はどこ？',k:['スマホ入力','スマホの入口','モバイル認証','スマホライセンス','スマホでコードコードを入力する入口はどこ','スマートフォン','ライセンスコード入力'],s:'key',a:'スマホでは、初回起動時の登録画面がそのまま入口です。初回以外では、メニュー（≡など）の中のライセンス登録の項目から入れます。\n入力欄では大文字・小文字は区別されませんが、「0とO」「1とI」の取り違えにご注意ください。'},
 {c:'l',q:'ライセンスコードの形式を教えて',k:['コード形式','形式','VK','桁数','コードの形'],s:'key',a:'カーヴェリアのライセンスコードの形式は VK-XXXX-XXXX-XXXX-C です。\n・XXXXの部分：英数字4文字×3組（合計12文字）\n・最後のC：確認用の1文字（チェックサム）。コード全体から計算される文字で、入力ミスを見つける仕組みです\n・フィードバック用コードは VK-FB01〜VK-FB20 の形式です'},
-{c:'l',q:'コードの最後の文字（チェックサム）とは？',k:['チェックサム','最後の文字','確認文字','検証','仕組み'],a:'最後の1文字は、コードの残りの文字から決まった計算で求められる確認用の文字です。認証のときにも同じ計算をして照合するので、1文字でも入力が違うと「計算が合わない＝どこかが間違っている」と判定できます。\nつまり、形式が合っていても最後の文字が合わなければ、どこかに入力ミスがあります。'},
-{c:'l',q:'ライセンスは端末何台まで使える？',k:['何台','台数','端末登録','2台','複数端末'],a:'1つのライセンスコードで登録できる端末は2台までです。たとえば「自宅のPC＋スマホ」「PC＋タブレット」のような組み合わせが想定されています。\n3台目を登録しようとすると端末上限のエラーになります。対処は「3台目を使いたいときは？」をご覧ください。'},
-{c:'l',q:'3台目を使いたい・端末を入れ替えたいときは？',k:['3台目','端末上限','入れ替え','機種変更','上限エラー'],a:'端末登録の上限は2台です。新しい端末で使いたいときは、先に使わなくなった端末の登録を解除してから、新しい端末で登録してください。\n解除の操作ができない端末（故障など）の場合は、販売元への問い合わせが必要です。このAthenaの登録解除は画面上の「登録解除」ボタンから行えます（カーヴェリア本体とは別管理です）。'},
-{c:'l',q:'月1回のオンライン確認とは？',k:['オンライン確認','月1回','定期確認','ネット確認','月次'],a:'ライセンスは、月に1回、オンラインで確認が行われる方式です。通常は起動時などに自動で行われ、操作は不要です。\n長期間まったくネットにつながない環境では確認ができず、確認できるまでの間は一部の機能（書き出し・保存・印刷）が止まることがあります。月に一度はネットに接続した状態で起動してください。'},
+{c:'l',q:'コードの最後の文字（チェックサム）とは？',k:['チェックサム','最後の文字','確認文字','検証','仕組み','確認'],s:'key',a:'最後の1文字は、コードの残りの文字から決まった計算で求められる確認用の文字です。認証のときにも同じ計算をして照合するので、1文字でも入力が違うと「計算が合わない＝どこかが間違っている」と判定できます。\nつまり、形式が合っていても最後の文字が合わなければ、どこかに入力ミスがあります。'},
+{c:'l',q:'ライセンスは端末何台まで使える？',k:['何台','台数','端末登録','2台','複数端末','別のスマホ','別の端末でも'],a:'通常の購入コードで登録できる端末は、1コードにつき2台までです。たとえば「自宅のPC＋スマホ」「PC＋タブレット」のような組み合わせが想定されています。別のスマホでも、2台目の枠が空いていれば登録して使えます。\n3台目を登録しようとすると端末上限のエラーになります。対処は「3台目を使いたいときは？」をご覧ください。\n例外：オーナーコード（販売者・所有者用のコード）は台数無制限で、この「2台まで」の制限はありません。'},
+{c:'l',q:'3台目を使いたい・端末を入れ替えたいときは？',k:['3台目','端末上限','入れ替え','機種変更','上限エラー'],a:'通常の購入コードの端末登録の上限は2台です（オーナーコードは無制限です）。新しい端末で使いたいときは、先に使わなくなった端末の登録を解除してから、新しい端末で登録してください。\n注意：登録を解除した端末は、14日間・全コード共通で再登録できなくなります。解除は「その端末をもう使わない」場合だけにしてください。新しい端末への登録自体は、枠が空けばすぐできます。\n解除の操作ができない端末（故障など）の場合は、販売元への問い合わせが必要です。このAthenaの登録解除はメニュー（≡）のライセンス管理から行えます（カーヴェリア本体とは別管理です）。'},
+{c:'l',q:'月1回のオンライン確認とは？',k:['オンライン確認','月1回','定期確認','ネット確認','月次','オンラインかくにん','オンラインチェックについて','オンライン確認ができない'],a:'ライセンスは、月に1回、オンラインで確認が行われる方式です。通常は起動時などに自動で行われ、操作は不要です。\n長期間まったくネットにつながない環境では確認ができず、確認できるまでの間は一部の機能（書き出し・保存・印刷）が止まることがあります。月に一度はネットに接続した状態で起動してください。'},
 {c:'l',q:'オフラインではどこまで使える？',k:['オフライン','ネットなし','圏外','通信なし'],a:'普段の編集作業はオフラインでも使えます。このAthena自体も完全オフラインで動作します。\nただしライセンスの月1回オンライン確認だけは通信が必要です。確認の期限を過ぎると、確認が終わるまで書き出し・保存・印刷がブロックされます（編集自体は可能です）。'},
-{c:'l',q:'コードを入力しても認証できないときは？',k:['認証できない','通らない','エラー','コードエラー','失敗'],s:'key',a:'次の順番で確認してください。\n1. 形式：VK-XXXX-XXXX-XXXX-C の形になっているか（ハイフンの位置と数）\n2. 取り違え：「0（ゼロ）とO（オー）」「1（イチ）とI（アイ）」を間違えていないか\n3. 余分な空白：前後にスペースが入っていないか\n4. 最後の文字：確認用の文字まで正確に入力したか\nそれでも通らない場合は、コード自体が違う可能性があります。購入時の板（販売プレート）や控えと見比べてください。'},
+{c:'l',q:'コードを入力しても認証できないときは？',k:['認証できない','通らない','エラー','コードエラー','失敗','入力ミス','入力間違い','よくある質問','通らない理由'],s:'key',a:'次の順番で確認してください。\n1. 形式：VK-XXXX-XXXX-XXXX-C の形になっているか（ハイフンの位置と数）\n2. 取り違え：「0（ゼロ）とO（オー）」「1（イチ）とI（アイ）」を間違えていないか\n3. 余分な空白：前後にスペースが入っていないか\n4. 最後の文字：確認用の文字まで正確に入力したか\nそれでも通らない場合は、コード自体が違う可能性があります。購入時の板（販売プレート）や控えと見比べてください。'},
 {c:'l',q:'「0とO」「1とI」の見分け方のコツは？',k:['0とO','ゼロとオー','1とI','イチとアイ','見分け','紛らわしい'],a:'混同しやすい組み合わせは「0（ゼロ）／O（オー）」と「1（イチ）／I（アイ）」です。\n・認証できないときは、まずこの4文字を疑って、片方ずつ入れ替えて試してください\n・なお、販売プレートに印刷される販売用コード（CV-001〜の形式）では、紛らわしい0・1・I・Oは使われていません'},
-{c:'l',q:'端末上限のエラーが出たときの対処は？',k:['上限エラー','登録上限','台数エラー','これ以上登録できない'],a:'すでに2台登録されていると、3台目では端末上限のエラーになります。\n対処：使わなくなった端末で登録を解除してから、新しい端末で登録し直してください。解除できる端末が手元にない（故障・紛失）場合は、販売元への問い合わせが必要です。'},
-{c:'l',q:'ブラウザのデータを消すとどうなる？',k:['ブラウザデータ','キャッシュ削除','データ消去','登録が消える','Cookie削除'],a:'注意が必要です。このAthenaの認証記録は端末内（ブラウザの保存領域）に記録されているため、ブラウザのデータを消去すると認証記録も消え、もう一度コード入力が必要になります。\nカーヴェリア本体側の登録についても、同じ端末でブラウザ版を使っている場合は同様に影響を受けることがあります。コード自体は無効にならないので、手元のコードを再入力すれば復帰できます。コードの控えは必ず残しておいてください。'},
+{c:'l',q:'端末上限のエラーが出たときの対処は？',k:['上限エラー','登録上限','台数エラー','これ以上登録できない','エラーが出た','対処は','上限不具合について'],a:'すでに2台登録されていると、3台目では端末上限のエラーになります。\n対処：使わなくなった端末で登録を解除してから、新しい端末で登録し直してください。解除できる端末が手元にない（故障・紛失）場合は、販売元への問い合わせが必要です。'},
+{c:'l',q:'ブラウザのデータを消すとどうなる？',k:['ブラウザデータ','キャッシュ削除','データ消去','登録が消える','Cookie削除','ライセンスはどうなる','データを消すと','消したらライセンス','履歴を消すと','ブラウザ'],a:'注意が必要です。このAthenaの認証記録は端末内（ブラウザの保存領域）に記録されているため、ブラウザのデータを消去すると認証記録も消え、もう一度コード入力が必要になります。\nカーヴェリア本体側の登録についても、同じ端末でブラウザ版を使っている場合は同様に影響を受けることがあります。コード自体は無効にならないので、手元のコードを再入力すれば復帰できます。コードの控えは必ず残しておいてください。'},
 {c:'l',q:'未登録（ライセンスなし）でできることは？',k:['未登録','試用','できること','登録なし','フリー'],a:'ライセンス未登録でも、編集作業そのものはできます。\n・図形や文字の作成・編集\n・ファイルの読み込みと画面上での作業\n「試す・練習する」用途には使えます。できないことは次の回答をご覧ください。'},
 {c:'l',q:'未登録（ライセンスなし）でできないことは？',k:['できないこと','ブロック','制限','書き出しできない','保存できない'],a:'ライセンス未登録の間は、次の機能がブロックされます。\n・書き出し（SVG／PNG／PDFなど）\n・保存\n・印刷\n編集はできますが、成果物として外に出すにはライセンス登録が必要です。これは不正利用を防ぐための仕様です。'},
-{c:'l',q:'試用と購入（ライセンス登録済み）の違いは？',k:['試用','トライアル','購入の違い','製品版','体験'],a:'初回の登録画面では「コード入力」と「試用」が選べます。\n・試用：未登録と同じ扱いで、編集はできますが書き出し・保存・印刷はブロックされます\n・コード入力（購入済み）：全機能が使え、端末2台まで登録できます\n本体価格は3,000円、購入者専用Athenaは＋1,000円、セットは4,000円です（買い切り型で、サブスクリプションではありません）。'},
+{c:'l',q:'試用と購入（ライセンス登録済み）の違いは？',k:['試用','トライアル','購入の違い','製品版','体験','試用ができない'],a:'初回の登録画面では「コード入力」と「試用」が選べます。\n・試用：未登録と同じ扱いで、編集はできますが書き出し・保存・印刷はブロックされます\n・コード入力（購入済み）：全機能が使え、端末2台まで登録できます\n本体価格は3,000円、購入者専用Athenaは＋1,000円、セットは4,000円です（買い切り型で、サブスクリプションではありません）。'},
 {c:'l',q:'ライセンスコードをなくしたときは？',k:['なくした','紛失','コードが分からない','忘れた','控え'],s:'key',a:'まず購入時の控えを探してください。\n・大垣Mini Maker Faireなどで購入した場合は、QRコードとライセンスコードが印刷された販売プレート（板）自体がコードの控えです\n・板も控えも見つからない場合は、購入が確認できる情報（購入場所・日時）を用意して販売元へお問い合わせください\nコードは他の人と共有しないでください（端末2台までの登録制限があります）。'},
 {c:'l',q:'販売プレート（板）に書かれたコードについて教えて',k:['プレート','板','販売プレート','QRコード板','3Dプリント板'],s:'key',a:'会場販売では、平面・長方形の3Dプリント板に、UVプリンターでQRコードと個別のライセンスコードを印刷した「板」をお渡ししています。\n・コードは板ごとにすべて違います\n・紛らわしい0・1・I・Oは使われていない文字の組み合わせです\n・板の写真をSNSなどに上げるとコードが見えてしまうので、コード面は公開しないでください'},
-{c:'l',q:'このAthenaの認証とカーヴェリア本体の認証は同じ？',k:['Athena認証','本体と共通','同じコード','連動'],s:'key',a:'はい。検証ロジックはカーヴェリア本体と同一で、同じライセンスコードで認証できます（フィードバック用コード VK-FB01〜VK-FB20 も有効です）。\nただし、認証の記録は端末・アプリごとに別々に保存されます。本体で認証済みでも、Athenaでは初回に一度だけコード入力が必要です。'},
-{c:'l',q:'認証の記録はどこに保存される？外部に送られる？',k:['保存場所','記録','プライバシー','送信','端末内'],a:'認証の記録は、この端末の中（ブラウザの保存領域）にだけ保存され、外部サーバーへ送信されることはありません。このAthenaは完全オフラインで動作します。\nその代わり、ブラウザのデータを消去すると記録も消えて再入力が必要になります（コード自体は有効なままです）。'}
+{c:'l',q:'このAthenaの認証とカーヴェリア本体の認証は同じ？',k:['Athena認証','本体と共通','同じコード','連動','認証'],s:'key',a:'はい。検証ロジックはカーヴェリア本体と同一で、同じライセンスコードで認証できます（フィードバック用コード VK-FB01〜VK-FB20 も有効です）。\nただし、認証の記録は端末・アプリごとに別々に保存されます。本体で認証済みでも、Athenaでは初回に一度だけコード入力が必要です。'},
+{c:'l',q:'認証の記録はどこに保存される？外部に送られる？',k:['保存場所','記録','プライバシー','送信','端末内','セーブ場所について'],a:'認証の記録は、この端末の中（ブラウザの保存領域）にだけ保存され、外部サーバーへ送信されることはありません。このAthenaは完全オフラインで動作します。\nその代わり、ブラウザのデータを消去すると記録も消えて再入力が必要になります（コード自体は有効なままです）。'}
 ]);
 </script>
 <script>
 "use strict";
 KB_BUILTIN = KB_BUILTIN.concat([
 /* ---------- トラブル解決 24件 ---------- */
-{c:'t',q:'ライセンスコードが通らない・認証できないときは？',k:['通らない','認証エラー','コードが違うと言われる','ログインできない'],s:'key',a:'症状：コードを入れても認証できない。\n対処は次の順番で確認してください。\n1. 「0とO」「1とI」の取り違えがないか見る\n2. 前後の空白や、ハイフンの抜けがないか見る\n3. 最後の1文字（確認用）まで正確に入れる\n4. 貼り付けで入れた場合は、1文字ずつ手入力で試す\nそれでも通らない場合は、コード自体の控え違いの可能性があります。販売プレート（板）や購入時の控えと見比べてください。'},
+{c:'t',q:'ライセンスコードが通らない・認証できないときは？',k:['通らない','認証エラー','コードが違うと言われる','ログインできない','入力ミス','入力間違い','よくある質問'],s:'key',a:'症状：コードを入れても認証できない。\n対処は次の順番で確認してください。\n1. 「0とO」「1とI」の取り違えがないか見る\n2. 前後の空白や、ハイフンの抜けがないか見る\n3. 最後の1文字（確認用）まで正確に入れる\n4. 貼り付けで入れた場合は、1文字ずつ手入力で試す\nそれでも通らない場合は、コード自体の控え違いの可能性があります。販売プレート（板）や購入時の控えと見比べてください。'},
 {c:'t',q:'書き出しボタンが押せない・書き出しできないときは？',k:['書き出しできない','ボタンが灰色','押せない','エクスポートできない'],a:'書き出し・保存・印刷は、ライセンス未登録の間はブロックされる仕様です。まずライセンス登録の状態を確認してください。\n登録済みなのにできない場合は、月1回のオンライン確認の期限を過ぎている可能性があります。一度ネットに接続した状態で起動し直してください。'},
-{c:'t',q:'描いた図形が消えてしまったときは？',k:['消えた','図形がない','消してしまった','なくした'],a:'まずUndo（元に戻す）を数回試してください。間違えて削除した直後なら戻せます。\n戻らない場合は次を確認します。\n1. レイヤーが非表示になっていないか\n2. 白など背景と同じ色になっていないか\n3. 別の図形の後ろ（背面）に隠れていないか\n4. 画面の外に移動していないか（全体表示で確認）'},
+{c:'t',q:'描いた図形が消えてしまったときは？',k:['消えた','図形がない','消してしまった','なくした','描いた図形が消えてしまったとき','きはと描いた図形が消えてしまった','描いた形が消えてしまったときは'],a:'まずUndo（元に戻す）を数回試してください。間違えて削除した直後なら戻せます。\n戻らない場合は次を確認します。\n1. レイヤーが非表示になっていないか\n2. 白など背景と同じ色になっていないか\n3. 別の図形の後ろ（背面）に隠れていないか\n4. 画面の外に移動していないか（全体表示で確認）'},
 {c:'t',q:'図形が見つからない・画面のどこにあるか分からないときは？',k:['見つからない','どこにある','画面外','見当たらない','探す'],a:'表示を「全体表示」にすると、アートボード全体と画面外のオブジェクトが見えるようになります。\n・レイヤーパネルでオブジェクトの一覧から選ぶと、場所がハイライトされます\n・非表示やロックがかかっているレイヤーがないかも確認してください'},
 {c:'t',q:'動作が重い・カクカクするときは？',k:['重い','遅い','カクカク','固まる','もたつく'],a:'重くなる主な原因は、オブジェクト数の多さと、細かすぎるパスです。\n対処：\n1. 使っていないレイヤーを非表示にする\n2. 複雑なパスはアンカー数を減らす（単純化）\n3. 大きな画像データは解像度を下げる\n4. 他のドキュメントタブを閉じる\n5. アプリを再起動する\n大きなデータでも描画自体は保たれる設計ですが、端末の性能によっては分割作業がおすすめです。'},
-{c:'t',q:'色が思ったのと違う・画面と印刷で色が変わるときは？',k:['色が違う','色が変わる','くすむ','印刷の色','思った色にならない'],a:'画面はRGB、印刷はCMYKで色の作り方が違うため、鮮やかな色は印刷で少し落ち着いて見えることがあります。\n・印刷用データはCMYKで書き出し、PDFで色味を確認してください\n・スポイトで色を拾ったつもりが線の色だった、という取り違えもよくあります。塗りと線のどちらを編集しているか確認してください'},
-{c:'t',q:'印刷がずれる・大きさが違うときは？',k:['印刷ずれる','サイズが違う','大きさが違う','実寸にならない','縮小される'],a:'確認ポイントは3つです。\n1. 書き出しが実寸mm指定になっているか\n2. PNG/JPGの場合はdpi指定が印刷側と合っているか（300dpi目安）\n3. 印刷ダイアログで「用紙に合わせる」等の拡大縮小がONになっていないか（「実際のサイズ」を選ぶ）\n位置のずれは、塗り足しとトンボの設定もあわせて確認してください。'},
-{c:'t',q:'保存できない・保存したファイルが見つからないときは？',k:['保存できない','ファイルがない','どこに保存','保存先'],a:'保存がブロックされるのは、ライセンス未登録の間か、月1回のオンライン確認が切れているときです。登録状態を確認してください。\n保存できたのに見つからない場合は、保存先フォルダ（ダウンロードフォルダなど）とファイル名を確認してください。ブラウザ版ではダウンロードとして保存されます。'},
+{c:'t',q:'色が思ったのと違う・画面と印刷で色が変わるときは？',k:['色が違う','色が変わる','くすむ','印刷の色','思った色にならない','画面と印刷でいろが変わるときは','いろが違う','カラーが違うについて'],a:'画面はRGB、印刷はCMYKで色の作り方が違うため、鮮やかな色は印刷で少し落ち着いて見えることがあります。\n・印刷用データはCMYKで書き出し、PDFで色味を確認してください\n・スポイトで色を拾ったつもりが線の色だった、という取り違えもよくあります。塗りと線のどちらを編集しているか確認してください'},
+{c:'t',q:'印刷がずれる・大きさが違うときは？',k:['印刷ずれる','サイズが違う','大きさが違う','実寸にならない','縮小される','いんさつずれる','プリントずれるについて'],a:'確認ポイントは3つです。\n1. 書き出しが実寸mm指定になっているか\n2. PNG/JPGの場合はdpi指定が印刷側と合っているか（300dpi目安）\n3. 印刷ダイアログで「用紙に合わせる」等の拡大縮小がONになっていないか（「実際のサイズ」を選ぶ）\n位置のずれは、塗り足しとトンボの設定もあわせて確認してください。'},
+{c:'t',q:'保存できない・保存したファイルが見つからないときは？',k:['保存できない','ファイルがない','どこに保存','保存先','セーブしたファイルが見つからないときは','セーブできないについて','保存できないのやり方'],a:'保存がブロックされるのは、ライセンス未登録の間か、月1回のオンライン確認が切れているときです。登録状態を確認してください。\n保存できたのに見つからない場合は、保存先フォルダ（ダウンロードフォルダなど）とファイル名を確認してください。ブラウザ版ではダウンロードとして保存されます。'},
 {c:'t',q:'ファイルが開けない・読み込めないときは？',k:['開けない','読み込めない','取り込めない','エラーで開けない'],a:'対処の順番です。\n1. 対応形式かどうか確認する（SVG／PDF／EPS／AI／PSDの読み込みに対応）\n2. Aegisライトの安全チェックで止められていないか、表示メッセージを確認する\n3. ファイルが壊れていないか、入手元で再ダウンロードする\n4. 容量が極端に大きい場合は、分割や解像度を下げて試す\nチェックで止められたファイルは無理に取り込まず、入手元を確認してください。'},
-{c:'t',q:'文字が表示されない・フォントが変わってしまうときは？',k:['文字が出ない','フォントが違う','文字化け','置き換わる'],a:'その端末にないフォントを使っていると、別のフォントに置き換わって表示されます。\n・フォント名を確認し、使えるフォントに変える\n・他の端末や印刷所に渡すデータは、文字をアウトライン化するとフォントに依存しなくなります（打ち直しはできなくなるので元データは残してください）'},
+{c:'t',q:'文字が表示されない・フォントが変わってしまうときは？',k:['文字が出ない','フォントが違う','文字化け','置き換わる','フォントが変わってしまう','テキストが出ないについて'],a:'その端末にないフォントを使っていると、別のフォントに置き換わって表示されます。\n・フォント名を確認し、使えるフォントに変える\n・他の端末や印刷所に渡すデータは、文字をアウトライン化するとフォントに依存しなくなります（打ち直しはできなくなるので元データは残してください）'},
 {c:'t',q:'Undoしすぎた・戻しすぎたときは？',k:['戻しすぎ','Redo','やり直したい','戻りすぎた'],a:'Redo（やり直し）で、戻しすぎた分を前に進められます。Ctrl+Shift+Z（またはCtrl+Y）、スマホ・タブレットでは「やり直す」ボタンです。\nただし、Undoした後に新しい操作をすると、その先の履歴は消えてRedoできなくなります。気づいたらすぐRedoしてください。'},
-{c:'t',q:'線の太さが変えられない・線が出ないときは？',k:['線が変えられない','線が出ない','太さが効かない','線幅'],a:'確認ポイントです。\n1. 線の色が「なし」になっていないか\n2. 編集対象が塗りではなく線になっているか\n3. 線幅が0になっていないか\n4. 選んでいるオブジェクトが画像やグループ全体ではないか（グループ編集で中に入る）'},
+{c:'t',q:'線の太さが変えられない・線が出ないときは？',k:['線が変えられない','線が出ない','太さが効かない','線幅','せんの太さが変えられない','せんが変えられない','ラインが変えられない'],a:'確認ポイントです。\n1. 線の色が「なし」になっていないか\n2. 編集対象が塗りではなく線になっているか\n3. 線幅が0になっていないか\n4. 選んでいるオブジェクトが画像やグループ全体ではないか（グループ編集で中に入る）'},
 {c:'t',q:'選択できない・タップしても反応しないときは？',k:['選べない','選択できない','反応しない','タップできない','クリックできない'],a:'確認ポイントです。\n1. そのレイヤーがロックされていないか\n2. 非表示になっていないか\n3. 上に透明なオブジェクトが重なっていないか（背面へ送る／消す）\n4. グループの中のものは、ダブルクリックでグループ編集に入ってから選ぶ\n塗りなし図形は内側タップでも選べる仕様です。'},
-{c:'t',q:'グラデーションが表示されない・単色になるときは？',k:['グラデーション出ない','単色になる','グラデが効かない'],a:'確認ポイントです。\n1. 塗りがグラデーションに切り替わっているか（線ではなく塗り）\n2. カラーストップの色が全部同じ色になっていないか\n3. 角度や位置が極端で、変化が見える範囲の外にないか\n色を2色以上に変えて、ストップの間隔を広げると変化が見えます。'},
+{c:'t',q:'グラデーションが表示されない・単色になるときは？',k:['グラデーション出ない','単色になる','グラデが効かない','グラデーション出ないってどうやるの','グラデーション出ないしたい','単いろになるときは','グラデーション出ないが分からない','グラデーション出ないって何','グラデーション出ないができない','グラデーション出ないとは','グラデーション出ないのやり方'],a:'確認ポイントです。\n1. 塗りがグラデーションに切り替わっているか（線ではなく塗り）\n2. カラーストップの色が全部同じ色になっていないか\n3. 角度や位置が極端で、変化が見える範囲の外にないか\n色を2色以上に変えて、ストップの間隔を広げると変化が見えます。'},
 {c:'t',q:'パスファインダーが効かない・形が変わらないときは？',k:['パスファインダーできない','合体しない','形が変わらない'],a:'パスファインダーは「図形を2つ以上選んで、重なっている」ことが前提です。\n・選択数が1つだけになっていないか\n・図形どうしが実際に重なっているか（離れていると変化が見えません）\n・対象が画像や文字（未アウトライン化）ではないか\nを確認してください。分割・トリムは結果が面ごとに分かれるため、見た目がほぼ同じでも中身は分かれています。'},
 {c:'t',q:'コピー＆ペーストで位置がずれる・貼れないときは？',k:['貼れない','ペーストできない','位置がずれる','コピペ'],a:'貼り付け位置は、元の位置に重ねて貼る設定と、画面中央に貼る場合があります。ずれる場合は一度「全体表示」にして確認してください。\n別のドキュメントへ貼る場合は、タブを切り替えてから貼り付けます。貼れないときは、コピー元のオブジェクトがロックされていないか確認してください。'},
 {c:'t',q:'ズームがおかしくなった・画面が真っ白になったときは？',k:['ズーム異常','真っ白','画面がおかしい','表示が崩れた','NaN'],a:'まず「全体表示」で表示倍率をリセットしてください。ほとんどの表示異常はこれで直ります。\n直らない場合は、ドキュメントを保存してからアプリを再読み込みしてください。異常な数値が入ったオブジェクトがあると表示計算が崩れることがあるので、そのオブジェクトの寸法を正しい値に直してください。'},
-{c:'t',q:'レーザーで切ったら内側が落ちてしまったときは？',k:['落ちた','内側が落ちる','レーザー失敗','切りすぎ'],a:'閉じた形の内側は、切り抜くと物理的に落ちてしまいます。データ側の対策は「つなぎ（ブリッジ）」です。\n・落ちる部分と外側を細い橋でつなぐ\n・書き出し前にレーザー補助表示をONにすると、落ちる部分は赤＋破線で警告されます\n文字の内側（「日」「目」など）は特に落ちやすい部分です。'},
-{c:'t',q:'SVGを取り込んだら形が崩れたときは？',k:['取り込み崩れる','形が違う','SVGおかしい','インポート崩れ'],a:'元のSVGの作り方によっては、取り込み時に見た目が変わることがあります。\n・元のソフト側で、線をアウトライン化してから書き出し直す\n・グラデーションやマスクなど複雑な効果は、単純な形に分解してから取り込む\n・グループが多重になっている場合は解除してから書き出す\nと安定します。取り込んだ直後に全体表示で形を確認してください。'},
-{c:'t',q:'月1回のオンライン確認ができない・失敗するときは？',k:['確認できない','確認失敗','オンライン確認エラー','期限切れ'],a:'ネットに接続した状態でアプリを起動し直してください。公共Wi-Fiなどでログイン画面が出るタイプの接続だと、確認通信が通らないことがあります。\n確認ができるまでの間は書き出し・保存・印刷が止まりますが、編集は続けられます。接続を変えて再度お試しください。'},
+{c:'t',q:'レーザーで切ったら内側が落ちてしまったときは？',k:['落ちた','内側が落ちる','レーザー失敗','切りすぎ'],s:'laser',a:'閉じた形の内側は、切り抜くと物理的に落ちてしまいます。データ側の対策は「つなぎ（ブリッジ）」です。\n・落ちる部分と外側を細い橋でつなぐ\n・書き出し前にレーザー補助表示をONにすると、落ちる部分は赤＋破線で警告されます\n文字の内側（「日」「目」など）は特に落ちやすい部分です。'},
+{c:'t',q:'SVGを取り込んだら形が崩れたときは？',k:['取り込み崩れる','形が違う','SVGおかしい','インポート崩れ','SVGを取り込んだら形が崩れたとき','きはとSVGを取り込んだら形が崩れた','SVGを取り込んだら図形が崩れたときは'],a:'元のSVGの作り方によっては、取り込み時に見た目が変わることがあります。\n・元のソフト側で、線をアウトライン化してから書き出し直す\n・グラデーションやマスクなど複雑な効果は、単純な形に分解してから取り込む\n・グループが多重になっている場合は解除してから書き出す\nと安定します。取り込んだ直後に全体表示で形を確認してください。'},
+{c:'t',q:'月1回のオンライン確認ができない・失敗するときは？',k:['確認できない','確認失敗','オンライン確認エラー','期限切れ','月1回のオンライン確認ができない','月1回','かくにんできない','チェックできない'],a:'ネットに接続した状態でアプリを起動し直してください。公共Wi-Fiなどでログイン画面が出るタイプの接続だと、確認通信が通らないことがあります。\n確認ができるまでの間は書き出し・保存・印刷が止まりますが、編集は続けられます。接続を変えて再度お試しください。'},
 {c:'t',q:'アプリが起動しない・画面が止まるときは？',k:['起動しない','開かない','フリーズ','止まる','真っ黒'],a:'対処の順番です。\n1. ブラウザ／アプリを完全に閉じて開き直す\n2. 端末を再起動する\n3. ブラウザ版の場合は再読み込みする\n注意：ブラウザのデータを消去すると、このAthenaの認証記録も消えて再入力が必要になります。データ消去の前に、ライセンスコードの控えがあるか確認してください。'},
 {c:'t',q:'スマホでアートボードが見切れる・全体が入らないときは？',k:['見切れる','全体が見えない','はみ出す','スマホ表示'],a:'スマホではキャンバスを大きく見せるUIのため、最初は一部だけ表示されることがあります。「全体表示」を使うとアートボード全体が画面に収まります。\nピンチ操作で縮小しても全体確認ができます。データ自体が切れているわけではありません。'},
 {c:'t',q:'間違えて上書き保存してしまったときは？',k:['上書き','前のデータに戻したい','上書きしてしまった'],a:'上書き前の状態に戻す機能はないため、作業中は「別名で保存」で版を分けるのが安全です。\n上書き直後でアプリを閉じていなければ、Undoで操作を戻してから別名保存できる場合があります。今後は大きな変更の前にコピーを残す習慣がおすすめです。'},
-{c:'t',q:'印刷したら線が消えた・細い線が出ないときは？',k:['線が消える','細い線','印刷で出ない','かすれる'],a:'細すぎる線は印刷で再現できないことがあります。線幅を太くしてください（目安として0.25pt未満は消えやすいとされます）。\nまた、線の色が白や極端に薄い色になっていないか、画面の拡大表示で線そのものが見えるかも確認してください。レーザー彫刻でも細線は同様に再現限界があります。'}
+{c:'t',q:'印刷したら線が消えた・細い線が出ないときは？',k:['線が消える','細い線','印刷で出ない','かすれる','細いせんが出ないときは','せんが消える','ラインが消えるについて'],a:'細すぎる線は印刷で再現できないことがあります。線幅を太くしてください（目安として0.25pt未満は消えやすいとされます）。\nまた、線の色が白や極端に薄い色になっていないか、画面の拡大表示で線そのものが見えるかも確認してください。レーザー彫刻でも細線は同様に再現限界があります。'}
 ]);
 
 KB_BUILTIN = KB_BUILTIN.concat([
@@ -587,28 +702,28 @@ KB_BUILTIN = KB_BUILTIN.concat([
 {c:'u',q:'ズームイン・ズームアウトの方法は？',k:['ズーム','拡大表示','縮小表示','倍率','ピンチ'],a:'PCではCtrl＋マウスホイール（またはズームボタン）、スマホ・タブレットではピンチ操作で拡大・縮小できます。「全体表示」を使うとアートボード全体が画面に収まります。細かいアンカー編集のときは拡大すると正確に作業できます。'},
 {c:'u',q:'画面をスクロール（パン）するには？',k:['スクロール','パン','画面移動','手のひら','移動表示'],a:'スペースキーを押しながらドラッグ（手のひらツール）で表示位置を動かせます。スマホでは2本指ドラッグでも移動できます。オブジェクトを動かすのではなく「見ている場所」を変える操作です。'},
 {c:'u',q:'オブジェクトをコピー・複製するには？',k:['コピー','複製','ペースト','複製方法','コピペ'],a:'選んだオブジェクトはコピー＆ペーストで複製できます。Alt（Option）を押しながらドラッグすると、その場で複製が作れます。同じパーツを何度も使うときは、複製してから整列・分布で並べると効率的です。'},
-{c:'u',q:'オブジェクトの重なり順（前面・背面）を変えるには？',k:['前面','背面','重なり順','順序','前に出す','後ろに送る'],a:'オブジェクトを選んで、重なり順の操作（前面へ／背面へ／1つ前へ／1つ後へ）を使います。レイヤーパネルでの並び替えでも同じことができます。「描いたのに見えない」ときは、大きな図形の背面に隠れていることがよくあります。'},
+{c:'u',q:'オブジェクトの重なり順（前面・背面）を変えるには？',k:['前面','背面','重なり順','順序','前に出す','後ろに送る'],s:'layers',a:'オブジェクトを選んで、重なり順の操作（前面へ／背面へ／1つ前へ／1つ後へ）を使います。レイヤーパネルでの並び替えでも同じことができます。「描いたのに見えない」ときは、大きな図形の背面に隠れていることがよくあります。'},
 {c:'u',q:'グリッド（方眼）を表示するには？',k:['グリッド','方眼','マス目','格子表示'],a:'表示メニューからグリッド表示をONにすると、アートボードに方眼が出ます。間隔は設定で変えられます。ガイドと同様に、グリッド自体は書き出しには入りません。等間隔の配置や寸法感の確認に向いています。'},
 {c:'u',q:'スナップ（吸着）をON/OFFするには？',k:['スナップ','吸着','くっつく','ガイドに吸着','ピッタリ'],a:'スナップは、移動や描画のときにガイド・グリッド・他のオブジェクトの端へ自動で吸着する機能です。表示／設定メニューでON/OFFできます。正確にそろえたいときはON、自由に置きたいときはOFFがおすすめです。'},
-{c:'u',q:'オブジェクトをロック・非表示にするには？',k:['ロック','鍵','非表示','隠す','固定する'],a:'レイヤーパネルで、レイヤーやオブジェクトごとにロック（鍵）と表示／非表示（目）を切り替えられます。背景など触りたくない部分をロックしておくと、誤操作が防げます。ロック中は選択も移動もできません。'},
-{c:'u',q:'線の色・太さ・種類（破線など）を変えるには？',k:['線の色','線幅','破線','点線','線の種類','輪郭'],a:'オブジェクトを選んで、線の設定から変えます。\n・色：線のカラーを選ぶ（「なし」も選べます）\n・太さ：数値で指定します\n・種類：実線のほか破線・点線も選べます。破線は切り取り線や縫い目の表現にも使えます'},
+{c:'u',q:'オブジェクトをロック・非表示にするには？',k:['ロック','鍵','非表示','隠す','固定する','ロックってどうやるの','ロックが分からない','ロックって何','ロックのやり方'],a:'レイヤーパネルで、レイヤーやオブジェクトごとにロック（鍵）と表示／非表示（目）を切り替えられます。背景など触りたくない部分をロックしておくと、誤操作が防げます。ロック中は選択も移動もできません。'},
+{c:'u',q:'線の色・太さ・種類（破線など）を変えるには？',k:['線の色','線幅','破線','点線','線の種類','輪郭','せんの色','線のカラー'],s:'zigzag',a:'オブジェクトを選んで、線の設定から変えます。\n・色：線のカラーを選ぶ（「なし」も選べます）\n・太さ：数値で指定します\n・種類：実線のほか破線・点線も選べます。破線は切り取り線や縫い目の表現にも使えます'},
 {c:'u',q:'塗りの透明度を変えるには？',k:['透明度','不透明度','半透明','薄くする','透ける'],a:'オブジェクトを選んで不透明度（透明度）を設定すると、塗りを透けさせることができます。下の絵を透かして見せたいときや、重ねた色の混ざりを表現したいときに使います。レイヤー全体に効かせることもできます。'},
-{c:'u',q:'色を一括で置き換えるには？',k:['色変更','置き換え','一括変更','色を変える'],a:'同じ色を使ったオブジェクトは、色の置き換え機能でまとめて変えられます。スウォッチに登録した色を変更すると、その色を使っている場所へ反映させることもできます。試し配色を変えるときに便利です。'},
-{c:'u',q:'回転コピー（同じ角度で繰り返し複製）するには？',k:['回転コピー','繰り返し複製','ぐるり','等角度','複製回転'],a:'中心点を決めて回転させながら複製すると、歯車の歯や花びらのような等間隔の繰り返しが作れます。\n手順：対象を選び、回転の中心を花の中心などに合わせ、角度を指定して「複製しながら回転」を繰り返します。360÷個数の角度にすると1周そろいます。'},
+{c:'u',q:'色を一括で置き換えるには？',k:['色変更','置き換え','一括変更','色を変える','いろ変更','カラー変更について','色変更が分からない','色変更ができない'],a:'同じ色を使ったオブジェクトは、色の置き換え機能でまとめて変えられます。スウォッチに登録した色を変更すると、その色を使っている場所へ反映させることもできます。試し配色を変えるときに便利です。'},
+{c:'u',q:'回転コピー（同じ角度で繰り返し複製）するには？',k:['回転コピー','繰り返し複製','ぐるり','等角度','複製回転','回すコピー'],a:'中心点を決めて回転させながら複製すると、歯車の歯や花びらのような等間隔の繰り返しが作れます。\n手順：対象を選び、回転の中心を花の中心などに合わせ、角度を指定して「複製しながら回転」を繰り返します。360÷個数の角度にすると1周そろいます。'},
 {c:'u',q:'左右対称・上下対称に描くには？',k:['対称','左右対称','シンメトリー','鏡像','ミラー'],a:'半分だけ描いて、反転コピー→合体する方法が確実です。\n1. 形の半分を作る\n2. コピーして水平に反転し、位置を合わせる\n3. 両方選んでパスファインダーの「合体」\n中心にガイドを引いておくと合わせやすくなります。'},
 {c:'u',q:'パスを単純化（アンカーを減らす）するには？',k:['単純化','アンカー減らす','滑らかに','点数削減','軽くする'],a:'パスを選んで「単純化」を実行すると、形を保ちながらアンカーポイントの数を減らせます。手書きパスや取り込みデータのギザギザを整えたり、データを軽くしたりしたいときに使います。強さを上げすぎると形が崩れるので、様子を見ながら調整してください。'},
 {c:'u',q:'2つのパスをつなげる（連結）には？',k:['連結','つなげる','パス結合','線をつなぐ','ジョイン'],a:'端点どうしが近い2つのパスは、両方選んで「連結」で1本につなげられます。端点が離れているとつながらないので、先に端点を近づけてください。開いたパスを閉じたいときにも使えます。'},
 {c:'u',q:'パスの向き（始点・終点）を入れ替えるには？',k:['向き','反転パス','始点終点','方向入れ替え'],a:'パスを選んで「パスの向きを反転」を使うと、始点と終点が入れ替わります。パス上文字の流れ方や、ブラシの向きが逆になってしまうときに調整します。'},
 {c:'u',q:'文字の間隔（字間・行間）を調整するには？',k:['字間','行間','文字間隔','カーニング','行送り'],a:'文字設定で調整できます。\n・字間（トラッキング）：文字どうしの間隔全体\n・行間（行送り）：複数行のときの行の間隔\n見出しは字間を少し詰めると締まって見え、本文は行間を広めにすると読みやすくなります。'},
-{c:'u',q:'文字をパスに沿わせたまま文言を変えるには？',k:['パス上文字編集','文言変更','沿わせた文字を直す'],a:'パス上文字は、文字としてそのまま編集できます。文字部分をダブルクリックして打ち直すと、沿ったまま文言だけ変わります。アウトライン化してしまうと打ち直せなくなるので、文言が確定するまでは文字のままにしておいてください。'},
-{c:'u',q:'画像を配置するには？下絵として使うには？',k:['画像配置','写真を置く','下絵','トレース準備','画像入れる'],a:'「開く／読み込み」や配置メニューから画像を選ぶと、アートボードに配置できます。読み込み時にはAegisライトの安全チェックが行われます。\n下絵として使うときは、画像のレイヤーをロックし、不透明度を下げておくと、上にパスを描く作業がしやすくなります。'},
-{c:'u',q:'作業を保存する・ファイルとして残すには？',k:['保存','ファイル保存','残す','ドキュメント保存'],a:'ドキュメントはファイルとして保存できます。大きな変更の前には「別名で保存」で版を分けておくと安心です。\n注意：ライセンス未登録の間は保存がブロックされます。書き出し（SVG等）とは別に、編集を続けられる形式での保存が基本です。'},
+{c:'u',q:'文字をパスに沿わせたまま文言を変えるには？',k:['パス上文字編集','文言変更','沿わせた文字を直す','文字をパスに沿わせたまま文言を変えるに','パス上文字編集ってどうやるの','パス上文字編集したい','パス上テキスト編集について','パス上文字編集って何','パス上文字編集のやり方','パスに沿わせたまま','文字編集','パス上文字を編集'],s:'circleText',a:'パス上文字は、文字としてそのまま編集できます。文字部分をダブルクリックして打ち直すと、沿ったまま文言だけ変わります。アウトライン化してしまうと打ち直せなくなるので、文言が確定するまでは文字のままにしておいてください。'},
+{c:'u',q:'画像を配置するには？下絵として使うには？',k:['画像配置','写真を置く','下絵','トレース準備','画像入れる','写真配置について'],a:'「開く／読み込み」や配置メニューから画像を選ぶと、アートボードに配置できます。読み込み時にはAegisライトの安全チェックが行われます。\n下絵として使うときは、画像のレイヤーをロックし、不透明度を下げておくと、上にパスを描く作業がしやすくなります。'},
+{c:'u',q:'作業を保存する・ファイルとして残すには？',k:['保存','ファイル保存','残す','ドキュメント保存','セーブについて'],a:'ドキュメントはファイルとして保存できます。大きな変更の前には「別名で保存」で版を分けておくと安心です。\n注意：ライセンス未登録の間は保存がブロックされます。書き出し（SVG等）とは別に、編集を続けられる形式での保存が基本です。'},
 {c:'u',q:'最近開いたファイルを開くには？',k:['最近','履歴ファイル','前回の続き','開き直す'],a:'ファイルメニューの「最近開いたファイル」から選べます。前回の作業の続きをすぐ始められます。一覧にない場合は、保存先フォルダから直接開いてください。'},
-{c:'u',q:'キーボードショートカットの一覧は？',k:['ショートカット','キー操作','早い操作','Ctrl'],a:'よく使うものだけ覚えると作業が速くなります。\n・Ctrl+Z：元に戻す／Ctrl+Shift+Z：やり直し\n・Ctrl+C／Ctrl+V：コピー／貼り付け\n・Ctrl+S：保存\n・Delete：削除\n・Shift＋ドラッグ：正方形・正円、縦横比固定\nツール切り替えのキーは各ツールのチップ（ツールチップ）に表示されます。'},
-{c:'u',q:'アートボードの背景色を変えるには？',k:['背景色','ボードの色','キャンバス色','地色'],a:'アートボードの設定で背景色を指定できます。白い図形の確認用に一時的に濃い背景にしたり、作品そのものの地色として使ったりできます。書き出しに背景を含めるかどうかは書き出し設定で選べます（透過PNGでは背景なしも可能です）。'},
+{c:'u',q:'キーボードショートカットの一覧は？',k:['ショートカット','キー操作','早い操作','Ctrl','一覧は'],a:'よく使うものだけ覚えると作業が速くなります。\n・Ctrl+Z：元に戻す／Ctrl+Shift+Z：やり直し\n・Ctrl+C／Ctrl+V：コピー／貼り付け\n・Ctrl+S：保存\n・Delete：削除\n・Shift＋ドラッグ：正方形・正円、縦横比固定\nツール切り替えのキーは各ツールのチップ（ツールチップ）に表示されます。'},
+{c:'u',q:'アートボードの背景色を変えるには？',k:['背景色','ボードの色','キャンバス色','地色','背景いろ','背景カラー'],s:'board',a:'アートボードの設定で背景色を指定できます。白い図形の確認用に一時的に濃い背景にしたり、作品そのものの地色として使ったりできます。書き出しに背景を含めるかどうかは書き出し設定で選べます（透過PNGでは背景なしも可能です）。'},
 {c:'u',q:'寸法を数値で正確に入力するには？',k:['数値入力','寸法','正確な大きさ','mm入力','座標'],a:'オブジェクトを選んで変形パネル（プロパティ）で、幅・高さ・位置（X/Y）を数値入力できます。単位はmmも使えます。名刺サイズや板の寸法など、正確さが必要なときはドラッグではなく数値入力が確実です。'},
-{c:'u',q:'複数のオブジェクトをまとめて色を変えるには？',k:['まとめて色','一括色変更','複数選択色','同じ色に'],a:'Shiftキーを押しながら複数選ぶ（またはドラッグで囲む）と、まとめて選択できます。その状態で塗りや線の色を変えると、全員に一度に反映されます。同じ色のものを全部選びたいときは「同じ塗りを選択」のような同一属性の選択も便利です。'},
-{c:'u',q:'描いた順番とレイヤーの関係は？',k:['描いた順','レイヤー順','新しく描くと上','順番の仕組み'],a:'後から描いたオブジェクトほど前面（上）に重なります。レイヤーパネルでは一覧の上が前面です。重なりを変えたいときは、オブジェクトの重なり順操作か、レイヤーパネルでの並び替えを使います。'},
+{c:'u',q:'複数のオブジェクトをまとめて色を変えるには？',k:['まとめて色','一括色変更','複数選択色','同じ色に','まとめていろ','オブジェクトをま','まとめてカラー'],a:'Shiftキーを押しながら複数選ぶ（またはドラッグで囲む）と、まとめて選択できます。その状態で塗りや線の色を変えると、全員に一度に反映されます。同じ色のものを全部選びたいときは「同じ塗りを選択」のような同一属性の選択も便利です。'},
+{c:'u',q:'描いた順番とレイヤーの関係は？',k:['描いた順','レイヤー順','新しく描くと上','順番の仕組み'],s:'layers',a:'後から描いたオブジェクトほど前面（上）に重なります。レイヤーパネルでは一覧の上が前面です。重なりを変えたいときは、オブジェクトの重なり順操作か、レイヤーパネルでの並び替えを使います。'},
 {c:'u',q:'タッチ操作（スマホ）での選択・移動のコツは？',k:['タッチ','スマホ操作','指で動かす','タップ選択'],a:'タップで選択、ドラッグで移動です。小さいオブジェクトは画面を拡大してからタップすると確実です。タップ領域は小さな対象でも選びやすいよう広めに取られています。2本指ピンチでズーム、2本指ドラッグで画面移動ができます。'},
 {c:'u',q:'設定画面では何が変えられる？',k:['設定','環境設定','オプション','カスタマイズ'],a:'設定では、表示（ガイド・グリッド・レーザー補助表示のON/OFF）、単位、スナップの強さ、アプリロックなどを変更できます。Athena側の設定（この画面の⚙）では、文字サイズやテーマ、ライセンス管理、学習候補の書き出しができます。'},
 {c:'u',q:'ヘルプやチュートリアルはどこにある？',k:['ヘルプ','チュートリアル','使い方ガイド','困ったとき'],a:'基本操作の疑問は、このAthenaに聞くのが一番早いです。「カテゴリから探す」や「固定の質問」コーナーから、やりたいことに近い質問を選んでください。答えが見つからない質問は記録され、今後の知識追加の参考になります。'},
@@ -617,32 +732,32 @@ KB_BUILTIN = KB_BUILTIN.concat([
 ]);
 KB_BUILTIN = KB_BUILTIN.concat([
 /* ---------- 制作補助 追加26件 ---------- */
-{c:'m',q:'雪の結晶の作り方を教えて',k:['雪','結晶','スノーフレーク','冬'],s:'star',a:'雪の結晶は「枝1本＋回転コピー」が基本です。\n手順：\n1. 中心から伸びる枝を1本描く（細い線や小さなV字の組み合わせ）\n2. 60°ずつ回転コピーして6本にする\n3. 線のまま使うか、アウトライン化して図形にする\n対称性が命なので、ガイドを引いてから描くと整います。'},
-{c:'m',q:'リボンの作り方を教えて',k:['リボン','ribbon','結び目','帯'],a:'リボンは「帯＋両端の切り込み＋結び目」で作ります。\n手順：\n1. 横長の四角形（帯）を描きます\n2. 両端をアンカー編集でV字に切り込みます\n3. 中央に小さな四角形を重ねて結び目にします\n4. 帯に少し波打つ変形を加えると柔らかく見えます\nバナー風の見出し装飾にも使えます。'},
+{c:'m',q:'雪の結晶の作り方を教えて',k:['雪','結晶','スノーフレーク','冬','雪ってどうやる','雪したい','雪が分からない','雪って何','雪ができない','雪とは','雪のやり方'],s:'star',a:'雪の結晶は「枝1本＋回転コピー」が基本です。\n手順：\n1. 中心から伸びる枝を1本描く（細い線や小さなV字の組み合わせ）\n2. 60°ずつ回転コピーして6本にする\n3. 線のまま使うか、アウトライン化して図形にする\n対称性が命なので、ガイドを引いてから描くと整います。'},
+{c:'m',q:'リボンの作り方を教えて',k:['リボン','ribbon','結び目','帯','リボンを作りたい'],s:'badge',a:'リボンは「帯＋両端の切り込み＋結び目」で作ります。\n手順：\n1. 横長の四角形（帯）を描きます\n2. 両端をアンカー編集でV字に切り込みます\n3. 中央に小さな四角形を重ねて結び目にします\n4. 帯に少し波打つ変形を加えると柔らかく見えます\nバナー風の見出し装飾にも使えます。'},
 {c:'m',q:'しずく（水滴）の作り方を教えて',k:['しずく','水滴','雫','ドロップ'],a:'しずくは円と三角形の応用です。\n手順：\n1. 円を描きます\n2. 上のアンカーを上へ引っ張り、先端をとがらせます\n3. 左右のアンカーのハンドルを調整して、ふくらみを整えます\n先端のとがり具合で、水滴にも炎にも見せられます。'},
 {c:'m',q:'葉っぱの作り方を教えて',k:['葉っぱ','葉','リーフ','植物'],a:'葉っぱは楕円の両端をとがらせるのが基本です。\n手順：\n1. 楕円を描きます\n2. 左右（または上下）のアンカーを角にして先端をとがらせます\n3. 中央に細い線で葉脈を描きます\n4. 少し回転させると自然な向きになります\n色を変えて複製すると、枝やリースの材料になります。'},
 {c:'m',q:'キラキラ（4つ星・スパークル）の作り方を教えて',k:['キラキラ','スパークル','輝き','四つ星','光'],s:'star',a:'キラキラは、へこみの深い星形です。\n手順：\n1. 星形を作り、角の数を4にします\n2. へこみ具合を深く（内側を中心近くまで）します\n3. 縦に少し伸ばすと光らしくなります\n大きさの違うものを2〜3個添えると、輝きの表現になります。'},
-{c:'m',q:'木（ツリー）の作り方を教えて',k:['木','ツリー','クリスマスツリー','松'],a:'クリスマスツリー風の木は、三角形の重なりで作ります。\n手順：\n1. 三角形を3つ、上が小さく下が大きい順に重ねます\n2. 下に四角形の幹を置きます\n3. 全部選んで合体させるか、色分けしたまま使います\n4. 星や丸の飾りを乗せれば完成です\n丸い木は、円＋幹でも作れます。'},
-{c:'m',q:'家の作り方を教えて',k:['家','ハウス','建物','ホーム'],a:'家は四角形＋三角形の屋根が基本です。\n手順：\n1. 四角形（壁）を描きます\n2. 上に三角形（屋根）を乗せます\n3. 小さい四角形でドアと窓を置きます\n4. 色を変えて完成です\nアイコン風なら合体してシルエットに、イラスト風なら色分けのままで使います。'},
-{c:'m',q:'魚の作り方を教えて',k:['魚','さかな','フィッシュ','海'],a:'魚は楕円＋三角形の尾で作ります。\n手順：\n1. 横長の楕円（体）を描きます\n2. 後ろに三角形（尾びれ）を重ねます\n3. 合体してシルエットにします\n4. 小さい円で目を置き、線でエラを描きます\n向きは反転で変えられます。群れは複製＋少しずつ大きさ変更で作れます。'},
-{c:'m',q:'丸い枠（サークルフレーム）を作りたい',k:['丸枠','サークルフレーム','円の枠','リング枠'],s:'donut',a:'丸い枠はドーナツ形そのものです。\n手順：\n1. 大きい円と小さい円を中心をそろえて描きます\n2. 両方選んで複合パスを作成します\n枠の太さは2つの円の大きさの差で決まります。枠の上にパス上文字を乗せると、円形ロゴの土台になります。'},
+{c:'m',q:'木（ツリー）の作り方を教えて',k:['木','ツリー','クリスマスツリー','松','木ってどうやる','木したい','木が分からない','木って何','木ができない','木とは','木のやり方'],a:'クリスマスツリー風の木は、三角形の重なりで作ります。\n手順：\n1. 三角形を3つ、上が小さく下が大きい順に重ねます\n2. 下に四角形の幹を置きます\n3. 全部選んで合体させるか、色分けしたまま使います\n4. 星や丸の飾りを乗せれば完成です\n丸い木は、円＋幹でも作れます。'},
+{c:'m',q:'家の作り方を教えて',k:['家','ハウス','建物','ホーム','家ってどうやるの','家したい','自宅について','家が分からない','家って何','家ができない','家を作りたい','家とは','家のやり方'],a:'家は四角形＋三角形の屋根が基本です。\n手順：\n1. 四角形（壁）を描きます\n2. 上に三角形（屋根）を乗せます\n3. 小さい四角形でドアと窓を置きます\n4. 色を変えて完成です\nアイコン風なら合体してシルエットに、イラスト風なら色分けのままで使います。'},
+{c:'m',q:'魚の作り方を教えて',k:['魚','さかな','フィッシュ','海','魚ってどうやる','魚したい','魚が分からない','魚って何','魚ができない','魚を作りたい','魚とは','魚のやり方'],a:'魚は楕円＋三角形の尾で作ります。\n手順：\n1. 横長の楕円（体）を描きます\n2. 後ろに三角形（尾びれ）を重ねます\n3. 合体してシルエットにします\n4. 小さい円で目を置き、線でエラを描きます\n向きは反転で変えられます。群れは複製＋少しずつ大きさ変更で作れます。'},
+{c:'m',q:'丸い枠（サークルフレーム）を作りたい',k:['丸枠','サークルフレーム','円の枠','リング枠','丸枠が分からない','丸枠ができない'],s:'donut',a:'丸い枠はドーナツ形そのものです。\n手順：\n1. 大きい円と小さい円を中心をそろえて描きます\n2. 両方選んで複合パスを作成します\n枠の太さは2つの円の大きさの差で決まります。枠の上にパス上文字を乗せると、円形ロゴの土台になります。'},
 {c:'m',q:'ストライプ（しま模様）の背景を作りたい',k:['ストライプ','しま','縞','ボーダー','線模様'],s:'pattern',a:'ストライプはパターン化が簡単です。\n手順：\n1. 四角形を1つ描き、色を付けます\n2. 横に空白を空けてタイルとしてパターン登録します\n3. 背景の四角形に適用し、角度を変えれば斜めストライプにもなります\n太さの違う2色を並べると、2色ストライプになります。'},
 {c:'m',q:'ドット（水玉）の背景を作りたい',k:['水玉','ドット','丸模様','ポルカドット'],s:'pattern',a:'水玉はパターンの定番です。\n手順：\n1. 円を1つ描いてタイルの中央に置きます\n2. パターン登録して背景に適用します\n3. 大きさで印象が変わります（小さい＝上品、大きい＝ポップ）\nタイルの四隅にも円を置くと、継ぎ目のない千鳥配置になります。'},
 {c:'m',q:'名刺のレイアウトを作りたい',k:['名刺','カード','レイアウト','ビジネスカード'],s:'board',a:'名刺の基本構成です。\n手順：\n1. アートボードを名刺サイズ（91×55mm）にします\n2. 名前は大きく、肩書き・連絡先は小さく、左揃えか中央揃えでそろえます\n3. ロゴやマークは隅に小さく配置します\n4. 印刷用に塗り足し3mmを付けてベクターPDFで書き出します\n余白を多めに取ると読みやすく、上品に仕上がります。'},
-{c:'m',q:'ポスターの見出しを目立たせたい',k:['見出し','ポスター','目立つ文字','タイトル'],s:'gradText',a:'見出しを目立たせる方法の組み合わせです。\n・文字を大きく太くし、字間を少し詰める\n・塗りをグラデーションや濃い色にして背景と差をつける\n・縁取り（線を太く）を付ける\n・後ろに帯（四角形）を敷いて文字を乗せる\nやりすぎは逆効果なので、強弱の工夫は2つまでにするとまとまります。'},
-{c:'m',q:'影付き文字（ドロップシャドウ文字）を作りたい',k:['影文字','ドロップシャドウ文字','立体文字','浮き文字'],s:'outlineText',a:'手順：\n1. 文字を用意してコピーします\n2. コピー側をグレーにして少し右下へずらし、背面へ送ります\n3. 元の文字と影をグループ化します\nずれを大きく・色を変えるとポップな「ステッカー風文字」になります。'},
-{c:'m',q:'表・罫線のあるレイアウトを作りたい',k:['表','罫線','枠線','一覧表','スケジュール表'],a:'表は線と四角形の組み合わせで作ります。\n手順：\n1. グリッドを表示して、四角形を等間隔に並べます（分布で間隔をそろえる）\n2. 線の色と太さをそろえて罫線らしくします\n3. 文字は各マスの左上か中央にそろえます\n行の背景色を1行おきに変えると読みやすくなります。'},
+{c:'m',q:'ポスターの見出しを目立たせたい',k:['見出し','ポスター','目立つ文字','タイトル','目立つ'],s:'gradText',a:'見出しを目立たせる方法の組み合わせです。\n・文字を大きく太くし、字間を少し詰める\n・塗りをグラデーションや濃い色にして背景と差をつける\n・縁取り（線を太く）を付ける\n・後ろに帯（四角形）を敷いて文字を乗せる\nやりすぎは逆効果なので、強弱の工夫は2つまでにするとまとまります。'},
+{c:'m',q:'影付き文字（ドロップシャドウ文字）を作りたい',k:['影文字','ドロップシャドウ文字','立体文字','浮き文字','影文字ってどうやるの','影文字したい','影付きテキスト','影テキストについて','影文字が分からない','影文字って何','影文字ができない','立体','浮き','影文字とは','影文字のやり方'],s:'outlineText',a:'手順：\n1. 文字を用意してコピーします\n2. コピー側をグレーにして少し右下へずらし、背面へ送ります\n3. 元の文字と影をグループ化します\nずれを大きく・色を変えるとポップな「ステッカー風文字」になります。'},
+{c:'m',q:'表・罫線のあるレイアウトを作りたい',k:['表','罫線','枠線','一覧表','スケジュール表','表ってどうやる','表したい','あるレイアウトを作りたい','表が分からない','表って何','表ができない','表とは','表のやり方'],a:'表は線と四角形の組み合わせで作ります。\n手順：\n1. グリッドを表示して、四角形を等間隔に並べます（分布で間隔をそろえる）\n2. 線の色と太さをそろえて罫線らしくします\n3. 文字は各マスの左上か中央にそろえます\n行の背景色を1行おきに変えると読みやすくなります。'},
 {c:'m',q:'レース風・波型の縁飾りを作りたい',k:['レース','縁飾り','波型','フリル','スカラップ'],s:'wave',a:'波型の縁（スカラップ）は半円の繰り返しです。\n手順：\n1. 小さい円を横一列に等間隔で並べます（複製＋分布）\n2. 下半分を四角形で隠すか、合体して縁だけ残します\n3. 四角形の上下に付けるとレース風の枠になります\n円の大きさで波の細かさが変わります。'},
 {c:'m',q:'格子（チェックの線）模様を作りたい',k:['格子','チェック線','グリッド模様','方眼模様'],s:'pattern',a:'格子は直線のパターンで作ります。\n手順：\n1. 縦線1本と横線1本をタイルとして登録します\n2. 背景に適用すると方眼・格子になります\n3. 線の色を薄くするとノート風、濃くするとグラフ風になります\nパターンではなく本物の線で作りたい場合は、グリッド表示を目安に線を引いてください。'},
-{c:'m',q:'集中線・放射状の背景を作りたい',k:['集中線','放射','サンバースト','後光','漫画風'],a:'集中線は回転コピーの応用です。\n手順：\n1. 中心から外へ伸びる細い三角形（または線）を1つ作ります\n2. 中心を合わせて回転コピーを繰り返し、ぐるり1周させます\n3. 色を薄くすると背景らしくなります\n漫画の効果線や、目立たせたい要素の背景に使えます。'},
+{c:'m',q:'集中線・放射状の背景を作りたい',k:['集中線','放射','サンバースト','後光','漫画風','集中せん','集中ラインについて'],a:'集中線は回転コピーの応用です。\n手順：\n1. 中心から外へ伸びる細い三角形（または線）を1つ作ります\n2. 中心を合わせて回転コピーを繰り返し、ぐるり1周させます\n3. 色を薄くすると背景らしくなります\n漫画の効果線や、目立たせたい要素の背景に使えます。'},
 {c:'m',q:'カレンダー風の数字並びを作りたい',k:['カレンダー','日付','数字並び','月間表'],a:'数字をそろえて並べるのがコツです。\n手順：\n1. 数字の文字を1つ作り、複製して横に並べ、分布で等間隔にします\n2. 行を複製して下に並べます\n3. 各数字を打ち替えます（文字のまま編集できます）\n曜日見出しの行だけ色を変えるとカレンダーらしくなります。'},
-{c:'m',q:'アイコンを並べたセットを作りたい',k:['アイコンセット','並べる','統一感','アイコン集'],a:'アイコンセットは「大きさと線の太さをそろえる」のが統一感のコツです。\n手順：\n1. 1つのアイコンの見本（サイズ・線幅・角の丸み）を決めます\n2. グリッドに沿って同じ箱の中に描きます\n3. 整列・分布で間隔をそろえて並べます\n家・魚・星など基本図形の組み合わせで多くが作れます。'},
+{c:'m',q:'アイコンを並べたセットを作りたい',k:['アイコンセット','並べる','統一感','アイコン集','アイコンを並べたセットを作り方'],a:'アイコンセットは「大きさと線の太さをそろえる」のが統一感のコツです。\n手順：\n1. 1つのアイコンの見本（サイズ・線幅・角の丸み）を決めます\n2. グリッドに沿って同じ箱の中に描きます\n3. 整列・分布で間隔をそろえて並べます\n家・魚・星など基本図形の組み合わせで多くが作れます。'},
 {c:'m',q:'吹き出しに文字を入れてセリフ風にしたい',k:['セリフ','吹き出し文字','会話文','漫画'],s:'bubble',a:'吹き出しを作ってから文字を重ねます。\n手順：\n1. 吹き出しの形を作ります（制作補助の吹き出しの作り方参照）\n2. その上に文字を入力し、中央揃えにします\n3. 文字がはみ出す場合は、吹き出しを大きくするか文字を小さくします\nしっぽの向きで話し手の方向を示せます。'},
-{c:'m',q:'ハートを並べた模様を作りたい',k:['ハート模様','ハート背景','並べる模様'],s:'heart',a:'ハートを1つ作ってパターン化するか、複製で並べます。\n手順：\n1. ハートを1つ作ります\n2. パターン登録して背景に適用すると一面の模様になります\n3. 大きさや角度を変えると印象が変わります\n少し回転を付けると手作り感のある模様になります。'},
-{c:'m',q:'丸の中に写真風の切り抜きを作りたい',k:['切り抜き','丸く切る','写真風','画像切り抜き'],s:'mask',a:'クリッピングマスクを使います。\n手順：\n1. 画像を配置します\n2. その上に円を重ねます（円が一番上）\n3. 両方選んでクリッピングマスクを作成します\n円以外の形（星・ハート）でも同じ手順で切り抜けます。元の画像は消えないので、やり直しもできます。'},
-{c:'m',q:'文字を太らせたり細らせたりしたい',k:['文字を太く','太字風','細く','文字変形'],s:'outlineText',a:'フォント自体の太さが足りないときは、線を使います。\n・太らせたい：文字の線に塗りと同じ色を設定し、線幅を少し太くする\n・細らせたい：線では細くできないため、細いフォントに変えるのが確実です\n太らせすぎると文字の穴が潰れるので注意してください。固定したい場合はアウトライン化します。'},
-{c:'m',q:'地図風の道と目印を作りたい',k:['地図','案内図','道','目印','マップ'],a:'案内図は線と図形の組み合わせです。\n手順：\n1. 道は太い線（パス）で描き、交差点でつなげます\n2. 建物は四角形、目印は星やピン形で置きます\n3. 文字で名前を添え、整列で読みやすく配置します\n色数を絞る（道はグレー、目印は1色）と見やすい地図になります。'},
-{c:'m',q:'値札・プライスカードを作りたい',k:['値札','プライス','価格表','POP','値段'],s:'badge',a:'値札の基本構成です。\n手順：\n1. 四角形やギザギザ縁のシール形を台にします\n2. 価格は大きく太く、商品名は小さく添えます\n3. 整列の中央揃えでそろえます\n会場販売では100円単位の価格表示が見やすく、間違いも減ります。'}
+{c:'m',q:'ハートを並べた模様を作りたい',k:['ハート模様','ハート背景','並べる模様','ハートを並べた模様を作り方'],s:'heart',a:'ハートを1つ作ってパターン化するか、複製で並べます。\n手順：\n1. ハートを1つ作ります\n2. パターン登録して背景に適用すると一面の模様になります\n3. 大きさや角度を変えると印象が変わります\n少し回転を付けると手作り感のある模様になります。'},
+{c:'m',q:'丸の中に写真風の切り抜きを作りたい',k:['切り抜き','丸く切る','写真風','画像切り抜き','切り抜きしたい','切り抜きが分からない','切り抜きって何','切り抜きができない','切り抜きとは','切り抜きのやり方'],s:'mask',a:'クリッピングマスクを使います。\n手順：\n1. 画像を配置します\n2. その上に円を重ねます（円が一番上）\n3. 両方選んでクリッピングマスクを作成します\n円以外の形（星・ハート）でも同じ手順で切り抜けます。元の画像は消えないので、やり直しもできます。'},
+{c:'m',q:'文字を太らせたり細らせたりしたい',k:['文字を太く','太字風','細く','文字変形','テキストを太らせたり細らせたりしたい','テキストを太くについて'],s:'outlineText',a:'フォント自体の太さが足りないときは、線を使います。\n・太らせたい：文字の線に塗りと同じ色を設定し、線幅を少し太くする\n・細らせたい：線では細くできないため、細いフォントに変えるのが確実です\n太らせすぎると文字の穴が潰れるので注意してください。固定したい場合はアウトライン化します。'},
+{c:'m',q:'地図風の道と目印を作りたい',k:['地図','案内図','道','目印','マップ'],s:'arrow',a:'案内図は線と図形の組み合わせです。\n手順：\n1. 道は太い線（パス）で描き、交差点でつなげます\n2. 建物は四角形、目印は星やピン形で置きます\n3. 文字で名前を添え、整列で読みやすく配置します\n色数を絞る（道はグレー、目印は1色）と見やすい地図になります。'},
+{c:'m',q:'値札・プライスカードを作りたい',k:['値札','プライス','価格表','POP','値札の作り方'],s:'badge',a:'値札の基本構成です。\n手順：\n1. 四角形やギザギザ縁のシール形を台にします\n2. 価格は大きく太く、商品名は小さく添えます\n3. 整列の中央揃えでそろえます\n会場販売では100円単位の価格表示が見やすく、間違いも減ります。'}
 ]);
 
 KB_BUILTIN = KB_BUILTIN.concat([
@@ -650,60 +765,71 @@ KB_BUILTIN = KB_BUILTIN.concat([
 {c:'e',q:'ズーム・全体表示では何ができる？どんな場面に向いている？',k:['ズームとは','全体表示とは','表示倍率','拡大縮小表示'],a:'作業画面の表示倍率を変えられます。全体表示ではアートボード全体を一目で確認できます。\n表現を支える機能です。細部の調整は拡大、バランス確認は全体表示と使い分けます。\nアンカーの微調整、レイアウト全体の確認、画面外に迷子になった図形探し。'},
 {c:'e',q:'グリッド・スナップでは何ができる？どんな表現に向いている？',k:['グリッドとは','スナップとは','吸着','方眼の役割'],a:'方眼を表示し、描画や移動を方眼やガイドに吸着させて、正確な配置ができます。\n等間隔・直角・整列の効いた、設計図のようなきれいな配置。\nアイコンセット、表組み、寸法が決まった加工データ。'},
 {c:'e',q:'透明度（不透明度）では何ができる？どんな表現に向いている？',k:['透明度とは','不透明度とは','透ける表現','重ね色'],a:'塗りやオブジェクト全体を半透明にして、下の要素を透かして見せられます。\n水やガラスの質感、色の重なりの混色、影の柔らかさ。\nイラストの質感表現、下絵を透かしたトレース作業。'},
-{c:'e',q:'回転コピーでは何ができる？どんな表現に向いている？',k:['回転コピーとは','繰り返し複製とは','放射状','ぐるり表現'],a:'中心点を決めて、同じ角度ずつ回転しながら複製を並べられます。\n花びら、歯車の歯、集中線、雪の結晶のような放射状・回転対称の形。\n模様、結晶、飾り枠などの対称デザイン。'},
+{c:'e',q:'回転コピーでは何ができる？どんな表現に向いている？',k:['回転コピーとは','繰り返し複製とは','放射状','ぐるり表現','回すコピーとは','繰り返し複製'],a:'中心点を決めて、同じ角度ずつ回転しながら複製を並べられます。\n花びら、歯車の歯、集中線、雪の結晶のような放射状・回転対称の形。\n模様、結晶、飾り枠などの対称デザイン。'},
 {c:'e',q:'単純化では何ができる？どんな表現に向いている？',k:['単純化とは','パス単純化','アンカー削減とは'],a:'形を保ちながらパスのアンカーポイントを減らし、線を滑らかにできます。\n手書きのギザギザを整えた自然な線、軽いデータ。\n手描きイラストの清書、取り込みデータの整理、加工機向けデータ。'},
 {c:'e',q:'連結では何ができる？どんな表現に向いている？',k:['連結とは','パス連結','つなげる機能'],a:'離れた2つのパスの端点をつなげて1本にできます。開いたパスを閉じることもできます。\n途切れた線の修復、一筆書きのような連続線。\nトレース後の線整理、レーザー用の閉じた輪郭作り。'},
-{c:'e',q:'ロック・非表示では何ができる？どんな場面に向いている？',k:['ロックとは','非表示とは','誤操作防止','レイヤー管理詳細'],a:'レイヤーやオブジェクトを触れない状態（ロック）や、見えない状態（非表示）にできます。\n表現を支える管理機能です。\n背景を固定した作業、下絵を見せながらの清書、部分ごとの集中作業。'},
-{c:'e',q:'前面・背面（重なり順）では何ができる？どんな表現に向いている？',k:['重なり順とは','前面背面とは','奥行き表現'],a:'オブジェクトの重なる順番を変えられます。\n前後関係による奥行き、重ね塗りの見え方のコントロール。\nパーツの多いイラスト、影を後ろに回すなどの基本調整全般。'},
-{c:'e',q:'色の置き換えでは何ができる？どんな表現に向いている？',k:['色置き換えとは','一括色変更とは','配色変更'],a:'使われている色を、まとめて別の色に変えられます。\n配色バリエーションの作成、色の統一。\n色違いシリーズの制作、ブランドカラーへの差し替え。'},
+{c:'e',q:'ロック・非表示では何ができる？どんな場面に向いている？',k:['ロックとは','非表示とは','誤操作防止','レイヤー管理詳細','ロックとはってどうやるの','ロックとはしたい','ロックとはが分からない','ロックとはって何','ロックとはとは','ロックとはのやり方'],a:'レイヤーやオブジェクトを触れない状態（ロック）や、見えない状態（非表示）にできます。\n表現を支える管理機能です。\n背景を固定した作業、下絵を見せながらの清書、部分ごとの集中作業。'},
+{c:'e',q:'前面・背面（重なり順）では何ができる？どんな表現に向いている？',k:['重なり順とは','前面背面とは','奥行き表現','背面'],s:'layers',a:'オブジェクトの重なる順番を変えられます。\n前後関係による奥行き、重ね塗りの見え方のコントロール。\nパーツの多いイラスト、影を後ろに回すなどの基本調整全般。'},
+{c:'e',q:'色の置き換えでは何ができる？どんな表現に向いている？',k:['色置き換えとは','一括色変更とは','配色変更','いろ置き換え','カラー置き換えとは','いろ','カラー'],a:'使われている色を、まとめて別の色に変えられます。\n配色バリエーションの作成、色の統一。\n色違いシリーズの制作、ブランドカラーへの差し替え。'},
 {c:'e',q:'縦書きでは何ができる？どんな表現に向いている？',k:['縦書きとは','縦組み表現','和風表現'],a:'文字を縦方向に組めます。ルビにも対応します。\n和風のタイトル、表札、ポスターの端の添え文字。\n和風デザイン、書籍風レイアウト、看板。'},
 {c:'e',q:'ルビでは何ができる？どんな表現に向いている？',k:['ルビとは','ふりがな表現','読み仮名'],a:'漢字などの上に小さい読み仮名を付けられます。\n名前や難読語の読みの案内、教材らしい丁寧な表記。\n子ども向け教材、名前入りの作品、案内表示。'},
 {c:'e',q:'字間・行間調整では何ができる？どんな表現に向いている？',k:['字間とは','行間とは','文字間隔表現','読みやすさ'],a:'文字どうしの間隔と、行の間隔を調整できます。\n詰めると締まった見出し、広げるとゆったりした本文。\nポスター見出し、文章の多いチラシや説明書。'},
-{c:'e',q:'破線・点線では何ができる？どんな表現に向いている？',k:['破線とは','点線とは','線種表現','切り取り線'],a:'線を破線や点線に変えられます。間隔も調整できます。\n切り取り線、縫い目、経路の案内線、補助的な枠。\nクーポン券、案内図、手芸風デザイン。'},
-{c:'e',q:'複製（Altドラッグ）では何ができる？どんな表現に向いている？',k:['複製とは','Altドラッグ','その場複製'],a:'ドラッグしながらコピーを作れるので、並べながら複製できます。\n等間隔の繰り返しの土台、同じパーツの量産。\n模様作り、パーツ配置、レイアウトの試行錯誤。'},
-{c:'e',q:'別名保存・版管理では何ができる？どんな場面に向いている？',k:['別名保存とは','版管理','バージョン分け','バックアップ'],a:'同じ作品を名前を変えて残し、作業の段階ごとに版を分けられます。\n表現ではなく安全のための習慣です。\n大きな変更の前、提出用と作業用の分離、上書き事故の防止。'},
-{c:'e',q:'全体表示では何ができる？どんな場面に向いている？',k:['全体表示とは','フィット表示','全部見る'],a:'アートボード全体（と周囲のオブジェクト）が画面に収まる倍率へ一発で戻せます。\n表現を支える確認機能です。\nズームしすぎたとき、迷子の図形探し、完成イメージの確認。'},
-{c:'e',q:'同一属性の選択では何ができる？どんな表現に向いている？',k:['同じ色選択','同一属性とは','まとめて選ぶ'],a:'同じ塗り色など、同じ属性を持つオブジェクトを一括で選べます。\n表現を支える効率化機能です。色の一括変更や、同じパーツのまとめ編集に使います。\n色数の多いイラスト、パーツの多いデザインの修正。'},
+{c:'e',q:'破線・点線では何ができる？どんな表現に向いている？',k:['破線とは','点線とは','線種表現','切り取り線','破せん','破線','破ライン'],a:'線を破線や点線に変えられます。間隔も調整できます。\n切り取り線、縫い目、経路の案内線、補助的な枠。\nクーポン券、案内図、手芸風デザイン。'},
+{c:'e',q:'複製（Altドラッグ）では何ができる？どんな表現に向いている？',k:['複製とは','Altドラッグ','その場複製','コピーとは'],a:'ドラッグしながらコピーを作れるので、並べながら複製できます。\n等間隔の繰り返しの土台、同じパーツの量産。\n模様作り、パーツ配置、レイアウトの試行錯誤。'},
+{c:'e',q:'別名保存・版管理では何ができる？どんな場面に向いている？',k:['別名保存とは','版管理','バージョン分け','バックアップ','別名セーブ'],a:'同じ作品を名前を変えて残し、作業の段階ごとに版を分けられます。\n表現ではなく安全のための習慣です。\n大きな変更の前、提出用と作業用の分離、上書き事故の防止。'},
+{c:'e',q:'全体表示では何ができる？どんな場面に向いている？',k:['全体表示とは','フィット表示','全部見る','全体表示とはってどうやるの','全体表示とはしたい','全体見え方とは','全体表示とはが分からない','全体表示とはって何','全体表示とはができない','全体表示とはとは','全体表示とはのやり方'],a:'アートボード全体（と周囲のオブジェクト）が画面に収まる倍率へ一発で戻せます。\n表現を支える確認機能です。\nズームしすぎたとき、迷子の図形探し、完成イメージの確認。'},
+{c:'e',q:'同一属性の選択では何ができる？どんな表現に向いている？',k:['同じ色選択','同一属性とは','まとめて選ぶ','同一属性','同じいろ選択','同じカラー選択について'],a:'同じ塗り色など、同じ属性を持つオブジェクトを一括で選べます。\n表現を支える効率化機能です。色の一括変更や、同じパーツのまとめ編集に使います。\n色数の多いイラスト、パーツの多いデザインの修正。'},
 {c:'e',q:'数値入力の変形では何ができる？どんな表現に向いている？',k:['数値変形とは','寸法入力','座標指定','正確な変形'],a:'幅・高さ・位置・角度を数値で指定して、正確に変形できます。mm単位も使えます。\n寸法どおりの正確な形、左右対称の厳密な配置。\n名刺・板などの実寸データ、加工用データ、図面に近いレイアウト。'},
 {c:'e',q:'画像配置では何ができる？どんな表現に向いている？',k:['画像配置とは','写真配置','下絵トレース'],a:'画像ファイルをアートボードに置けます。PSDなどは画像として取り込まれます。\n下絵をなぞるトレース、写真とベクターの組み合わせ。\nロゴのトレース、イラストの下描き活用、写真入りチラシ。'},
-{c:'e',q:'アプリロックでは何ができる？どんな場面に向いている？',k:['アプリロックとは','PINロック','見られたくない'],a:'アプリを開くときに暗証番号を求めるようにできます。\n表現ではなく安全のための機能です。\n共有端末での作業、未発表デザインの保護。解除方法の控えは必ず残してください。'},
+{c:'e',q:'アプリロックでは何ができる？どんな場面に向いている？',k:['アプリロックとは','PINロック','見られたくない','アプリロック'],a:'アプリを開くときに暗証番号を求めるようにできます。\n表現ではなく安全のための機能です。\n共有端末での作業、未発表デザインの保護。解除方法の控えは必ず残してください。'},
 /* ---------- 書き出し 追加20件 ---------- */
-{c:'x',q:'Web掲載用に軽く書き出すには？',k:['Web用','軽いデータ','ホームページ','容量削減','サイト掲載'],a:'Web掲載にはSVG（ベクター）か、サイズを指定したPNGが向いています。\n・ロゴやアイコン：SVGが軽くて鮮明です\n・写真的な画像：JPGで画質を調整すると容量を抑えられます\n表示サイズより少し大きめに書き出すと、高精細画面でも粗くなりません。'},
+{c:'x',q:'Web掲載用に軽く書き出すには？',k:['Web用','軽いデータ','ホームページ','容量削減','サイト掲載','Web掲載用に軽く書き出すに'],a:'Web掲載にはSVG（ベクター）か、サイズを指定したPNGが向いています。\n・ロゴやアイコン：SVGが軽くて鮮明です\n・写真的な画像：JPGで画質を調整すると容量を抑えられます\n表示サイズより少し大きめに書き出すと、高精細画面でも粗くなりません。'},
 {c:'x',q:'SNS投稿用に書き出すときのポイントは？',k:['SNS','投稿用','インスタ','X','共有画像'],a:'SNS用はPNGまたはJPGで書き出します。正方形や縦長など、投稿先の推奨サイズにアートボードを合わせると、余白や切れを防げます。文字は小さくなりすぎないよう、実寸表示で読みやすさを確認してください。'},
-{c:'x',q:'透過PNGの書き出し方法は？',k:['透過PNG','背景透明','透明背景','切り抜き画像'],a:'書き出しでPNGを選び、「背景を透明にする」をONにします。アートボードの背景色は出力されず、図形のない部分が透明になります。ステッカー風の画像や、他の画像に重ねる素材作りに向いています。'},
-{c:'x',q:'書き出す範囲を指定するには？',k:['範囲指定','一部だけ書き出し','選択範囲','部分書き出し'],a:'書き出し設定で範囲を選べます。アートボード単位のほか、選択したオブジェクトの範囲だけを書き出すこともできます。パーツごとに素材を分けたいときに便利です。'},
-{c:'x',q:'ファイル名や保存先を指定するには？',k:['ファイル名','保存先','名前を付ける','フォルダ'],a:'書き出しダイアログでファイル名を決められます。ブラウザ版ではダウンロードフォルダに保存されます。日付や版を名前に入れておく（例：logo_20261201_v2）と、後から探しやすくなります。'},
-{c:'x',q:'ドキュメントを他の端末へ移すには？',k:['端末移動','引き継ぎ','データ移行','別のPC','スマホへ'],a:'編集を続けたいデータは、ドキュメントファイルとして保存し、移したい端末で開きます。書き出し形式（SVG等）でも形は移せますが、レイヤーなどの作業状態まで含めたい場合はドキュメント形式が確実です。'},
+{c:'x',q:'透過PNGの書き出し方法は？',k:['透過PNG','背景透明','透明背景','切り抜き画像','透過PNGの書き出し','透過PNGってどうやるの','透過PNGしたい','エクスポート方法は','透過PNGが分からない','透過PNGって何','透過PNGができない','透過PNGのやり方'],a:'書き出しでPNGを選び、「背景を透明にする」をONにします。アートボードの背景色は出力されず、図形のない部分が透明になります。ステッカー風の画像や、他の画像に重ねる素材作りに向いています。'},
+{c:'x',q:'書き出す範囲を指定するには？',k:['範囲指定','一部だけ書き出し','選択範囲','部分書き出し','書き出す範囲を指定するに'],a:'書き出し設定で範囲を選べます。アートボード単位のほか、選択したオブジェクトの範囲だけを書き出すこともできます。パーツごとに素材を分けたいときに便利です。'},
+{c:'x',q:'ファイル名や保存先を指定するには？',k:['ファイル名','保存先','名前を付ける','フォルダ','データ名について'],a:'書き出しダイアログでファイル名を決められます。ブラウザ版ではダウンロードフォルダに保存されます。日付や版を名前に入れておく（例：logo_20261201_v2）と、後から探しやすくなります。'},
+{c:'x',q:'ドキュメントを他の端末へ移すには？',k:['端末移動','引き継ぎ','データ移行','別のPC','スマホへ','端末へ移すに','端末動かすについて','PC'],a:'編集を続けたいデータは、ドキュメントファイルとして保存し、移したい端末で開きます。書き出し形式（SVG等）でも形は移せますが、レイヤーなどの作業状態まで含めたい場合はドキュメント形式が確実です。'},
 {c:'x',q:'バックアップの取り方は？',k:['バックアップ','予備','コピーを残す','データ保護'],a:'・作業中：大きな変更の前に別名で保存する\n・完成時：ドキュメント形式＋書き出し形式（PDF/SVG）の両方を残す\n・保管：端末の外（USBメモリやクラウド）にも1部置く\nこの3点で、端末トラブル時も作品を守れます。'},
 {c:'x',q:'白黒・グレースケールで書き出すには？',k:['白黒','グレースケール','モノクロ','単色'],a:'書き出し設定でカラーをグレースケールにすると、白黒の濃淡で出力できます。コピー印刷や単色印刷の下確認にもなります。色の濃淡が潰れて見分けにくい色どうしは、元データ側で明度を離しておくと判別しやすくなります。'},
-{c:'x',q:'大きなポスター用に高解像度で書き出すには？',k:['ポスター','大判','高解像度','大きな印刷'],a:'ベクター形式（PDF/SVG）なら解像度を気にせず拡大できます。PNG/JPGで出す場合は、実寸＋300dpi目安で書き出してください。ファイルが大きくなりすぎる場合は、印刷所の指定dpi（大きなポスターでは150〜200dpiで足りることもあります）を確認してください。'},
+{c:'x',q:'大きなポスター用に高解像度で書き出すには？',k:['ポスター','大判','高解像度','大きな印刷','ポスターしたい','ポスターのやり方'],a:'ベクター形式（PDF/SVG）なら解像度を気にせず拡大できます。PNG/JPGで出す場合は、実寸＋300dpi目安で書き出してください。ファイルが大きくなりすぎる場合は、印刷所の指定dpi（大きなポスターでは150〜200dpiで足りることもあります）を確認してください。'},
 {c:'x',q:'書き出し履歴や再書き出しはできる？',k:['再書き出し','同じ設定','履歴','もう一度書き出す'],a:'前回の書き出し設定は保持されるので、同じ条件での再書き出しが簡単です。設定を変えた場合は、書き出し前に形式・dpi・範囲を再確認してください。版ごとにファイル名を変えて残すと、どれが最新か迷いません。'},
-{c:'x',q:'フォントを埋め込む・同梱するには？',k:['フォント埋め込み','フォント同梱','文字化け防止','入稿フォント'],a:'印刷入稿では、文字をアウトライン化するのが最も確実で、フォント環境に左右されません。アウトライン化したくない場合は、使用フォント名を印刷所に伝え、対応可否を確認してください。PDF書き出しではフォントの扱いを印刷所の指定に合わせます。'},
-{c:'x',q:'SVGを小さく最適化するには？',k:['SVG最適化','軽量化','データ削減','不要な情報'],a:'書き出し時に、未使用の定義（使っていないグラデーション等）を含めない設定にすると、SVGを軽くできます。Web掲載用では効果があります。加工機用では、最適化よりもパス構造の単純さが大切なので、用途に合わせて選んでください。'},
-{c:'x',q:'印刷所へデータを送るときの形式は？',k:['印刷所','入稿形式','送り方','メール添付','データ便'],a:'標準はベクターPDF（CMYK・塗り足し3mm・トンボ付き）です。あわせて、確認用にPNGの見本画像を添えると、印刷所側で仕上がりの照合がしやすくなります。容量が大きい場合は印刷所の指定する入稿方法に従ってください。'},
+{c:'x',q:'フォントを埋め込む・同梱するには？',k:['フォント埋め込み','フォント同梱','文字化け防止','入稿フォント','同梱するに'],a:'印刷入稿では、文字をアウトライン化するのが最も確実で、フォント環境に左右されません。アウトライン化したくない場合は、使用フォント名を印刷所に伝え、対応可否を確認してください。PDF書き出しではフォントの扱いを印刷所の指定に合わせます。'},
+{c:'x',q:'SVGを小さく最適化するには？',k:['SVG最適化','軽量化','データ削減','不要な情報','SVGを小さく最適化するに','SVG最適化ってどうやるの','SVG最適化したい','SVG最適化が分からない','SVG最適化って何','SVG最適化ができない','SVG最適化とは','SVG最適化のやり方'],a:'書き出し時に、未使用の定義（使っていないグラデーション等）を含めない設定にすると、SVGを軽くできます。Web掲載用では効果があります。加工機用では、最適化よりもパス構造の単純さが大切なので、用途に合わせて選んでください。'},
+{c:'x',q:'印刷所へデータを送るときの形式は？',k:['印刷所','入稿形式','送り方','メール添付','データ便','いんさつ所','プリント所'],a:'標準はベクターPDF（CMYK・塗り足し3mm・トンボ付き）です。あわせて、確認用にPNGの見本画像を添えると、印刷所側で仕上がりの照合がしやすくなります。容量が大きい場合は印刷所の指定する入稿方法に従ってください。'},
 {c:'x',q:'書き出しと保存の違いは？',k:['違い','書き出しと保存','保存と出力','どっちを使う'],a:'・保存：編集を続けられるドキュメント形式で残すこと。作業の区切りに使います\n・書き出し：他のソフトや印刷・Webで使うための形式（SVG／PNG／PDFなど）に変換すること\n完成したら「保存（元データ）＋書き出し（成果物）」の両方を残すのが基本です。'},
-{c:'x',q:'複数アートボードをまとめて書き出すには？',k:['一括書き出し','複数ボード','まとめて','全ボード'],a:'書き出しで対象を「すべてのアートボード」にすると、ボードごとにファイルが書き出されます。名刺とポスターなど、サイズ展開した成果物を一括で取り出せます。ファイル名にはボード名が付くので、ボードに名前を付けておくと整理しやすくなります。'},
+{c:'x',q:'複数アートボードをまとめて書き出すには？',k:['一括書き出し','複数ボード','まとめて','全ボード','めて書き出すにはと複数アートボードをま'],s:'board',a:'書き出しで対象を「すべてのアートボード」にすると、ボードごとにファイルが書き出されます。名刺とポスターなど、サイズ展開した成果物を一括で取り出せます。ファイル名にはボード名が付くので、ボードに名前を付けておくと整理しやすくなります。'},
 {c:'x',q:'書き出したSVGをIllustratorで開くには？',k:['Illustratorで開く','イラレ','SVG受け渡し','他ソフト'],a:'SVGはIllustratorでそのまま開けます。より確実に渡したい場合はベクターPDFかEPSも選択肢です。グラデーションの角度など、ソフト間で解釈が少し違う項目があるため、受け渡し後は先方で見た目を確認してもらってください。カーヴェリアから.ai形式での保存はできません。'},
-{c:'x',q:'解像度（dpi）と画質の関係は？',k:['dpiとは','画質','解像度の目安','きれいに印刷'],a:'dpiは1インチあたりの点の数で、印刷の細かさを表します。\n・画面用：150dpi程度\n・通常印刷：300dpi\n・細かい線画：600dpi\nベクター形式（SVG/PDF）はdpiの概念がなく、どこまで拡大しても滑らかです。PNG/JPGでは書き出し時に指定したdpiがファイルに埋め込まれます。'},
-{c:'x',q:'カラープロファイルとは？書き出しで気をつけることは？',k:['カラープロファイル','色域','ICC','色再現'],a:'カラープロファイルは、色の再現範囲の約束事です。画面用（RGB）と印刷用（CMYK）で範囲が違い、鮮やかな色ほど差が出ます。印刷物はCMYKで書き出し、PDFで色味を確認するのが基本です。印刷所からプロファイルの指定がある場合は、その指定に従ってください。'},
-{c:'x',q:'レーザー彫刻用のデータの作り方は？',k:['彫刻','レーザー彫刻','刻印','焼き入れ'],a:'彫刻は「面」で表現します。彫りたい部分を塗りのある閉じた図形にし、カットラインとは別のレイヤーに分けてください。写真のような濃淡彫刻はグレースケールの画像として書き出します。細すぎる線や小さすぎる文字は再現できないことがあるので、加工機の仕様に合わせて太さ・大きさを確保してください。'},
-{c:'x',q:'書き出しファイルが大きすぎるときは？',k:['ファイルが大きい','容量オーバー','重いファイル','送れない'],a:'原因の多くは画像データとdpi過多です。\n・PNG/JPG：用途に合ったdpiに下げる（画面用なら150dpi）\n・写真的な内容：JPGにして画質を調整する\n・SVG：未使用定義を含めない設定にする\n印刷用は印刷所の指定範囲内で調整してください。'},
+{c:'x',q:'解像度（dpi）と画質の関係は？',k:['dpiとは','画質','解像度の目安','きれいに印刷','dpi'],a:'dpiは1インチあたりの点の数で、印刷の細かさを表します。\n・画面用：150dpi程度\n・通常印刷：300dpi\n・細かい線画：600dpi\nベクター形式（SVG/PDF）はdpiの概念がなく、どこまで拡大しても滑らかです。PNG/JPGでは書き出し時に指定したdpiがファイルに埋め込まれます。'},
+{c:'x',q:'カラープロファイルとは？書き出しで気をつけることは？',k:['カラープロファイル','色域','ICC','色再現','カラープロデータ'],a:'カラープロファイルは、色の再現範囲の約束事です。画面用（RGB）と印刷用（CMYK）で範囲が違い、鮮やかな色ほど差が出ます。印刷物はCMYKで書き出し、PDFで色味を確認するのが基本です。印刷所からプロファイルの指定がある場合は、その指定に従ってください。'},
+{c:'x',q:'レーザー彫刻用のデータの作り方は？',k:['彫刻','レーザー彫刻','刻印','焼き入れ'],s:'laser',a:'彫刻は「面」で表現します。彫りたい部分を塗りのある閉じた図形にし、カットラインとは別のレイヤーに分けてください。写真のような濃淡彫刻はグレースケールの画像として書き出します。細すぎる線や小さすぎる文字は再現できないことがあるので、加工機の仕様に合わせて太さ・大きさを確保してください。'},
+{c:'x',q:'書き出しファイルが大きすぎるときは？',k:['ファイルが大きい','容量オーバー','重いファイル','送れない','書き出しファイルが大きすぎるとき','きはと書き出しファイルが大きすぎる','エクスポートファイルが大きすぎるときは','書き出しデータが大きすぎるときは','データが大きいについて'],a:'原因の多くは画像データとdpi過多です。\n・PNG/JPG：用途に合ったdpiに下げる（画面用なら150dpi）\n・写真的な内容：JPGにして画質を調整する\n・SVG：未使用定義を含めない設定にする\n印刷用は印刷所の指定範囲内で調整してください。'},
 /* ---------- ライセンス 追加14件 ---------- */
-{c:'l',q:'コードはコピー＆ペーストで入力できる？',k:['コピペ入力','貼り付け','ペースト入力'],s:'key',a:'できます。ただし貼り付け時に前後へ空白が入ると認証できないことがあります。通らない場合は空白を消すか、手入力で試してください。大文字・小文字は区別されません。'},
+{c:'l',q:'コードはコピー＆ペーストで入力できる？',k:['コピペ入力','貼り付け','ペースト入力','コピペ入力ってどうやるの','コピペ入力したい','ライセンスはコピー＆ペーストで入力できる','コピペ入力が分からない','コピペ入力って何','コピペ入力とは','コピペ入力のやり方'],s:'key',a:'できます。ただし貼り付け時に前後へ空白が入ると認証できないことがあります。通らない場合は空白を消すか、手入力で試してください。大文字・小文字は区別されません。'},
 {c:'l',q:'ハイフンを入れずに入力しても大丈夫？',k:['ハイフンなし','区切りなし','ハイフン省略'],s:'key',a:'コードは VK-XXXX-XXXX-XXXX-C の形式で、ハイフンの位置も含めて判定されます。お手元のコードどおり、ハイフンを入れて入力してください。フィードバック用コード（VK-FB01など）もハイフンが必要です。'},
 {c:'l',q:'QRコードからコードを読み取って入力できる？',k:['QR読み取り','スキャン入力','カメラ入力'],s:'key',a:'販売プレートのQRコードは、カーヴェリア本体への入口です。ライセンスコード自体は板に文字で印刷されているので、そちらを入力してください。読み取りにくい場合は、明るい場所で板の文字を直接読んで手入力してください。'},
-{c:'l',q:'試用から製品版（コード入力）へ切り替えるには？',k:['試用から切替','製品版へ','あとから登録','アップグレード'],s:'key',a:'メニューのライセンス登録からコードを入力すれば、そのまま製品版として使えます。試用中に作った編集データは引き継がれます。コード入力後は書き出し・保存・印刷も使えるようになります。'},
-{c:'l',q:'機種変更の手順を詳しく教えて',k:['機種変更','買い替え手順','新しい端末','移行手順'],a:'手順：\n1. 新しい端末を用意する前に、コードの控えを確認する\n2. 古い端末で登録を解除する（端末登録は2台までのため）\n3. 新しい端末でアプリを開き、初回フローまたはメニューからコードを入力する\n4. このAthenaも、新しい端末では初回に一度コード入力が必要です\n古い端末が故障で操作できない場合は、販売元への問い合わせが必要です。'},
-{c:'l',q:'コードの控えのおすすめの保管方法は？',k:['控え','保管','メモ','なくさない'],s:'key',a:'・販売プレート（板）自体が控えです。大切に保管してください\n・加えて、コードをメモアプリや紙に控えておくと、板をなくしても安心です\n・ただし、コード面の写真をSNSなど公開の場所に上げないでください。コードは端末2台までしか登録できないため、他人に見せると自分が使えなくなることがあります'},
-{c:'l',q:'販売プレート（板）を破損・紛失したときは？',k:['板をなくした','プレート破損','板紛失','壊れた'],a:'まず、コードの控え（メモや写真）が残っていないか確認してください。控えがあれば、そのコードで引き続き使えます。\n控えも板もない場合は、購入が確認できる情報（購入場所・日時）を用意して販売元へお問い合わせください。'},
+{c:'l',q:'試用から製品版（コード入力）へ切り替えるには？',k:['試用から切替','製品版へ','あとから登録','アップグレード','試用から製品版'],s:'key',a:'メニューのライセンス登録からコードを入力すれば、そのまま製品版として使えます。試用中に作った編集データは引き継がれます。コード入力後は書き出し・保存・印刷も使えるようになります。'},
+{c:'l',q:'機種変更の手順を詳しく教えて',k:['機種変更','買い替え手順','新しい端末','移行手順','機種へんこう','機種変えるについて'],a:'手順：\n1. 新しい端末を用意する前に、コードの控えを確認する\n2. 古い端末で登録を解除する（端末登録は2台までのため）\n3. 新しい端末でアプリを開き、初回フローまたはメニューからコードを入力する\n4. このAthenaも、新しい端末では初回に一度コード入力が必要です\n古い端末が故障で操作できない場合は、販売元への問い合わせが必要です。\n注意：手順2で登録を解除した古い端末は、14日間・全コード共通で再登録できなくなります。古い端末を予備として残したい場合は、解除せずに枠の空きで対応できるか先に確認してください。'},
+{c:'l',q:'コードの控えのおすすめの保管方法は？',k:['控え','保管','メモ','なくさない','控えしたい'],s:'key',a:'・販売プレート（板）自体が控えです。大切に保管してください\n・加えて、コードをメモアプリや紙に控えておくと、板をなくしても安心です\n・ただし、コード面の写真をSNSなど公開の場所に上げないでください。コードは端末2台までしか登録できないため、他人に見せると自分が使えなくなることがあります'},
+{c:'l',q:'販売プレート（板）を破損・紛失したときは？',k:['板をなくした','プレート破損','板紛失','壊れた','紛失したとき','板をなくしたってどうやるの','板をなくしたしたい','紛失した','板をなくしたが分からない','板をなくしたって何','板をなくしたができない','板をなくしたとは','板をなくしたのやり方'],a:'まず、コードの控え（メモや写真）が残っていないか確認してください。控えがあれば、そのコードで引き続き使えます。\n控えも板もない場合は、購入が確認できる情報（購入場所・日時）を用意して販売元へお問い合わせください。'},
 {c:'l',q:'板のQRコードが読み取れないときは？',k:['QR読めない','読み取れない','スキャン失敗','QRエラー'],a:'明るい場所で、カメラを板から少し離して試してください。印刷面の汚れを拭くのも有効です。\n読み取れない場合でも、ライセンスコードの入力は文字でできます。本体へのアクセス方法が分からない場合は、販売元へお問い合わせください。'},
 {c:'l',q:'問い合わせのときに伝えるとよい情報は？',k:['問い合わせ','サポート連絡','伝える情報','連絡方法'],a:'販売元への問い合わせでは、次の情報があると話が早いです。\n・購入場所と日時\n・コードの形式（板のコードか、VK-形式か）※コード全文は、本人確認が取れるまで送らないでください\n・エラーメッセージの文面（そのまま）\n・使っている端末の種類（PC／スマホなど）'},
-{c:'l',q:'複数のコードを持っている場合はどうなる？',k:['複数コード','2つ買った','コードが2枚','追加購入'],a:'コードごとに端末2台まで登録できます。複数のコードをお持ちの場合は、それぞれ別のコードとして管理されます。どの端末にどのコードを登録したか、台帳やメモで管理すると混乱しません。'},
+{c:'l',q:'複数のコードを持っている場合はどうなる？',k:['複数コード','2つ買った','コードが2枚','追加購入','複数コードしたい','ライセンスを持っている場合はどうなる','複数コードが分からない','複数コードができない','複数コードのやり方'],a:'コードごとに端末2台まで登録できます。複数のコードをお持ちの場合は、それぞれ別のコードとして管理されます。どの端末にどのコードを登録したか、台帳やメモで管理すると混乱しません。'},
 {c:'l',q:'アップデート後もライセンスはそのまま使える？',k:['アップデート','更新後','バージョンアップ','引き継ぎ'],a:'通常のアップデートではライセンス登録は引き継がれます。ブラウザ版でブラウザのデータを消去した場合は、このAthenaのように再入力が必要になることがありますが、コード自体は有効なままです。'},
-{c:'l',q:'家族や学校の端末で使うときの注意は？',k:['家族','学校','共有端末','他の人の端末'],a:'登録できる端末は1コードにつき2台までです。共有端末に登録すると、その分だけ自分の端末の枠が減ります。共有端末では、使い終わったら登録解除を検討してください。また、アプリロックを使うと作品を見られにくくなります。'},
-{c:'l',q:'月1回の確認を忘れないためのコツは？',k:['確認忘れ','月次確認コツ','リマインダー','期限管理'],a:'月に一度は、ネットに接続した状態でアプリを起動する習慣にすると確実です。確認は起動時に自動で行われるため、特別な操作は要りません。書き出し前に「最近ネット接続で起動したか」を思い出すだけでも、期限切れの多くは防げます。'},
-{c:'l',q:'購入前に確認しておくことは？',k:['購入前','買う前','検討中','価格確認'],a:'・本体価格は3,000円、購入者専用Athenaは＋1,000円、セットは4,000円（いずれも買い切り型で、サブスクリプションではありません）\n・1コードで登録できる端末は2台まで\n・書き出し・保存・印刷にはライセンス登録が必要です（未登録でも編集は試せます）\nこの条件で問題なければ、購入後に販売プレート（板）のコードで登録してください。'},
+{c:'l',q:'家族や学校の端末で使うときの注意は？',k:['家族','学校','共有端末','他の人の端末','自宅族について'],a:'登録できる端末は1コードにつき2台までです（オーナーコードは台数無制限です）。共有端末に登録すると、その分だけ自分の端末の枠が減ります。\n大切な注意：共有端末でも、使い終わっただけで登録解除はしないでください。登録を解除した端末は、14日間・全コード共通で再登録できなくなります。単に使い終わったときは、アプリを閉じる（終了する）だけで十分です。登録解除は、その端末をもう二度と使わないと決めたときだけ行ってください。\nまた、アプリロックを使うと作品を見られにくくなります。'},
+{c:'l',q:'月1回の確認を忘れないためのコツは？',k:['確認忘れ','月次確認コツ','リマインダー','期限管理','月1回','かくにん忘れ','チェック忘れについて'],a:'月に一度は、ネットに接続した状態でアプリを起動する習慣にすると確実です。確認は起動時に自動で行われるため、特別な操作は要りません。書き出し前に「最近ネット接続で起動したか」を思い出すだけでも、期限切れの多くは防げます。'},
+{c:'l',q:'購入前に確認しておくことは？',k:['購入前','買う前','検討中','価格確認','こうにゅう前'],a:'・本体価格は3,000円、購入者専用Athenaは＋1,000円、セットは4,000円（いずれも買い切り型で、サブスクリプションではありません）\n・1コードで登録できる端末は2台まで\n・書き出し・保存・印刷にはライセンス登録が必要です（未登録でも編集は試せます）\nこの条件で問題なければ、購入後に販売プレート（板）のコードで登録してください。'},
 {c:'l',q:'カーヴェリアへの改善要望は送れますか？',k:['改善要望','意見箱','要望を送る','リクエスト','機能追加希望','フィードバック'],a:'送れます。これは購入者専用Athenaの特典です。\n・送り方：画面上部の「✉ 改善要望意見箱」タブ、またはホームの「✉ カーヴェリアへの改善要望を送る」ボタンから開きます\n・種類（機能の追加／使いにくいところ／不具合の報告／その他）を選んで、タイトルと内容を書いて保存してください\n・書いた要望はこの端末に保存され、一覧で見返せます\n・販売者へ送るときは、意見箱の「要望を書き出して送る」からコピー／ダウンロードして、その内容をお送りください\nいただいた要望は、今後のアップデートの参考にします。'}
+]);
+
+KB_BUILTIN = KB_BUILTIN.concat([
+/* ---------- 監査Aリスト追加分 ---------- */
+{c:'l',q:'登録を解除（ログアウト）すると、しばらく再登録できない？',k:['ログアウト','登録解除','再登録できない','14日','14日間','締め出し','解除したら','使えなくなる期間'],s:'key',a:'はい、重要な制限があります。カーヴェリア本体で「登録端末の管理」から登録を解除（ログアウト）した端末は、その後14日間、どのライセンスコードでも再登録できません（全コード共通のルールです）。\n・解除した端末が使えなくなるだけで、別の新しい端末への登録は、枠が空けばすぐできます\n・14日が過ぎれば、その端末も再登録できるようになります\n【登録解除と「終了」の違い】\n・アプリを閉じる／終了する：登録はそのまま残ります。何も問題ありません\n・登録を解除する：その端末の登録が消え、14日間再登録できなくなります\nそのため、登録解除は「その端末をもう使わない」と決めたときだけ行ってください。単に使い終わっただけでは解除しないでください。\n※このAthena（購入者専用）自体の登録解除は、この端末内の記録を消すだけの操作で、本体の14日ルールとは別管理です。'},
+{c:'l',q:'オーナーコードとは？台数の制限はある？',k:['オーナーコード','所有者コード','台数無制限','無制限','オーナー','販売者のコード','オーナーコードが分からない'],s:'key',a:'オーナーコードは、カーヴェリアの販売者・所有者が使う専用のコードです。\n・オーナーコードは、登録できる端末の台数に制限がありません（無制限）\n・通常の購入コードは、1コードにつき2台までです\n「2台まで」の案内は購入コードについての説明です。オーナーコードをお持ちの場合は、台数を気にせず登録できます。'},
+{c:'l',q:'価格（値段）はいくらですか？値上げの予定は？',k:['価格','値段','いくら','値上げ','料金','費用','金額','かかく'],a:'現在の価格は次のとおりです（いずれも買い切り型で、サブスクリプションではありません）。\n・カーヴェリア本体：3,000円\n・購入者専用Athena：＋1,000円\n・本体＋Athenaのセット：4,000円\n値上げなど、今後の価格変更の予定については、この知識ベースに情報がありません。最新の価格は販売ページの案内をご確認ください。'},
+{c:'x',q:'DXFで書き出すことはできる？',k:['DXF','ディーエックスエフ','CAD形式'],a:'DXF形式での書き出しには対応していません。\n代替手段：ベクターの形を渡したい場合は、SVG／ベクターPDF／EPSで書き出してください。受け取り側のソフトや加工機がDXFを要求する場合は、SVGを受け取れるか先方に確認するか、変換ツールでSVGからDXFへ変換する方法があります。'},
+{c:'x',q:'シール用に書き出すには？',k:['シール用','シール用に','シール書き出し','ステッカー書き出し','シール印刷','シールの書き出し','シール用したい'],s:'badge',a:'シール（ステッカー）用の書き出し手順です。\n1. シールの形を作ります（丸・ギザギザ縁など。作り方は制作補助の各回答をご覧ください）\n2. 実寸mmで、実際のシールの大きさと合っているか確認します\n3. 印刷所に頼む場合は、塗り足し3mmを付けて、ベクターPDF（カラーはCMYK）で書き出します。PDFの中の文字は画像として埋め込まれる仕様なので、文字はアウトライン化しておくと確実です\n4. 自宅印刷やカット用途では、透過PNG（背景透明・高めのdpi）も使えます\nカットラインが必要な場合は、カットライン専用レイヤーに分けて書き出してください。'},
+{c:'x',q:'特色印刷用の書き出し手順は？',k:['特色印刷','特色の書き出し','特色書き出し','スポットカラー書き出し','分版','特色手順','特色印刷の書き出し','特色印刷方法','特色印刷ってどうやるの','特色印刷したい','特いろ印刷','特色プリント','特色印刷が分からない','特色印刷って何','特色印刷ができない','特色印刷とは','特色印刷のやり方'],a:'特色（スポットカラー）印刷用の書き出し手順です。\n1. 特色を作ります：色の設定で特色（スポットカラー）を新規作成し、印刷所の指定に合わせた名前を付けます（例：DICやPANTONEの番号、金・銀など）\n2. 特色を使いたいオブジェクトに、その特色を塗り（または線）として適用します\n3. 色がCMYKに分解されていないか、特色のままになっているかを確認します\n4. ベクターPDFで書き出します（カラーはCMYK＋特色の指定を有効にします）\n5. PDFを開いて分版プレビュー（特色が別版として分かれているか）を確認します\n特色そのものの指定方法は「特色（スポットカラー）の指定方法は？」もご覧ください。使う特色は印刷所の指定に合わせてください。'},
+{c:'t',q:'コード入力ミスのチェックリスト',k:['入力ミス','チェックリスト','入力チェック','打ち間違い','間違い探し','コードチェック','入力ミスができない'],s:'key',a:'認証できないときは、この順番で1つずつ確認してください。\n□ 「0（ゼロ）」と「O（オー）」を取り違えていないか\n□ 「1（イチ）」と「I（アイ）」を取り違えていないか\n□ 全角で入力していないか（英数字は半角で入力します。大文字・小文字は区別されません）\n□ ハイフンの位置と数が合っているか（形式は VK-XXXX-XXXX-XXXX-C です）\n□ 最後の1文字（確認用のチェックサム）まで正確に入力したか。1文字でも違うと、計算が合わず認証できません\n□ 貼り付けで入れた場合、前後に空白が入っていないか\nすべて合っているのに通らない場合は、コード自体の控え違いの可能性があります。販売プレート（板）や購入時の控えと見比べてください。'}
 ]);
 
 </script>
@@ -733,7 +859,20 @@ function clearLicense(){ try{ localStorage.removeItem(LIC_KEY); }catch(e){} }
 
 /* ============ 検索（日本語バイグラム＋同義語キーワード） ============ */
 var SYNONYMS=[['星','ほし','スター'],['円','丸','まる'],['四角','しかく','四角形','長方形'],['消す','消去','削除','消しゴム'],['戻す','元に戻す','やり直し','アンドゥ','undo'],['書き出し','エクスポート','出力','保存形式'],['読み込み','インポート','取り込み','開く'],['揃える','整列','そろえる'],['作り方','作りたい','作成','描き方','描きたい'],['文字','テキスト','フォント'],['色付け','色つけ','カラー'],['切り抜き','切り抜く','カット','くり抜き'],['ライセンス','コード','認証','登録'],['分からない','わからない'],['スマホ','スマートフォン','モバイル'],['図形','形','シェイプ']];
-function normalize(t){ return (t||'').toLowerCase().replace(/[\s　・、。！？!?「」『』（）()【】\[\]：:；;，,．.／/\\\-＿_]/g,''); }
+function normalize(t){
+  var s=(t||'').toLowerCase();
+  /* ひらがな→カタカナにそろえる（かっとせん／もじ等の表記ゆれ吸収） */
+  s=s.replace(/[ぁ-ん]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)+0x60); });
+  /* 小さいカナ・長音の揺れを吸収 */
+  s=s.replace(/ッ/g,'ツ').replace(/ャ/g,'ヤ').replace(/ュ/g,'ユ').replace(/ョ/g,'ヨ').replace(/ァ/g,'ア').replace(/ィ/g,'イ').replace(/ゥ/g,'ウ').replace(/ェ/g,'エ').replace(/ォ/g,'オ').replace(/ー/g,'');
+  /* 読み仮名表記→正式表記への寄せ */
+  s=s.split('カツトセン').join('カツトライン')
+     .split('モジ').join('文字').split('カキダシ').join('書キ出シ').split('ヨミコミ').join('読ミ込ミ')
+     .split('トウロク').join('登録').split('ニンシヨウ').join('認証').split('ホシ').join('星')
+     .split('ズケイ').join('図形').split('マルク').join('丸ク').split('エンケイ').join('円形');
+  s=s.split('カタチ').join('形').split('ヒヨウジ').join('表示').split('カイテン').join('回転').split('波セン').join('波線').split('ハセン').join('波線').split('ホウホウ').join('方法').split('セツテイ').join('設定').split('ホゾン').join('保存').split('サクジヨ').join('削除').split('ヘンシユウ').join('編集').split('センタク').join('選択').split('イドウ').join('移動').split('フクセイ').join('複製').split('ガゾウ').join('画像').split('カゲ').join('影');
+  return s.replace(/[\s　・、。！？!?「」『』（）()【】\[\]：:；;，,．.／/\\\-＿_]/g,'');
+}
 function bigrams(t){ var s=normalize(t), set={}, i; for(i=0;i<s.length-1;i++){ set[s.substr(i,2)]=1; } return set; }
 function expandQuery(q){
   var out=q, i, j;
@@ -751,7 +890,7 @@ function scoreEntry(e, rawQ){
   if(rq.length>=3 && qt0===rq) score+=40;
   else if(rq.length>=4 && qt0.indexOf(rq)>=0) score+=18;
   else if(rq.length>=4 && rq.indexOf(qt0)>=0) score+=12;
-  for(i=0;i<e._kws.length;i++){ if(e._kws[i] && nq.indexOf(e._kws[i])>=0){ score+=9; if(/^[0-9a-z]{2,}$/.test(e._kws[i])) score+=16; } }
+  for(i=0;i<e._kws.length;i++){ if(e._kws[i] && nq.indexOf(e._kws[i])>=0){ /* 1文字キーワードの単独一致は過大評価しない。同義語展開だけで一致したキーワードは割引（2点）し、言い換えだけの知識が、元の質問に語順どおりの言い回しで一致した知識を上回らないようにする。元の質問にそのまま含まれる長い言い回しのキーワードは意図の一致が強いので、長さに応じて加点する */ var inRaw=rq.indexOf(e._kws[i])>=0; score+= inRaw ? (e._kws[i].length<=1?2:9+(e._kws[i].length>=4?(e._kws[i].length-3)*2:0)) : (e._kws[i].length<=1?1:2); if(inRaw && /^[0-9a-z]{2,}$/.test(e._kws[i])) score+=16; } }
   var qt=normalize(e.q); if(nq.length>=3 && qt.indexOf(nq)>=0) score+=14;
   if(nq.length>=3 && nq.indexOf(qt)>=0) score+=10;
   for(bg in qbg){ if(e._qbg[bg]) score+=2.2; }
@@ -773,7 +912,7 @@ function hasStrongSignal(e, rawQ){
 /* ============ 分からなかった質問の記録 ============ */
 function getUnknown(){ try{ return JSON.parse(localStorage.getItem(UNK_KEY)||'[]'); }catch(e){ return []; } }
 function saveUnknown(list){ try{ localStorage.setItem(UNK_KEY,JSON.stringify(list)); }catch(e){} }
-function recordUnknown(q){ var l=getUnknown(); l.unshift({q:q,at:new Date().toLocaleString('ja-JP')}); if(l.length>200)l=l.slice(0,200); saveUnknown(l); renderUnknown(); var top=searchKB(q)[0]; recordLearn(q,'答えられなかった質問', top&&top.e?CATS[top.e.c].name:'不明'); }
+function recordUnknown(q){ var l=getUnknown(); l.unshift({q:q,at:new Date().toLocaleString('ja-JP')}); if(l.length>200)l=l.slice(0,200); saveUnknown(l); renderUnknown(); recordLearn(q,'答えられなかった質問','不明'); }
 
 /* ============ 画面制御 ============ */
 var CATS={u:{name:'使い方',cls:'cat-usage'},m:{name:'制作補助',cls:'cat-making'},e:{name:'機能解説',cls:'cat-explain'},x:{name:'書き出し',cls:'cat-export'},t:{name:'トラブル解決',cls:'cat-trouble'},l:{name:'ライセンス',cls:'cat-license'}};
@@ -782,10 +921,41 @@ function esc(t){ return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 function owlSpan(){ var s=document.createElement('span'); s.className='owl'; s.style.width='30px'; s.style.height='30px'; s.style.display='inline-block'; s.innerHTML=OWL_SVG; return s; }
 
 function showApp(){
-  $('gate').style.display='none'; $('app').style.display='block';
-  var lic=getLicense(); $('licBadge').textContent='認証済み：'+lic;
+  $('gate').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='none'; $('app').style.display='block';
+  $('menuLicState').textContent='認証済みです';
 }
-function showGate(){ $('app').style.display='none'; $('gate').style.display='flex'; }
+function showGate(){ $('app').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='none'; $('gate').style.display='flex'; }
+
+/* ---------- 初回フロー：同意文 → アプリ化の促し → ライセンス認証 → 本編 ---------- */
+var TERMS_VER=1;
+function getTermsAgreed(){ var t=lsGet('cv_terms',null); return !!(t && t.v===TERMS_VER); }
+function isStandalone(){ try{ return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true); }catch(e){ return false; } }
+function installStepNeeded(){ return !lsGet('cv_install_step_done',false) && !isStandalone(); }
+function showConsent(){ $('app').style.display='none'; $('gate').style.display='none'; $('installStep').style.display='none'; $('consent').style.display='flex'; }
+function showInstallStep(){
+  $('app').style.display='none'; $('gate').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='flex';
+  $('installHow').style.display='none';
+}
+function installHowHtml(){
+  var ua=navigator.userAgent||'';
+  if(/iphone|ipad|ipod/i.test(ua)){ return '<strong>iPhone／iPadでの追加手順</strong><ol><li>画面の「共有」ボタン（四角に上向き矢印のマーク）を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol>'; }
+  if(/android/i.test(ua)){ return '<strong>Androidでの追加手順</strong><ol><li>画面右上の「⋮」メニューを押す</li><li>「アプリをインストール」または「ホーム画面に追加」を選ぶ</li><li>表示にしたがって追加する</li></ol>'; }
+  return '<strong>パソコンでの追加手順</strong><ol><li>アドレスバーの右側にあるインストールのアイコンを押す（ない場合はブラウザのメニューから「アプリをインストール」を選ぶ）</li><li>「インストール」を選ぶ</li></ol>';
+}
+function afterIntro(){ if(getLicense()){ showApp(); } else { showGate(); } }
+function startFlow(){
+  if(!getTermsAgreed()){ showConsent(); return; }
+  if(installStepNeeded()){ showInstallStep(); return; }
+  afterIntro();
+}
+$('btnAgree').addEventListener('click',function(){
+  lsSet('cv_terms',{v:TERMS_VER,at:new Date().toLocaleString('ja-JP')});
+  if(installStepNeeded()){ showInstallStep(); } else { afterIntro(); }
+});
+$('btnInstallApp').addEventListener('click',function(){
+  var h=$('installHow'); h.innerHTML=installHowHtml(); h.style.display='block';
+});
+$('btnInstallSkip').addEventListener('click',function(){ lsSet('cv_install_step_done',true); afterIntro(); });
 
 $('gateForm').addEventListener('submit',function(ev){
   ev.preventDefault();
@@ -800,12 +970,20 @@ function askConfirm(title,text,cb){ $('modalTitle').textContent=title; $('modalT
 $('modalCancel').addEventListener('click',function(){ $('modalBg').classList.remove('on'); modalCb=null; });
 $('modalOk').addEventListener('click',function(){ $('modalBg').classList.remove('on'); if(modalCb)modalCb(); modalCb=null; });
 
-$('btnLogout').addEventListener('click',function(){
-  askConfirm('登録を解除しますか？','この端末の認証記録を消します。次回使うときは、もう一度ライセンスコードの入力が必要です（コード自体は無効になりません）。',function(){ clearLicense(); location.reload(); });
-});
-$('btnChangeCode').addEventListener('click',function(){
+window.doLogout=function(){
+  askConfirm('登録を解除しますか？','この端末の認証記録を消します。次回使うときは、もう一度ライセンスコードの入力が必要です（コード自体は無効になりません）。\nなお、カーヴェリア本体で登録解除をすると、その端末は14日間・全コード共通で再登録できなくなります。本体側の解除は、その端末をもう使わないときだけ行ってください。',function(){ clearLicense(); location.reload(); });
+};
+window.doChangeCode=function(){
   askConfirm('コードを変更しますか？','一度登録を解除して、入力画面に戻ります。新しいコードをご用意ください。',function(){ clearLicense(); location.reload(); });
-});
+};
+$('btnLogoutM').addEventListener('click',function(){ closeMenu(); window.doLogout(); });
+$('btnChangeCodeM').addEventListener('click',function(){ closeMenu(); window.doChangeCode(); });
+
+/* ≡メニュー */
+function closeMenu(){ $('menuPanel').classList.remove('on'); $('btnMenu').setAttribute('aria-expanded','false'); }
+$('btnMenu').addEventListener('click',function(ev){ ev.stopPropagation(); var on=$('menuPanel').classList.toggle('on'); $('btnMenu').setAttribute('aria-expanded', on?'true':'false'); });
+document.addEventListener('click',function(ev){ var p=$('menuPanel'); if(p.classList.contains('on') && !p.contains(ev.target)){ closeMenu(); } });
+$('menuPanel').addEventListener('click',function(ev){ var t=ev.target; while(t && t!==$('menuPanel')){ if(t.classList && t.classList.contains('menu-row')){ closeMenu(); break; } t=t.parentNode; } });
 
 /* タブ */
 function switchTab(name){
@@ -872,7 +1050,7 @@ function addAthenaMsg(entry, questionText, related){
     var acts=document.createElement('div'); acts.className='act-row';
     function mkBtn(label, fn){ var b=document.createElement('button'); b.type='button'; b.className='act-btn'; b.textContent=label; b.addEventListener('click',function(){ fn(b); }); acts.appendChild(b); return b; }
     var favs=lsGet('cv_favs',[]); var isFav=favs.indexOf(entry.q)>=0;
-    var favBtn=mkBtn(isFav?'★ お気に入り済み':'☆ お気に入り', function(b){ var f=lsGet('cv_favs',[]); var i=f.indexOf(entry.q); if(i>=0){ f.splice(i,1); b.textContent='☆ お気に入り'; } else { f.unshift(entry.q); b.textContent='★ お気に入り済み'; } lsSet('cv_favs',f.slice(0,100)); });
+    var favBtn=mkBtn(isFav?'★ お気に入り済み':'☆ お気に入り', function(b){ var f=lsGet('cv_favs',[]); var i=f.indexOf(entry.q); if(i>=0){ f.splice(i,1); b.textContent='☆ お気に入り'; } else { f.unshift(entry.q); b.textContent='★ お気に入り済み'; } lsSet('cv_favs',f.slice(0,100)); if(window.updateNavBadges) updateNavBadges(); });
     mkBtn('📋 コピー', function(b){ copyText(entry.q+'\n'+entry.a); b.textContent='✓ コピーしました'; setTimeout(function(){ b.textContent='📋 コピー'; },1600); });
     mkBtn('🖨 印刷用表示', function(){ printQA(entry); });
     if(window.speechSynthesis){ mkBtn('🔊 読み上げ', function(b){ speakText(entry.a, b); }); }
@@ -883,14 +1061,26 @@ function addAthenaMsg(entry, questionText, related){
     var bY=document.createElement('button'); bY.type='button'; bY.className='act-btn'; bY.textContent='👍 役に立った';
     var bN=document.createElement('button'); bN.type='button'; bN.className='act-btn'; bN.textContent='👎 役に立たなかった';
     bY.addEventListener('click',function(){ if(done) return; done=true; var l=lsGet('cv_eval',[]); l.unshift({q:entry.q,helpful:true,at:new Date().toLocaleString('ja-JP')}); lsSet('cv_eval',l.slice(0,300)); evCap.textContent='ありがとうございます。評価を記録しました。'; bY.disabled=true; bN.disabled=true; });
-    bN.addEventListener('click',function(){ if(done) return; done=true; var l=lsGet('cv_eval',[]); l.unshift({q:entry.q,helpful:false,at:new Date().toLocaleString('ja-JP')}); lsSet('cv_eval',l.slice(0,300)); recordLearn(questionText||entry.q,'役に立たなかった評価',CATS[entry.c].name); evCap.textContent='記録しました。学習候補として販売者への改善に使われます。近い質問もどうぞ：'; bY.disabled=true; bN.disabled=true;
-      if(related && related.length){ var rr=document.createElement('div'); rr.className='related'; related.forEach(function(r){ var b=document.createElement('button'); b.type='button'; b.className='rel-chip'; b.textContent=r.e.q; b.addEventListener('click',function(){ askQuestion(r.e.q); }); rr.appendChild(b); }); card.appendChild(rr); } });
+    bN.addEventListener('click',function(){ if(done) return; done=true; var l=lsGet('cv_eval',[]); l.unshift({q:entry.q,helpful:false,at:new Date().toLocaleString('ja-JP')}); lsSet('cv_eval',l.slice(0,300)); recordLearn(questionText||entry.q,'役に立たなかった評価',CATS[entry.c].name); bY.disabled=true; bN.disabled=true;
+      var sameCat=(related||[]).filter(function(r){ return r.e && r.e.c===entry.c; });
+      if(sameCat.length){ evCap.textContent='記録しました。学習候補として販売者への改善に使われます。近い質問もどうぞ：'; var rr=document.createElement('div'); rr.className='related'; sameCat.forEach(function(r){ var b=document.createElement('button'); b.type='button'; b.className='rel-chip'; b.textContent=r.e.q; b.addEventListener('click',function(){ askQuestion(r.e.q); }); rr.appendChild(b); }); card.appendChild(rr); }
+      else { evCap.textContent='記録しました。学習候補として販売者への改善に使われます。'; } });
     ev.appendChild(bY); ev.appendChild(bN); card.appendChild(ev);
   } else {
     var qt2=document.createElement('div'); qt2.className='qtitle'; qt2.textContent='分かりません'; card.appendChild(qt2);
     var bd2=document.createElement('div'); bd2.className='body';
     bd2.textContent='すみません、「'+questionText+'」については、知識ベースに答えが見つかりませんでした。作り話はできないので、正直にお答えしています。\nこの質問は、この端末の「分からなかった質問」と「学習候補」に記録しました。言い方を変えるか、「固定の質問」やカテゴリ一覧から近い質問を探してみてください。';
     card.appendChild(bd2);
+    if(related && related.length){
+      var relU=document.createElement('div'); relU.className='related';
+      var capU=document.createElement('span'); capU.style.fontSize='12.5px'; capU.style.color='var(--ink2)'; capU.textContent='近い質問もどうぞ：'; relU.appendChild(capU);
+      related.forEach(function(r){ var b=document.createElement('button'); b.type='button'; b.className='rel-chip'; b.textContent=r.e.q; b.addEventListener('click',function(){ askQuestion(r.e.q); }); relU.appendChild(b); });
+      card.appendChild(relU);
+    }
+    var fbRow=document.createElement('div'); fbRow.className='act-row';
+    var fbBtn=document.createElement('button'); fbBtn.type='button'; fbBtn.className='act-btn'; fbBtn.textContent='📌 固定の質問で探す';
+    fbBtn.addEventListener('click',function(){ switchTab('Fixed'); window.scrollTo({top:0,behavior:'smooth'}); });
+    fbRow.appendChild(fbBtn); card.appendChild(fbRow);
   }
   if(related && related.length && entry){
     var rel=document.createElement('div'); rel.className='related';
@@ -899,7 +1089,9 @@ function addAthenaMsg(entry, questionText, related){
     card.appendChild(rel);
   }
   if(entry && window.appendFixedFollowup){ window.appendFixedFollowup(card, entry); }
-  wrap.appendChild(card); $('chatLog').appendChild(wrap); scrollChat();
+  wrap.appendChild(card); $('chatLog').appendChild(wrap);
+  /* 回答は末尾でなくカードの先頭が見える位置へスクロール */
+  setTimeout(function(){ wrap.scrollIntoView({behavior:'smooth',block:'start'}); },30);
 }
 function copyText(t){
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).catch(function(){ fallbackCopy(t); }); } else { fallbackCopy(t); }
@@ -931,13 +1123,14 @@ function scrollChat(){ setTimeout(function(){ window.scrollTo({top:document.body
 function askQuestion(q){
   q=(q||'').trim(); if(!q) return;
   if(window.__kbDisabled){ addUserMsg(q); return; }
-  switchTab('Chat'); addUserMsg(q); recordHistory(q);
+  switchTab('Chat'); addUserMsg(q); recordHistory(q); if(window.updateNavBadges) updateNavBadges();
   var res=searchKB(q); var best=res[0];
   if(!best || best.s<9 || !hasStrongSignal(best.e, q)){
     recordUnknown(q);
     addAthenaMsg(null, q, res.filter(function(r){return r.s>=4;}).slice(0,2));
   } else {
-    var related=res.slice(1).filter(function(r){ return r.s>=best.s*0.45 && r.e!==best.e; }).slice(0,3);
+    /* 「次はこれもどうぞ」は同じ分野から出す */
+    var related=res.slice(1).filter(function(r){ return r.s>=best.s*0.45 && r.e!==best.e && r.e.c===best.e.c; }).slice(0,3);
     addAthenaMsg(best.e, q, related);
   }
 }
@@ -1006,8 +1199,8 @@ $('btnClearUnknown').addEventListener('click',function(){
 });
 renderUnknown();
 
-/* 初期表示：認証済みならそのまま入る */
-if(getLicense()){ showApp(); } else { showGate(); }
+/* 初期表示：同意文 → アプリ化の促し → 認証 → 本編の順に進める */
+startFlow();
 </script>
 
 <script>
@@ -1040,6 +1233,8 @@ var FIXED_PURPOSES=[
   {label:'絵や模様を丸く切り抜きたい',q:'丸の中に写真風の切り抜きを作りたい',s:'mask'}]},
  {key:'print',icon:'🖨',label:'印刷やカットをしたい',items:[
   {label:'レーザーで切り抜きたい',q:'レーザーで切り抜くデータを作りたい',s:'laser'},
+  {label:'シール用に書き出したい',q:'シール用に書き出すには？',s:'badge'},
+  {label:'PDFで書き出したい',q:'ベクターPDFで書き出す方法を教えて'},
   {label:'印刷用のデータを作りたい',q:'印刷用データの最終確認ポイントは？'},
   {label:'画像として保存したい',q:'PNGで書き出す方法とdpiの選び方は？'},
   {label:'名刺を作りたい',q:'名刺のレイアウトを作りたい',s:'board'},
@@ -1054,7 +1249,9 @@ var FIXED_PURPOSES=[
   {label:'印刷がずれる・大きさが違う',q:'印刷がずれる・大きさが違うときは？'}]},
  {key:'license',icon:'🔑',label:'ライセンスのこと',items:[
   {label:'コードの入れ方を知りたい',q:'ライセンスコードはどこで入力する？（初回）',s:'key'},
+  {label:'別のスマホでも使える？',q:'ライセンスは端末何台まで使える？'},
   {label:'何台まで使えるか知りたい',q:'ライセンスは端末何台まで使える？'},
+  {label:'登録を解除するとどうなる？',q:'登録を解除（ログアウト）すると、しばらく再登録できない？',s:'key'},
   {label:'新しい端末で使いたい',q:'機種変更の手順を詳しく教えて'},
   {label:'コードをなくしてしまった',q:'ライセンスコードをなくしたときは？',s:'key'},
   {label:'登録しないと何ができないか知りたい',q:'未登録（ライセンスなし）でできないことは？'},
@@ -1135,7 +1332,7 @@ askIn.addEventListener('input',function(){
   if(v.length<2){ sug.className='suggest'; sug.innerHTML=''; return; }
   var counts=lsGet('cv_counts',{});
   var res=searchKB(v).filter(function(r){ return r.s>=6; }).sort(function(a,b){ return (counts[b.e.q]||0)-(counts[a.e.q]||0) || b.s-a.s; }).slice(0,5);
-  if(!res.length){ sug.className='suggest'; sug.innerHTML=''; return; }
+  if(!res.length){ sug.innerHTML=''; var nb=document.createElement('div'); nb.style.padding='10px 13px'; nb.style.fontSize='13.5px'; nb.style.color='var(--ink2)'; nb.textContent='候補がありません。そのまま「聞く」で質問できます'; sug.appendChild(nb); sug.className='suggest on'; return; }
   sug.innerHTML='';
   res.forEach(function(r){ var b=document.createElement('button'); b.type='button'; b.setAttribute('role','option'); b.textContent=r.e.q; var c=document.createElement('span'); c.className='sc'; c.textContent=CATS[r.e.c].name; b.appendChild(c); b.addEventListener('click',function(){ sug.className='suggest'; sug.innerHTML=''; askIn.value=''; askQuestion(r.e.q); }); sug.appendChild(b); });
   sug.className='suggest on';
@@ -1143,7 +1340,14 @@ askIn.addEventListener('input',function(){
 askIn.addEventListener('blur',function(){ setTimeout(function(){ sug.className='suggest'; },200); });
 
 /* ---------- お気に入り・履歴 ---------- */
+function updateNavBadges(){
+  var f=lsGet('cv_favs',[]).length, h=lsGet('cv_history',[]).length;
+  var fc=$('favCnt'), hc=$('histCnt');
+  if(fc){ if(f){ fc.style.display='inline-block'; fc.textContent='★'+f; } else { fc.style.display='none'; } }
+  if(hc){ if(h){ hc.style.display='inline-block'; hc.textContent='🕘'+h; } else { hc.style.display='none'; } }
+}
 window.renderFavHist=function(){
+  updateNavBadges();
   var favs=lsGet('cv_favs',[]); var fb=$('favList'); fb.innerHTML='';
   if(!favs.length){ fb.innerHTML='<div class="empty-note">まだお気に入りはありません。回答の下の「☆ お気に入り」ボタンで保存できます。</div>'; }
   favs.forEach(function(q){
@@ -1178,15 +1382,11 @@ function applyDisplay(){
 }
 window.renderSettings=function(){
   refreshStats();
-  var lic=getLicense(); var masked=lic? (lic.length>8? lic.slice(0,4)+'••••••••'+lic.slice(-2) : '登録済み') : '未登録';
-  $('licMasked').textContent=masked;
   var l=lsGet('cv_learn',[]); $('learnInfo').textContent='学習候補：'+l.length+'件が端末内に保存されています。';
   applyDisplay();
 };
 Array.prototype.forEach.call($('themeSeg').querySelectorAll('button'),function(b){ b.addEventListener('click',function(){ var st=lsGet('cv_display',{theme:'auto',font:'m'}); st.theme=b.dataset.themeV; lsSet('cv_display',st); applyDisplay(); }); });
 Array.prototype.forEach.call($('fontSeg').querySelectorAll('button'),function(b){ b.addEventListener('click',function(){ var st=lsGet('cv_display',{theme:'auto',font:'m'}); st.font=b.dataset.fontV; lsSet('cv_display',st); applyDisplay(); }); });
-$('btnChangeCode2').addEventListener('click',function(){ $('btnChangeCode').click(); });
-$('btnLogout2').addEventListener('click',function(){ $('btnLogout').click(); });
 $('btnGotoUnknown').addEventListener('click',function(){ switchTab('Unknown'); });
 applyDisplay();
 
@@ -1198,23 +1398,49 @@ function downloadText(name, text, mime){
 }
 function unknownText(){ return getUnknown().map(function(it){ return '・'+it.q+'（'+it.at+'）'; }).join('\n') || '（記録なし）'; }
 function learnText(){ return lsGet('cv_learn',[]).map(function(it){ return '・['+it.reason+'／分野推定：'+it.cat+'] '+it.q+'（'+it.at+'）'; }).join('\n') || '（記録なし）'; }
-$('btnUnknownCopyTxt').addEventListener('click',function(){ copyText('Athena 分からなかった質問\n'+unknownText()); this.textContent='✓ コピーしました'; var b=this; setTimeout(function(){ b.textContent='テキストでコピー'; },1600); });
-$('btnUnknownCopyJson').addEventListener('click',function(){ copyText(JSON.stringify(getUnknown(),null,2)); });
-$('btnUnknownDl').addEventListener('click',function(){ downloadText('athena-unknown-questions.json', JSON.stringify(getUnknown(),null,2),'application/json'); });
-$('btnLearnCopyTxt').addEventListener('click',function(){ copyText('Athena 学習候補\n'+learnText()); this.textContent='✓ コピーしました'; var b=this; setTimeout(function(){ b.textContent='テキストでコピー'; },1600); });
-$('btnLearnCopyJson').addEventListener('click',function(){ copyText(JSON.stringify(lsGet('cv_learn',[]),null,2)); });
-$('btnLearnDl').addEventListener('click',function(){ downloadText('athena-learning-candidates.json', JSON.stringify(lsGet('cv_learn',[]),null,2),'application/json'); });
+function flashExportBtn(btn, msg, orig){ btn.textContent=msg; setTimeout(function(){ btn.textContent=orig; },1800); }
+$('btnUnknownCopyTxt').addEventListener('click',function(){ copyText('Athena 分からなかった質問\n'+unknownText()); flashExportBtn(this,'✓ コピーしました','テキストでコピー'); });
+$('btnUnknownCopyJson').addEventListener('click',function(){ copyText(JSON.stringify(getUnknown(),null,2)); flashExportBtn(this,'✓ コピーしました','JSONでコピー'); });
+$('btnUnknownDl').addEventListener('click',function(){ downloadText('athena-unknown-questions.json', JSON.stringify(getUnknown(),null,2),'application/json'); flashExportBtn(this,'✓ ダウンロードしました（athena-unknown-questions.json）','ダウンロード'); });
+$('btnLearnCopyTxt').addEventListener('click',function(){ copyText('Athena 学習候補\n'+learnText()); flashExportBtn(this,'✓ コピーしました','テキストでコピー'); });
+$('btnLearnCopyJson').addEventListener('click',function(){ copyText(JSON.stringify(lsGet('cv_learn',[]),null,2)); flashExportBtn(this,'✓ コピーしました','JSONでコピー'); });
+$('btnLearnDl').addEventListener('click',function(){ downloadText('athena-learning-candidates.json', JSON.stringify(lsGet('cv_learn',[]),null,2),'application/json'); flashExportBtn(this,'✓ ダウンロードしました（athena-learning-candidates.json）','ダウンロード'); });
 
-/* ---------- 改善要望意見箱（学習候補とは別管理：cv_wishes） ---------- */
+/* ---------- 改善要望意見箱（学習候補とは別管理：cv_wishes／送信済みの管理もここだけ） ---------- */
 var WISH_TYPE_CLS={'機能の追加':'t-feature','使いにくいところ':'t-hard','不具合の報告':'t-bug','その他':'t-other'};
 function getWishes(){ return lsGet('cv_wishes',[]); }
 function saveWishes(l){ lsSet('cv_wishes',l); }
+function unsentWishes(){ return getWishes().filter(function(it){ return !it.sent; }); }
+function wishMonthKey(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2); }
+var wishNoticeActive=false;
+function checkWishMonthly(){
+  var mk=wishMonthKey(), last=lsGet('cv_wish_notice_month',''), un=unsentWishes().length;
+  if(!last){ lsSet('cv_wish_notice_month',mk); }
+  else if(last!==mk && un>0){ lsSet('cv_wish_notice_month',mk); wishNoticeActive=true; }
+  if(!un){ wishNoticeActive=false; }
+  renderWishNotice();
+}
+function renderWishNotice(){
+  var un=unsentWishes().length, on=wishNoticeActive && un>0;
+  var msg=on?('📬 今月分の要望を送る時期です。まだ送っていない要望が'+un+'件あります。書き出して販売者へお送りください。'):'';
+  var n1=$('wishNotice'), n2=$('wishNoticeHome');
+  if(n1){ n1.classList.toggle('on',on); $('wishNoticeText').textContent=msg; }
+  if(n2){ n2.classList.toggle('on',on); $('wishNoticeHomeText').textContent=msg; }
+  var info=$('wishSendInfo'), all=getWishes().length;
+  if(info){ info.textContent=all?('保存中の要望：'+all+'件（未送信 '+un+'件／送信済み '+(all-un)+'件）'):''; }
+}
+function markUnsentSent(){
+  var l=getWishes(), now=new Date().toLocaleString('ja-JP'), n=0;
+  l.forEach(function(it){ if(!it.sent){ it.sent=true; it.sentAt=now; n++; } });
+  if(n){ saveWishes(l); }
+  return n;
+}
 function renderWishes(){
   var l=getWishes(); var box=$('wishList'); if(!box) return; box.innerHTML='';
-  var cnt=$('wishCnt');
-  if(cnt){ if(l.length){ cnt.style.display='inline-block'; cnt.textContent=l.length; } else { cnt.style.display='none'; } }
-  if(!l.length){ var d=document.createElement('div'); d.className='empty-note'; d.textContent='まだ要望はありません。上のフォームから書いて保存できます。'; box.appendChild(d); return; }
-  l.forEach(function(it, idx){
+  var cnt=$('wishCnt'), un=unsentWishes().length;
+  if(cnt){ if(un){ cnt.style.display='inline-block'; cnt.textContent=un; } else { cnt.style.display='none'; } }
+  if(!l.length){ var d0=document.createElement('div'); d0.className='empty-note'; d0.textContent='まだ要望はありません。上のフォームから書いて保存できます。'; box.appendChild(d0); }
+  else l.forEach(function(it, idx){
     var d=document.createElement('div'); d.className='wish-item';
     var head=document.createElement('div'); head.className='w-head';
     var tp=document.createElement('span'); tp.className='wish-type '+(WISH_TYPE_CLS[it.type]||'t-other'); tp.textContent=it.type; head.appendChild(tp);
@@ -1223,6 +1449,7 @@ function renderWishes(){
     var bd=document.createElement('div'); bd.className='w-body'; bd.textContent=it.body; d.appendChild(bd);
     var meta=document.createElement('div'); meta.className='w-meta';
     var at=document.createElement('span'); at.className='w-at'; at.textContent=it.at; meta.appendChild(at);
+    var st=document.createElement('span'); st.className=it.sent?'wish-sent':'wish-unsent'; st.textContent=it.sent?('✓ 送信済み'+(it.sentAt?'（'+it.sentAt+'）':'')):'未送信'; meta.appendChild(st);
     var del=document.createElement('button'); del.type='button'; del.className='act-btn'; del.textContent='削除';
     del.addEventListener('click',function(){
       askConfirm('この要望を削除しますか？','「'+it.title+'」を意見箱から削除します。この操作は元に戻せません。',function(){
@@ -1232,6 +1459,7 @@ function renderWishes(){
     meta.appendChild(del); d.appendChild(meta);
     box.appendChild(d);
   });
+  checkWishMonthly();
 }
 $('tabWish').addEventListener('click',function(){ switchTab('Wish'); renderWishes(); });
 var ctaWishEl=$('ctaWish'); if(ctaWishEl){ ctaWishEl.addEventListener('click',function(){ switchTab('Wish'); renderWishes(); window.scrollTo({top:0,behavior:'smooth'}); }); }
@@ -1248,29 +1476,112 @@ $('wishForm').addEventListener('submit',function(ev){
   if(l.length>200) l=l.slice(0,200);
   saveWishes(l); renderWishes();
   $('wishTitle').value=''; $('wishBody').value=''; $('wishType').selectedIndex=0;
-  ok.textContent='✓ 保存しました。下の「保存した要望」で確認できます。販売者へ送るときは「要望を書き出して送る」を使ってください。';
+  ok.textContent='✓ 保存しました。要望は端末内に貯まり、毎月月初めにまとめて送る方式です。送る時期が来たら、この画面とホームでお知らせします。';
   ok.style.display='block';
 });
 function wishText(){
-  return getWishes().map(function(it){ return '【'+it.type+'】'+it.title+'（'+it.at+'）\n'+it.body; }).join('\n\n') || '（要望なし）';
+  return unsentWishes().map(function(it){ return '【'+it.type+'】'+it.title+'（'+it.at+'）\n'+it.body; }).join('\n\n');
 }
-$('btnWishCopyTxt').addEventListener('click',function(){ copyText('カーヴェリア改善要望（購入者専用Athena 意見箱）\n\n'+wishText()); this.textContent='✓ コピーしました'; var b=this; setTimeout(function(){ b.textContent='テキストでコピー'; },1600); });
-$('btnWishCopyJson').addEventListener('click',function(){ copyText(JSON.stringify(getWishes(),null,2)); this.textContent='✓ コピーしました'; var b=this; setTimeout(function(){ b.textContent='JSONでコピー'; },1600); });
-$('btnWishDl').addEventListener('click',function(){ downloadText('curvelia-wishes.json', JSON.stringify(getWishes(),null,2),'application/json'); });
+function wishBtnFlash(btn, msg, orig){ btn.textContent=msg; setTimeout(function(){ btn.textContent=orig; },1800); }
+$('btnWishCopyTxt').addEventListener('click',function(){ if(!unsentWishes().length){ wishBtnFlash(this,'送る要望がありません','テキストでコピー'); return; } copyText('カーヴェリア改善要望（購入者専用Athena 意見箱）\n\n'+wishText()); markUnsentSent(); renderWishes(); wishBtnFlash(this,'✓ コピーしました（送信済みに記録）','テキストでコピー'); });
+$('btnWishCopyJson').addEventListener('click',function(){ if(!unsentWishes().length){ wishBtnFlash(this,'送る要望がありません','JSONでコピー'); return; } copyText(JSON.stringify(unsentWishes(),null,2)); markUnsentSent(); renderWishes(); wishBtnFlash(this,'✓ コピーしました（送信済みに記録）','JSONでコピー'); });
+$('btnWishDl').addEventListener('click',function(){ if(!unsentWishes().length){ wishBtnFlash(this,'送る要望がありません','ダウンロード'); return; } downloadText('curvelia-wishes.json', JSON.stringify(unsentWishes(),null,2),'application/json'); markUnsentSent(); renderWishes(); wishBtnFlash(this,'✓ ダウンロードしました（curvelia-wishes.json）','ダウンロード'); });
+$('btnWishNoticeGo').addEventListener('click',function(){ var c=$('wishExportCard'); if(c){ c.scrollIntoView({behavior:'smooth',block:'center'}); } });
+$('btnWishNoticeGoHome').addEventListener('click',function(){ switchTab('Wish'); renderWishes(); window.scrollTo({top:0,behavior:'smooth'}); });
+
+/* ---------- 意見箱の自動送信（方式B：Supabaseへ送信のみ／失敗しても要望は端末内に残る fail-open） ---------- */
+var WISH_API_URL='https://tbledrdzqmzrjpjdlkde.supabase.co/rest/v1/curvelia_wishes';
+var WISH_API_KEY='sb_publishable_IXiuPfOTXTxARuQueb6lCA_BEBsQC-E';
+function fetchWithTimeout(url,opt,ms){
+  if(window.AbortController){
+    var ctl=new AbortController(); opt=opt||{}; opt.signal=ctl.signal;
+    var to=setTimeout(function(){ ctl.abort(); },ms);
+    return fetch(url,opt).then(function(r){ clearTimeout(to); return r; },function(e){ clearTimeout(to); throw e; });
+  }
+  return fetch(url,opt);
+}
+function postWish(it){
+  return fetchWithTimeout(WISH_API_URL,{method:'POST',headers:{'apikey':WISH_API_KEY,'Authorization':'Bearer '+WISH_API_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({kind:it.type,title:it.title,body:it.body,app_version:APP_VER})},10000)
+    .then(function(res){ if(!res.ok) throw new Error('wish send failed: '+res.status); });
+}
+function sendUnsentWishes(){
+  var targets=unsentWishes();
+  if(!targets.length) return Promise.resolve({sent:0,failed:0});
+  var sentKeys={}, sent=0, failed=0, chain=Promise.resolve();
+  targets.forEach(function(it){
+    chain=chain.then(function(){
+      return postWish(it).then(function(){ sentKeys[it.at+'\n'+it.title]=1; sent++; },function(){ failed++; });
+    });
+  });
+  return chain.then(function(){
+    if(sent){
+      var l=getWishes(), now=new Date().toLocaleString('ja-JP');
+      l.forEach(function(it){ if(!it.sent && sentKeys[it.at+'\n'+it.title]){ it.sent=true; it.sentAt=now; } });
+      saveWishes(l);
+    }
+    return {sent:sent,failed:failed};
+  });
+}
+function maybeAutoSendWishes(){
+  /* 同意文のとおり「毎月月初めにまとめて販売者へ送る」：月が変わって最初に開いたとき、未送信分があれば自動送信する */
+  if(!unsentWishes().length) return;
+  var mk=wishMonthKey();
+  if(lsGet('cv_wish_autosend_month','')===mk) return;
+  sendUnsentWishes().then(function(r){
+    if(!unsentWishes().length) lsSet('cv_wish_autosend_month',mk);
+    var info=$('wishAutoInfo');
+    if(info && r.sent) info.textContent='✓ 月初めの自動送信で、'+r.sent+'件の要望を販売者へ送信しました。';
+    renderWishes();
+  }).catch(function(){ /* fail-open：失敗してもアプリの利用は妨げない */ });
+}
+var btnWishSendNowEl=$('btnWishSendNow');
+if(btnWishSendNowEl){ btnWishSendNowEl.addEventListener('click',function(){
+  var info=$('wishAutoInfo');
+  if(!unsentWishes().length){ if(info) info.textContent='送る要望がありません。'; return; }
+  btnWishSendNowEl.disabled=true; btnWishSendNowEl.textContent='送信しています…';
+  sendUnsentWishes().then(function(r){
+    btnWishSendNowEl.disabled=false; btnWishSendNowEl.textContent='今すぐ送信';
+    renderWishes();
+    if(info){ info.textContent=r.failed?('⚠ '+r.sent+'件を送信しましたが、'+r.failed+'件は送れませんでした。通信環境を確認してもう一度試すか、下の書き出しでお送りください。'):('✓ '+r.sent+'件の要望を販売者へ送信しました。'); }
+  }).catch(function(){
+    btnWishSendNowEl.disabled=false; btnWishSendNowEl.textContent='今すぐ送信';
+    if(info) info.textContent='⚠ 送信できませんでした。通信環境を確認してもう一度試すか、下の書き出しでお送りください。';
+  });
+}); }
 renderWishes();
+updateNavBadges();
+maybeAutoSendWishes();
 
 /* ---------- KB自動更新（kb.json・fail-open）＋緊急停止 ---------- */
+/* kb.json の version 採番ルール：内蔵KBと異なる version のときだけ差し替える。形式は x.y.z とし、KBを更新するたびに必ず上げること（同じ version の再配置は無視される）。 */
 window.__kbDisabled=false;
 function showKbBanner(msg){ var b=$('kbBanner'); b.textContent=msg; b.classList.add('on'); }
+function validateKbData(data){
+  /* スキーマ検証：1件でも壊れていたら全体を不採用にし、内蔵KBを維持する */
+  if(!data || typeof data!=='object') return false;
+  if(!data.version || typeof data.version!=='string') return false;
+  if(!Array.isArray(data.entries) || !data.entries.length) return false;
+  for(var i=0;i<data.entries.length;i++){
+    var e=data.entries[i];
+    if(!e || typeof e!=='object') return false;
+    if(typeof e.c!=='string' || !CATS[e.c]) return false;
+    if(typeof e.q!=='string' || !e.q) return false;
+    if(typeof e.a!=='string' || !e.a) return false;
+    if(e.k!==undefined && (!Array.isArray(e.k) || e.k.some(function(k){ return typeof k!=='string'; }))) return false;
+    if(e.s!==undefined && typeof e.s!=='string') return false;
+  }
+  return true;
+}
 (function(){
   if(!window.fetch) return;
   fetch('kb.json',{cache:'no-store'}).then(function(res){ if(!res.ok) throw new Error('no kb'); return res.json(); }).then(function(data){
     if(!data) return;
     if(data.disabled===true){ window.__kbDisabled=true; $('killBanner').classList.add('on'); var inp=$('askInput'); if(inp){ inp.disabled=true; inp.placeholder='現在、回答を停止しています'; } return; }
-    if(data.entries && data.entries.length && data.version && data.version!==KB_VER){
+    if(data.version && String(data.version)!==KB_VER && validateKbData(data)){
       KB=data.entries; KB_VER=String(data.version); indexKB(); renderList(); renderShapes(); refreshStats(); renderPopular();
       showKbBanner('📚 知識が更新されました（KB ver '+KB_VER+'・全'+KB.length+'件）。新しい知識でお答えします。');
     }
+    /* 検証に失敗した場合は内蔵KBのまま動作する（fail-open） */
   }).catch(function(){ /* オフライン・ファイル配布では内蔵KBで動作（fail-open） */ });
 })();
 
