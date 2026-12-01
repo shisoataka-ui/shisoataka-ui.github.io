@@ -1087,7 +1087,7 @@ dialog{padding-right:52px}
 <dialog id="licenseDlg">
   <h3 style="margin-top:0">ライセンス登録</h3>
   <p style="font-size:12.5px;line-height:1.8">ご購入ありがとうございます。購入時にお渡しした<b>購入ID（ライセンスキー）</b>を入力してください。登録情報はこの端末のブラウザ内にだけ保存されます。</p>
-  <p style="font-size:12.5px;line-height:1.8"><b>1ライセンスで端末2台まで登録できます。</b>登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。</p>
+  <p id="licLimitNote" style="font-size:12.5px;line-height:1.8"><b>1ライセンスで端末2台まで登録できます。</b>登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。</p>
   <div class="dlg-form">
     <label>購入ID <input type="text" id="licKey" placeholder="VK-XXXX-XXXX-XXXX-X（VK-FBxxでも可）" style="width:230px;text-transform:uppercase"></label>
     <label>購入者名（任意） <input type="text" id="licName" placeholder="例：山田太郎" style="width:210px"></label>
@@ -1114,7 +1114,7 @@ dialog{padding-right:52px}
 <div id="printNotice">このページの印刷は、未登録では使えません。印刷・書き出しはライセンス登録後に使えます。カーヴェリア（CURVELIA）</div>
 <dialog id="deviceDlg">
   <h3 style="margin-top:0">登録端末の管理</h3>
-  <p style="font-size:12.5px;line-height:1.8">1ライセンスで登録できる端末は<b>2台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。</p>
+  <p id="deviceLimitNote" style="font-size:12.5px;line-height:1.8">1ライセンスで登録できる端末は<b>2台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。</p>
   <div id="deviceList"></div>
   <p id="deviceCheckInfo" style="font-size:12.5px;line-height:1.8"></p>
   <div class="row"><button class="btn" id="deviceCheckBtn" style="flex:1">オンライン確認を実行（確認日を更新）</button></div>
@@ -14890,6 +14890,30 @@ function getLicense(){try{return JSON.parse(localStorage.getItem(LIC_KEY)||"null
 /* ---- 端末登録（1ライセンス2台まで＋月1回オンライン確認） ---- */
 const LIC_MAX_DEVICES=2;
 const LIC_CHECK_INTERVAL_DAYS=30;
+/* ---- オーナー用コード判定 ----
+   オーナー本人のコードだけは台数制限の対象外にする。コードの文字列そのものは
+   ソースに置かず、正規化（前後空白除去＋大文字化）したコードの SHA-256 ハッシュと
+   照合する。crypto.subtle は非同期なので、同期で使える SHA-256 実装を同梱する。 */
+const LIC_OWNER_HASH="89b04b5764dc13c6d7f80dc00b89f56319914de7fad928f76395ec8cfc5cb034";
+function sha256Hex(ascii){function rr(v,a){return (v>>>a)|(v<<(32-a));}
+  var mathPow=Math.pow,maxWord=mathPow(2,32),i,j,result="";
+  var words=[],asciiBitLength=ascii.length*8;
+  var hash=sha256Hex.h=sha256Hex.h||[],k=sha256Hex.k=sha256Hex.k||[];
+  var primeCounter=k.length,isComposite={};
+  for(var candidate=2;primeCounter<64;candidate++){if(!isComposite[candidate]){for(i=0;i<313;i+=candidate)isComposite[i]=candidate;hash[primeCounter]=(mathPow(candidate,.5)*maxWord)|0;k[primeCounter++]=(mathPow(candidate,1/3)*maxWord)|0;}}
+  ascii+="\x80";while(ascii.length%64-56)ascii+="\x00";
+  for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);if(j>>8)return "";words[i>>2]|=j<<((3-i)%4)*8;}
+  words[words.length]=(asciiBitLength/maxWord)|0;words[words.length]=asciiBitLength;
+  for(j=0;j<words.length;){var w=words.slice(j,j+=16),oldHash=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var temp1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      var temp2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash);hash[4]=(hash[4]+temp1)|0;}
+    for(i=0;i<8;i++)hash[i]=(hash[i]+oldHash[i])|0;}
+  for(i=0;i<8;i++){for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;result+=((b<16)?0:"")+b.toString(16);}}
+  return result;}
+function isOwnerLicenseKey(key){if(typeof key!=="string")return false;try{return sha256Hex(key.trim().toUpperCase())===LIC_OWNER_HASH;}catch(e){return false;}}
+function licMaxDevices(l){return (l&&isOwnerLicenseKey(l.id))?Infinity:LIC_MAX_DEVICES;}
 function saveLicense(l){try{localStorage.setItem(LIC_KEY,JSON.stringify(l));}catch(e){}}
 function getDeviceId(){try{const s=localStorage.getItem("vectorKobo.deviceId");if(s)return s;}catch(e){}
   const parts=[navigator.userAgent||"",navigator.platform||"",navigator.language||"",screen.width+"x"+screen.height+"x"+(screen.colorDepth||""),navigator.hardwareConcurrency||"",navigator.maxTouchPoints||0,(Intl.DateTimeFormat().resolvedOptions().timeZone||"")].join("|");
@@ -14902,7 +14926,7 @@ function getDeviceId(){try{const s=localStorage.getItem("vectorKobo.deviceId");i
 function defaultDeviceName(){const ua=navigator.userAgent||"";let os="端末";if(/iPhone/.test(ua))os="iPhone";else if(/iPad/.test(ua))os="iPad";else if(/Android/.test(ua))os="Android端末";else if(/Windows/.test(ua))os="Windows PC";else if(/Macintosh|Mac OS/.test(ua))os="Mac";let br="ブラウザ";if(/Edg\//.test(ua))br="Edge";else if(/Firefox/.test(ua))br="Firefox";else if(/Chrome/.test(ua))br="Chrome";else if(/Safari/.test(ua))br="Safari";return os+"（"+br+"）";}
 function ensureLicenseDevices(l){if(!l||!l.id)return l;if(!Array.isArray(l.devices))l.devices=[];
   const myId=getDeviceId();
-  if(!l.devices.some(d=>d.devId===myId)&&l.devices.length<LIC_MAX_DEVICES){l.devices.push({devId:myId,devName:defaultDeviceName(),registeredAt:l.at||Date.now(),lastCheckedAt:l.at||Date.now()});saveLicense(l);}
+  if(!l.devices.some(d=>d.devId===myId)&&l.devices.length<licMaxDevices(l)){l.devices.push({devId:myId,devName:defaultDeviceName(),registeredAt:l.at||Date.now(),lastCheckedAt:l.at||Date.now()});saveLicense(l);}
   return l;}
 function licenseCheckState(l){if(!l||!l.id||!Array.isArray(l.devices))return null;const dev=l.devices.find(d=>d.devId===getDeviceId());if(!dev)return{state:"unregistered-device"};
   const next=(dev.lastCheckedAt||dev.registeredAt||0)+LIC_CHECK_INTERVAL_DAYS*86400000;return{state:Date.now()>next?"check-needed":"ok",dev,next};}
@@ -14910,29 +14934,35 @@ function licFmtDate(ts){if(!ts)return "—";const d=new Date(ts);return d.getFul
 function licenseComment(){const l=getLicense();const id=l&&l.id?l.id:"UNREGISTERED-TRIAL";const nm=l&&l.name?(" / "+String(l.name).replace(/-->/g,"")):"";return `<!-- CURVELIA | Purchaser-ID: ${id}${nm} | Licensed copy. Redistribution is prohibited by the license terms. -->`;}
 function maskLicense(id){if(id==null||id==="")return"";id=String(id); /* BH-L7: 保存値の id が数値型など文字列でなくても起動が止まらないよう型を寄せる */ if(/^VK-FB/i.test(id))return id;return id.slice(0,7)+"••••-••••-"+id.slice(-1);}
 function refreshLicenseUI(){const l=getLicense();if(l&&l.id)ensureLicenseDevices(l);const st=$("licStatus");if(st)st.textContent="現在の登録状況："+(l&&l.id?("登録済み（購入ID: "+maskLicense(l.id)+(l.name?"／"+l.name:"")+"）"+licenseDeviceSummary(l)):"未登録");const bar=$("licenseBar");if(bar&&l&&l.id)bar.hidden=true;try{applyExportLockUI();}catch(e){}}
-function licenseDeviceSummary(l){if(!l||!Array.isArray(l.devices))return "";const cs=licenseCheckState(l);let s="／登録端末 "+l.devices.length+"/"+LIC_MAX_DEVICES+"台";if(cs&&cs.state==="check-needed")s+="・月1回のオンライン確認が必要です";else if(cs&&cs.state==="unregistered-device")s+="・この端末は未登録";return s;}
+function licenseDeviceSummary(l){if(!l||!Array.isArray(l.devices))return "";const cs=licenseCheckState(l);let s=isOwnerLicenseKey(l.id)?("／オーナー用コード：台数制限なし（登録端末 "+l.devices.length+"台）"):("／登録端末 "+l.devices.length+"/"+LIC_MAX_DEVICES+"台");if(cs&&cs.state==="check-needed")s+="・月1回のオンライン確認が必要です";else if(cs&&cs.state==="unregistered-device")s+="・この端末は未登録";return s;}
 let _licViaDevices=false; /* 登録画面→端末管理への遷移中フラグ（端末管理を閉じたら必ず登録画面に戻すための目印） */
 function openLicenseDialog(){const d=$("licenseDlg");const l=getLicense();if(l){$("licKey").value=l.id||"";$("licName").value=l.name||"";const mine=(l.devices||[]).find(x=>x.devId===getDeviceId());$("licDevName").value=mine?mine.devName:"";}if(!$("licDevName").value)$("licDevName").value=defaultDeviceName();$("licDevId").textContent=getDeviceId();$("licMsg").textContent="";
   const locked=!isLicensed();d.dataset.lockClose=locked?"1":"0"; /* 未登録の間は✕ボタンでも閉じられない。登録済みの人が設定から開いた場合は従来どおり閉じられる */
   if(!d.open){try{d.showModal();}catch(e){}}
-  if(d._dlgX)d._dlgX.style.display=locked?"none":"flex";}
+  if(d._dlgX)d._dlgX.style.display=locked?"none":"flex";
+  try{refreshLicLimitNotes();}catch(e){}}
 $("licenseDlg").addEventListener("cancel",e=>{if(!isLicensed())e.preventDefault();}); /* 未登録の間は Esc でも閉じられない */
 $("deviceDlg").addEventListener("close",()=>{if(!isLicensed())openLicenseDialog();}); /* 「登録端末の管理」を閉じたら、未登録の間は必ず登録画面に戻る */
 $("licSave").addEventListener("click",()=>{const key=$("licKey").value.trim().toUpperCase();if(!validateLicenseKey(key)){$("licMsg").innerHTML="<span style='color:#b91c1c'>購入IDの形式が正しくありません（VK-XXXX-XXXX-XXXX-X の形式で、チェック文字が一致するもの／フィードバック用コードは VK-FB01〜VK-FB20）</span>";return;}
   const prev=getLicense();const myId=getDeviceId();const devName=($("licDevName").value||"").trim()||defaultDeviceName();
   let devices=(prev&&prev.id===key&&Array.isArray(prev.devices))?prev.devices.slice():[];
   const mine=devices.find(d=>d.devId===myId);
-  if(!mine){if(devices.length>=LIC_MAX_DEVICES){$("licMsg").innerHTML="<span style='color:#b91c1c'>登録端末が上限（"+LIC_MAX_DEVICES+"台）に達しています。「登録端末の管理」から使っていない端末を解除してから登録してください。</span>";return;}
+  if(!mine){const maxD=isOwnerLicenseKey(key)?Infinity:LIC_MAX_DEVICES;if(devices.length>=maxD){$("licMsg").innerHTML="<span style='color:#b91c1c'>登録端末が上限（"+LIC_MAX_DEVICES+"台）に達しています。「登録端末の管理」から使っていない端末を解除してから登録してください。</span>";return;}
     devices.push({devId:myId,devName,registeredAt:Date.now(),lastCheckedAt:Date.now()});}
   else{mine.devName=devName;mine.lastCheckedAt=Date.now();}
   try{localStorage.setItem(LIC_KEY,JSON.stringify({id:key,name:$("licName").value.trim(),at:(prev&&prev.id===key&&prev.at)?prev.at:Date.now(),devices}));localStorage.setItem("vectorKobo.licenseAsked","1");}catch(e){}
-  $("licenseDlg").close();refreshLicenseUI();toast("ライセンスを登録し、この端末を紐付けました（登録端末 "+devices.length+"/"+LIC_MAX_DEVICES+"台）");});
+  $("licenseDlg").close();refreshLicenseUI();toast(isOwnerLicenseKey(key)?"ライセンスを登録し、この端末を紐付けました（オーナー用コード：台数制限なし）":("ライセンスを登録し、この端末を紐付けました（登録端末 "+devices.length+"/"+LIC_MAX_DEVICES+"台）"));});
 $("licDevicesBtn").addEventListener("click",()=>{_licViaDevices=true;$("licenseDlg").close();openDeviceManager();});
+/* オーナー用コードで登録中（または入力中）のときは、登録ダイアログと端末管理画面に上限の案内を出さず「台数制限なし」と表示する */
+function refreshLicLimitNotes(){const l=getLicense();const keyEl=$("licKey");const owner=(l&&isOwnerLicenseKey(l.id))||(keyEl&&isOwnerLicenseKey(keyEl.value||""));
+  const n1=$("licLimitNote");if(n1)n1.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録する端末に、台数の上限はありません。登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。":"<b>1ライセンスで端末2台まで登録できます。</b>登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。";
+  const n2=$("deviceLimitNote");if(n2)n2.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録できる端末に、台数の上限はありません。登録端末は月1回のオンライン確認を行います。":"1ライセンスで登録できる端末は<b>2台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。";}
+if($("licKey"))$("licKey").addEventListener("input",()=>{try{refreshLicLimitNotes();}catch(e){}});
 function openDeviceManager(){renderDeviceList();$("deviceDlg").showModal();}
-function renderDeviceList(){const w=$("deviceList");if(!w)return;const l=getLicense();const myId=getDeviceId();const info=$("deviceCheckInfo");
+function renderDeviceList(){const w=$("deviceList");if(!w)return;const l=getLicense();const myId=getDeviceId();const info=$("deviceCheckInfo");try{refreshLicLimitNotes();}catch(e){}
   if(!l||!l.id){w.innerHTML="<p style='font-size:12.5px'>ライセンスが未登録です。先にライセンス登録を行ってください。</p>";if(info)info.textContent="";return;}
   ensureLicenseDevices(l);const devs=l.devices||[];
-  let html="<p style='font-size:12.5px'>登録端末：<b>"+devs.length+" / "+LIC_MAX_DEVICES+" 台</b></p>";
+  let html=isOwnerLicenseKey(l.id)?("<p style='font-size:12.5px'>登録端末：<b>"+devs.length+" 台</b>（オーナー用コード：台数制限なし）</p>"):("<p style='font-size:12.5px'>登録端末：<b>"+devs.length+" / "+LIC_MAX_DEVICES+" 台</b></p>");
   if(!devs.length)html+="<p style='font-size:12.5px;color:var(--mut)'>登録済みの端末はありません</p>";
   html+=devs.map((d,i)=>{const mine=d.devId===myId;const next=(d.lastCheckedAt||d.registeredAt||0)+LIC_CHECK_INTERVAL_DAYS*86400000;const due=Date.now()>next;
     return `<div style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:12.5px;line-height:1.7">
