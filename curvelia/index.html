@@ -1114,6 +1114,7 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
   </div>
   <p style="font-size:12px;line-height:1.7">この端末の端末ID：<b id="licDevId">—</b><br><span style="color:var(--mut)">端末IDはブラウザ・OS・画面などの組み合わせから自動生成されます（個人を特定する情報は含みません）。</span></p>
   <p id="licMsg" style="font-size:12px;min-height:18px"></p>
+  <div id="licLogoutBlock" class="warn-box" hidden></div>
   <p style="font-size:11.5px;color:var(--mut);line-height:1.7">登録すると、書き出すSVGとプロジェクトファイルに購入者IDがメタデータとして自動で記録されます（流出時の追跡のため）。カーヴェリアはライセンス登録後にのみ使えます。未登録の間はこの画面から先へ進めず、編集・読み込み・書き出し（SVG／PNG／JPG／PDF／EPS・レーザー用SVG）・プロジェクト保存・SVGコードのコピー・印刷のいずれもできません。</p>
   <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
     <button class="btn" id="licDevicesBtn">登録端末の管理</button>
@@ -1137,9 +1138,25 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
   <div id="deviceList"></div>
   <p id="deviceCheckInfo" style="font-size:12.5px;line-height:1.8"></p>
   <div class="row"><button class="btn" id="deviceCheckBtn" style="flex:1">オンライン確認を実行（確認日を更新）</button></div>
+  <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+    <h4 style="margin:0 0 6px;font-size:13px">ログアウト</h4>
+    <p style="font-size:12.5px;line-height:1.8;margin:0 0 8px">この端末のライセンス登録を解除して、未登録の状態に戻します。対象は全てのライセンスコード（オーナー用コードを含む）です。</p>
+    <div class="row"><button class="btn" id="logoutBtn" style="flex:1;color:#b91c1c;border-color:#fecaca;font-weight:700">ログアウト（登録解除）</button></div>
+    <p id="logoutBlockInfo" style="font-size:12.5px;line-height:1.8;margin:6px 0 0"></p>
+  </div>
   <p style="font-size:11.5px;color:var(--mut);line-height:1.7">正直なお知らせ：現在、端末数のカウントと月1回の確認は、この端末内に保存された記録で判定しています。<b>端末数のサーバー側カウントは、ライセンスサーバー接続後に有効</b>になります（それまでは、別の端末で登録した台数はここには合算されません）。端末IDはブラウザやOSの更新で変わることがあります。その場合は再登録してください（解決しない場合は販売者へご連絡ください）。</p>
   <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
     <button class="btn primary" onclick="document.getElementById('deviceDlg').close()">閉じる</button>
+  </div>
+</dialog>
+<dialog id="logoutConfirmDlg">
+  <h3 style="margin-top:0">ログアウトしますか？</h3>
+  <p style="font-size:13px;line-height:1.9"><b>ログアウトすると、この端末では14日間ログイン（ライセンス登録）できません。</b></p>
+  <p style="font-size:12.5px;line-height:1.8">この端末のライセンス登録を解除し、未登録の状態に戻します。ログアウトした日時がこの端末内に記録され、14日が経過するまでは、どのライセンスコード（オーナー用コードを含む）を入力しても登録できません。</p>
+  <p id="logoutConfirmInfo" style="font-size:12.5px;line-height:1.8;color:var(--mut)"></p>
+  <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap">
+    <button class="btn" id="logoutCancelBtn">キャンセル</button>
+    <button class="btn" id="logoutExecBtn" style="background:#b91c1c;color:#fff;border-color:#b91c1c;font-weight:700">ログアウトする</button>
   </div>
 </dialog>
 <dialog id="textDlg">
@@ -13928,7 +13945,7 @@ function applyExportLockUI(){
   const n2=$("exportLockNotePrint");if(n2)n2.hidden=!locked;
 }
 /* ============ 未登録ガード（実行時チェック）: 登録が完了するまで、本編UIへのポインタ操作を capture 段階で遮断する ============ */
-function licGateAllows(t){return !!(t&&t.closest&&t.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#exportBlockDlg,#installStepDlg,#splash,.dlg-x"));} /* .dlg-x（固定✕）は body 直下に置かれるため個別に許可。ライセンス登録画面の✕はロック中は非表示＋ハンドラ側でも閉じないので、必須ゲートは弱まらない */
+function licGateAllows(t){return !!(t&&t.closest&&t.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#logoutConfirmDlg,#exportBlockDlg,#installStepDlg,#splash,.dlg-x"));} /* .dlg-x（固定✕）は body 直下に置かれるため個別に許可。ライセンス登録画面の✕はロック中は非表示＋ハンドラ側でも閉じないので、必須ゲートは弱まらない */
 function licPointerGuard(e){if(isLicensed())return;if(licGateAllows(e.target))return;e.preventDefault();e.stopPropagation();}
 ["pointerdown","mousedown","click","dblclick","contextmenu"].forEach(ev=>document.addEventListener(ev,licPointerGuard,true));
 window.addEventListener("beforeprint",()=>{if(!isLicensed()){try{document.documentElement.dataset.lic="trial";}catch(e){}}});
@@ -14926,6 +14943,39 @@ function getLicense(){try{return JSON.parse(localStorage.getItem(LIC_KEY)||"null
 /* ---- 端末登録（1ライセンス2台まで＋月1回オンライン確認） ---- */
 const LIC_MAX_DEVICES=2;
 const LIC_CHECK_INTERVAL_DAYS=30;
+/* ---- ログアウト（登録解除）と14日間の再登録ブロック ----
+   ログアウト＝この端末のライセンス登録（LIC_KEY）を丸ごと解除して未登録に戻すこと。
+   あわせてログアウト日時を端末内（LIC_LOGOUT_KEY）に記録し、その時刻から14日間は
+   どのコード（オーナー用コードを含む全コード共通）でも再登録できない。
+   判定は端末内の記録のみで行う（サーバー側の状態は持たない）。 */
+const LIC_LOGOUT_KEY="vectorKobo.licenseLogoutAt";
+const LIC_LOGOUT_BLOCK_DAYS=14;
+const LIC_LOGOUT_BLOCK_MS=LIC_LOGOUT_BLOCK_DAYS*86400000;
+function getLogoutAt(){try{const v=parseInt(localStorage.getItem(LIC_LOGOUT_KEY)||"",10);return (Number.isFinite(v)&&v>0)?v:0;}catch(e){return 0;}}
+function logoutBlockInfo(now){const t=(typeof now==="number"&&Number.isFinite(now))?now:Date.now();const at=getLogoutAt();if(!at)return{blocked:false,remainingMs:0,remainingDays:0,until:0,logoutAt:0};
+  const until=at+LIC_LOGOUT_BLOCK_MS;const remainingMs=until-t;
+  if(remainingMs<=0)return{blocked:false,remainingMs:0,remainingDays:0,until,logoutAt:at};
+  return{blocked:true,remainingMs,remainingDays:Math.ceil(remainingMs/86400000),until,logoutAt:at};}
+function logoutBlockMessage(info){info=info||logoutBlockInfo();if(!info||!info.blocked)return "";
+  return "ログアウトしたため、この端末ではあと"+info.remainingDays+"日ログインできません（"+licFmtDate(info.until)+"まで）。14日が経過すると、通常どおり登録できます。";}
+function refreshLogoutBlockUI(){const info=logoutBlockInfo();
+  const box=$("licLogoutBlock");
+  if(box){if(info.blocked){box.hidden=false;box.innerHTML="<b>現在ログインできません。</b><br>"+esc(logoutBlockMessage(info))+"<br><span style='font-size:11.5px'>ログアウト日時："+licFmtDate(info.logoutAt)+"／対象は全てのライセンスコード（オーナー用コードを含む）です。</span>";}
+    else{box.hidden=true;box.textContent="";}}
+  const save=$("licSave");
+  if(save){save.disabled=!!info.blocked;save.textContent=info.blocked?("あと"+info.remainingDays+"日ログインできません"):"登録する";}
+  const lb=$("logoutBtn");if(lb){try{lb.disabled=!isLicensed();}catch(e){}}
+  const lbi=$("logoutBlockInfo");if(lbi)lbi.textContent=info.blocked?logoutBlockMessage(info):"";
+  return info;}
+function performLogout(){const now=Date.now();
+  try{localStorage.setItem(LIC_LOGOUT_KEY,String(now));}catch(e){}
+  try{localStorage.removeItem(LIC_KEY);}catch(e){}
+  const cd=$("logoutConfirmDlg");if(cd&&cd.open){try{cd.close();}catch(e){}}
+  const dd=$("deviceDlg");if(dd&&dd.open){try{dd.close();}catch(e){}}
+  try{refreshLicenseUI();}catch(e){}
+  try{refreshLogoutBlockUI();}catch(e){}
+  toast("ログアウトしました。この端末では14日間ログインできません");
+  try{openLicenseDialog();}catch(e){}}
 /* ---- オーナー用コード判定 ----
    オーナー本人のコードだけは台数制限の対象外にする。コードの文字列そのものは
    ソースに置かず、正規化（前後空白除去＋大文字化）したコードの SHA-256 ハッシュと
@@ -14976,17 +15026,19 @@ function openLicenseDialog(){const d=$("licenseDlg");const l=getLicense();if(l){
   const locked=!isLicensed();d.dataset.lockClose=locked?"1":"0"; /* 未登録の間は✕ボタンでも閉じられない。登録済みの人が設定から開いた場合は従来どおり閉じられる */
   if(!d.open){try{d.showModal();}catch(e){}}
   if(d._dlgX)d._dlgX.style.display=locked?"none":"flex";
-  try{refreshLicLimitNotes();}catch(e){}}
+  try{refreshLicLimitNotes();}catch(e){}
+  try{refreshLogoutBlockUI();}catch(e){}}
 $("licenseDlg").addEventListener("cancel",e=>{if(!isLicensed())e.preventDefault();}); /* 未登録の間は Esc でも閉じられない */
 $("deviceDlg").addEventListener("close",()=>{if(!isLicensed())openLicenseDialog();}); /* 「登録端末の管理」を閉じたら、未登録の間は必ず登録画面に戻る */
-$("licSave").addEventListener("click",()=>{const key=$("licKey").value.trim().toUpperCase();if(!validateLicenseKey(key)){$("licMsg").innerHTML="<span style='color:#b91c1c'>購入IDの形式が正しくありません（VK-XXXX-XXXX-XXXX-X の形式で、チェック文字が一致するもの／フィードバック用コードは VK-FB01〜VK-FB20）</span>";return;}
+$("licSave").addEventListener("click",()=>{const _logoutBlock=logoutBlockInfo();if(_logoutBlock.blocked){$("licMsg").innerHTML="<span style='color:#b91c1c'>"+esc(logoutBlockMessage(_logoutBlock))+"</span>";try{refreshLogoutBlockUI();}catch(e){}return;}
+  const key=$("licKey").value.trim().toUpperCase();if(!validateLicenseKey(key)){$("licMsg").innerHTML="<span style='color:#b91c1c'>購入IDの形式が正しくありません（VK-XXXX-XXXX-XXXX-X の形式で、チェック文字が一致するもの／フィードバック用コードは VK-FB01〜VK-FB20）</span>";return;}
   const prev=getLicense();const myId=getDeviceId();const devName=($("licDevName").value||"").trim()||defaultDeviceName();
   let devices=(prev&&prev.id===key&&Array.isArray(prev.devices))?prev.devices.slice():[];
   const mine=devices.find(d=>d.devId===myId);
   if(!mine){const maxD=isOwnerLicenseKey(key)?Infinity:LIC_MAX_DEVICES;if(devices.length>=maxD){$("licMsg").innerHTML="<span style='color:#b91c1c'>登録端末が上限（"+LIC_MAX_DEVICES+"台）に達しています。「登録端末の管理」から使っていない端末を解除してから登録してください。</span>";return;}
     devices.push({devId:myId,devName,registeredAt:Date.now(),lastCheckedAt:Date.now()});}
   else{mine.devName=devName;mine.lastCheckedAt=Date.now();}
-  try{localStorage.setItem(LIC_KEY,JSON.stringify({id:key,name:$("licName").value.trim(),at:(prev&&prev.id===key&&prev.at)?prev.at:Date.now(),devices}));localStorage.setItem("vectorKobo.licenseAsked","1");}catch(e){}
+  try{localStorage.setItem(LIC_KEY,JSON.stringify({id:key,name:$("licName").value.trim(),at:(prev&&prev.id===key&&prev.at)?prev.at:Date.now(),devices}));localStorage.setItem("vectorKobo.licenseAsked","1");localStorage.removeItem(LIC_LOGOUT_KEY);}catch(e){}
   $("licenseDlg").close();refreshLicenseUI();toast(isOwnerLicenseKey(key)?"ライセンスを登録し、この端末を紐付けました（オーナー用コード：台数制限なし）":("ライセンスを登録し、この端末を紐付けました（登録端末 "+devices.length+"/"+LIC_MAX_DEVICES+"台）"));});
 $("licDevicesBtn").addEventListener("click",()=>{_licViaDevices=true;$("licenseDlg").close();openDeviceManager();});
 /* オーナー用コードで登録中（または入力中）のときは、登録ダイアログと端末管理画面に上限の案内を出さず「台数制限なし」と表示する */
@@ -14994,9 +15046,9 @@ function refreshLicLimitNotes(){const l=getLicense();const keyEl=$("licKey");con
   const n1=$("licLimitNote");if(n1)n1.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録する端末に、台数の上限はありません。登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。":"<b>1ライセンスで端末2台まで登録できます。</b>登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。";
   const n2=$("deviceLimitNote");if(n2)n2.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録できる端末に、台数の上限はありません。登録端末は月1回のオンライン確認を行います。":"1ライセンスで登録できる端末は<b>2台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。";}
 if($("licKey"))$("licKey").addEventListener("input",()=>{try{refreshLicLimitNotes();}catch(e){}});
-function openDeviceManager(){renderDeviceList();$("deviceDlg").showModal();}
+function openDeviceManager(){renderDeviceList();try{refreshLogoutBlockUI();}catch(e){}$("deviceDlg").showModal();}
 function renderDeviceList(){const w=$("deviceList");if(!w)return;const l=getLicense();const myId=getDeviceId();const info=$("deviceCheckInfo");try{refreshLicLimitNotes();}catch(e){}
-  if(!l||!l.id){w.innerHTML="<p style='font-size:12.5px'>ライセンスが未登録です。先にライセンス登録を行ってください。</p>";if(info)info.textContent="";return;}
+  if(!l||!l.id){w.innerHTML="<p style='font-size:12.5px'>ライセンスが未登録です。先にライセンス登録を行ってください。</p>";if(info)info.textContent="";try{refreshLogoutBlockUI();}catch(e){}return;}
   ensureLicenseDevices(l);const devs=l.devices||[];
   let html=isOwnerLicenseKey(l.id)?("<p style='font-size:12.5px'>登録端末：<b>"+devs.length+" 台</b>（オーナー用コード：台数制限なし）</p>"):("<p style='font-size:12.5px'>登録端末：<b>"+devs.length+" / "+LIC_MAX_DEVICES+" 台</b></p>");
   if(!devs.length)html+="<p style='font-size:12.5px;color:var(--mut)'>登録済みの端末はありません</p>";
@@ -15019,6 +15071,12 @@ $("deviceCheckBtn").addEventListener("click",()=>{const l=getLicense();if(!l||!l
   if(!dev){toast("この端末はまだ登録されていません");return;}
   dev.lastCheckedAt=Date.now();saveLicense(l);renderDeviceList();refreshLicenseUI();
   toast("確認日を更新しました（ライセンスサーバー未接続のため、端末内の記録として保存しています）");});
+/* ---- ログアウトの配線：ボタン→確認ダイアログ→「ログアウトする」でのみ実行（キャンセル／✕／背景クリックでは解除しない） ---- */
+if($("logoutBtn"))$("logoutBtn").addEventListener("click",()=>{if(!isLicensed()){toast("ライセンスが未登録です");return;}
+  const infoEl=$("logoutConfirmInfo");if(infoEl)infoEl.textContent="ログアウト日時として、いまの日時がこの端末内に記録されます。";
+  const d=$("logoutConfirmDlg");if(d&&!d.open){try{d.showModal();}catch(e){}}});
+if($("logoutCancelBtn"))$("logoutCancelBtn").addEventListener("click",()=>{const d=$("logoutConfirmDlg");if(d&&d.open){try{d.close();}catch(e){}}});
+if($("logoutExecBtn"))$("logoutExecBtn").addEventListener("click",()=>{performLogout();});
 function saveProject(){if(!requireLicense("プロジェクト保存"))return false;const l=getLicense();download(expFileName("json"),new Blob([JSON.stringify({app:"カーヴェリア（CURVELIA）",version:"5.0",purchaserId:l&&l.id?l.id:"UNREGISTERED-TRIAL",purchaserName:l&&l.name?l.name:"",exportedAt:new Date().toISOString(),boards:state.boards,layers:state.layers,objects:state.objects,guides:state.guides,uid,colorMode:state.colorMode,spotColors:state.spotColors},null,2)],{type:"application/json"}));toast("プロジェクトを保存しました（購入者IDを記録済み）");return true;}
 
 /* ============ PRINT PANEL（CMYK・特色・オーバープリント） ============ */
