@@ -213,8 +213,8 @@ body.is-phone .restore-bar{padding:5px 8px;font-size:11px;gap:6px;line-height:1.
 body.is-phone .restore-bar>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.is-phone .restore-bar .btn{min-height:28px;padding:3px 9px;font-size:11px;white-space:nowrap;flex:none}
 body.is-phone .lic-long{display:none}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;padding:14px 42px 14px 18px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:min(94vw,540px);text-align:left}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast{position:fixed;left:50%;top:calc(80px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%) translateY(-10px);background:#111827;color:#fff;padding:14px 42px 14px 18px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:min(94vw,540px);text-align:left}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:none}
 .perf-note{font-size:11px;color:var(--mut);line-height:1.7}
 /* ===== Level (入門/標準/プロ) ===== */
 body.level-beginner [data-adv]{display:none!important}
@@ -403,7 +403,7 @@ body.is-phone.is-landscape .panel.open{transform:none}
 body.is-phone .sb-zoomtxt{display:none}
 body.is-phone .statusbar>*{flex-shrink:0}
 body.is-phone .statusbar input[type=range]{flex-shrink:1;min-width:36px}
-body.is-phone .toast{bottom:calc(132px + env(safe-area-inset-bottom))}
+body.is-phone .toast{top:calc(106px + env(safe-area-inset-top,0px));bottom:auto}
 /* ===== iPad／タブレット横向き（ランドスケープ）専用：PC寄りドック配置でキャンバスを最大化 ===== */
 /* 上部バー一式を細くする（topbar＋docbar＋statusbar 合計を画面高の15%以内に収める目安） */
 body.is-tablet.is-landscape .app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
@@ -919,17 +919,18 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:18px}
       <div class="tabpage" id="tab-art">
         <h3>🖼 アートボード（作品の用紙）</h3>
         <div id="boardList"></div>
-        <p class="perf-note">キャンバスでは「アートボード」ツールで、ボードの辺・角をドラッグして直接サイズ変更できます（Shiftで縦横比固定、他のボードの端・中心にスナップします）。</p>
-        <div class="row"><label class="small">単位 <select id="abUnit"><option value="px">px</option><option value="mm">mm</option></select></label><label class="small"><input type="checkbox" id="abLock"> 縦横比を固定</label></div>
+        <p class="perf-note">キャンバスでは「アートボード」ツールで、ボードの辺・角をドラッグして直接サイズ変更できます（Shiftで縦横比固定、他のボードの端・中心にスナップします）。正確な大きさにしたいときは、下の数値欄で位置（X/Y）と幅・高さを入力してください。ドラッグで変えると数値欄も連動し、数値で変えるとボードも即座に変わります。</p>
+        <div class="row"><label class="small">単位 <select id="abUnit"><option value="mm" selected>mm（実寸）</option><option value="px">px</option></select></label><label class="small"><input type="checkbox" id="abLock"> 縦横比を固定</label></div>
         <div class="grid2">
-          <label class="small">X <input type="text" data-num inputmode="decimal" id="abX"></label>
-          <label class="small">Y <input type="text" data-num inputmode="decimal" id="abY"></label>
-          <label class="small">幅 <input type="text" data-num inputmode="decimal" id="abW"></label>
-          <label class="small">高さ <input type="text" data-num inputmode="decimal" id="abH"></label>
+          <label class="small">X（位置） <input type="text" data-num inputmode="decimal" id="abX" aria-label="アートボードのX位置"></label>
+          <label class="small">Y（位置） <input type="text" data-num inputmode="decimal" id="abY" aria-label="アートボードのY位置"></label>
+          <label class="small">幅 <input type="text" data-num inputmode="decimal" id="abW" aria-label="アートボードの幅"></label>
+          <label class="small">高さ <input type="text" data-num inputmode="decimal" id="abH" aria-label="アートボードの高さ"></label>
         </div>
+        <p class="perf-note" id="abSizeInfo" style="font-weight:700;color:var(--ink);margin:2px 0 6px"></p>
         <div class="row"><span class="small">幅</span><button class="btn" onclick="abStep('w',-1,event)">−</button><button class="btn" onclick="abStep('w',1,event)">＋</button><span class="small">高さ</span><button class="btn" onclick="abStep('h',-1,event)">−</button><button class="btn" onclick="abStep('h',1,event)">＋</button><span class="small">微調整（Shiftで10単位）</span></div>
         <div class="row"><button class="btn primary" onclick="resizeArtboard()" style="flex:1">この数値で変更</button></div>
-        <p class="perf-note">数値は「210mm」「1080px」のように単位付きでも入力できます（単位なしは上の単位設定で解釈します）。</p>
+        <p class="perf-note">各欄は <b>Enterを押すか、欄を離れた時点でそのまま反映</b>されます（上のボタンでも変更できます）。数値は「210mm」「1080px」のように単位付きでも、「100+20」のような計算式でも入力できます（単位なしは上の単位設定で解釈します）。幅・高さに0以下や数値でない値を入れると、元の値に戻してお知らせします。数値で変更した場合も「元に戻す（Undo）」で戻せます。対象は選択中のアートボードです。</p>
         <h3>📐 現在のボードをプリセットサイズに</h3>
         <div class="grid2">
           <button onclick="resizeActiveBoardTo(595,842)">A4縦</button><button onclick="resizeActiveBoardTo(842,595)">A4横</button>
@@ -12968,6 +12969,7 @@ vp.addEventListener("pointermove",e=>{
       if(drag.dir.includes("s")){const s=snapEdge(ny+nh,ys);if(s!==null){nh=s-ny;drag.guideY=s;}}
       if(drag.dir.includes("n")){const s=snapEdge(ny,ys);if(s!==null){nh=ny+nh-s;ny=s;drag.guideY=s;}}
       b.x=nx;b.y=ny;b.w=Math.min(10000,Math.max(10,nw));b.h=Math.min(10000,Math.max(10,nh));}
+    try{syncBoardInputs();}catch(_){/* 数値欄が無い状態でもドラッグは継続する */}
     renderAll();return;}
   if(drag.kind==="gresize"){ // G5: 全体の外接枠を新しい枠へ写し、選択全員を同じ比率で拡縮する
     const ub=drag.ub,dx=p0.x-drag.start.x,dy=p0.y-drag.start.y;
@@ -13454,6 +13456,7 @@ function swapFillStroke(){const f=$("pFill").value,s=$("pStroke").value;$("pFill
 function shapeNoFillOn(){const c=$("shapeNoFill");return !c||!!c.checked;}
 function tUnitVal(){const s=$("tUnit");return s?s.value:"px";}
 function objDim(v,cur){if(v===null||v===undefined)return cur;const s=String(v).trim();if(!s)return cur;const u=tUnitVal();if(/^-?[\d.]+$/.test(s)){const n=parseFloat(s);return isFinite(n)?(u==="mm"?n*PXMM:n):cur;}const ev=evalDimExpr(s,cur,u);return ev===null?cur:ev;}
+function objDimStrict(v,cur){if(v===null||v===undefined)return null;const s=String(v).trim();if(!s)return null;const u=tUnitVal();if(/^-?[\d.]+$/.test(s)){const n=parseFloat(s);return isFinite(n)?(u==="mm"?n*PXMM:n):null;}const ev=evalDimExpr(s,cur,u);return (ev===null||!isFinite(ev))?null:ev;}
 function fmtObjDim(px){return tUnitVal()==="mm"?String(Math.round(px/PXMM*100)/100):String(Math.round(px));}
 /* FB5-P2: 辺の数の適用を一本化。作成時の既定値（#polySides）と選択中用のステッパー（#polySidesSel）は常に同期し、
    選択中の多角形すべてに適用する。図形は x/y/w/h＋sides から描かれるため、辺数だけ変えても中心・大きさは保たれる */
@@ -13467,9 +13470,11 @@ const _polySelEl=$("polySidesSel");if(_polySelEl)_polySelEl.addEventListener("ch
 const _tUnitEl=$("tUnit");if(_tUnitEl)_tUnitEl.addEventListener("change",()=>updatePropsFromSel());
 ["tX","tY","tW","tH","tRot","tShear"].forEach(id=>$(id).addEventListener("change",()=>{const o=selObjs()[0];if(!o)return;const b=bbox(o);
   if(id==="tRot")o.rotation=evalPxExpr($("tRot").value,o.rotation||0);else if(id==="tShear")o.shear=evalPxExpr($("tShear").value,o.shear||0);
-  else{let nw=Math.max(1,objDim($("tW").value,b.w)),nh=Math.max(1,objDim($("tH").value,b.h));
+  else{let nw=objDimStrict($("tW").value,b.w),nh=objDimStrict($("tH").value,b.h);const nx2=objDimStrict($("tX").value,b.x),ny2=objDimStrict($("tY").value,b.y);
+    if(nw===null||nh===null||nx2===null||ny2===null||nw<=0||nh<=0){updatePropsFromSel();toast("数値が正しくありません。幅・高さは0より大きい数値で入力してください（元の値に戻しました）");return;}
+    nw=Math.max(1,nw);nh=Math.max(1,nh);
     const lock=$("tLock");if(lock&&lock.checked&&b.w>0&&b.h>0){if(id==="tW")nh=Math.max(1,nw*b.h/b.w);else if(id==="tH")nw=Math.max(1,nh*b.w/b.h);}
-    const nb={x:objDim($("tX").value,b.x),y:objDim($("tY").value,b.y),w:nw,h:nh};applyBox(o,nb,JSON.parse(JSON.stringify(o)));}
+    const nb={x:nx2,y:ny2,w:nw,h:nh};applyBox(o,nb,JSON.parse(JSON.stringify(o)));}
   pushHistory();renderAll();}));
 /* text props */
 ["fFamily","fSize","fWeight","fTracking","fLeading"].forEach(id=>$(id).addEventListener("input",()=>{selObjs().filter(o=>o.type==="text").forEach(o=>{o.fontFamily=$("fFamily").value;o.fontSize=parseFloat($("fSize").value)||36;o.fontWeight=$("fWeight").value;o.tracking=parseFloat($("fTracking").value)||0;o.leading=parseFloat($("fLeading").value)||1.2;});renderAll();}));
@@ -13690,16 +13695,21 @@ function parseDim(v,cur){if(v===null||v===undefined)return cur;const s=String(v)
   const ev=evalDimExpr(s,cur);return ev===null?cur:ev;}
 function evalPxExpr(v,cur){if(v===null||v===undefined)return cur;const s=String(v).trim();if(!s)return cur;if(/^-?[\d.]+$/.test(s))return parseFloat(s);const ev=evalDimExpr(s,cur,"px");return ev===null?cur:ev;}
 function fmtDim(px){return abUnit()==="mm"?String(Math.round(px/PXMM*10)/10):String(Math.round(px));}
-function syncBoardInputs(){const b=state.boards.find(x=>x.id===state.activeBoard);if(!b)return;const set=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=fmtDim(v);};set("abX",b.x);set("abY",b.y);set("abW",b.w);set("abH",b.h);
+function syncBoardInputs(force){const b=state.boards.find(x=>x.id===state.activeBoard);if(!b)return;const set=(id,v)=>{const e=$(id);if(e&&(force||document.activeElement!==e))e.value=fmtDim(v);};set("abX",b.x);set("abY",b.y);set("abW",b.w);set("abH",b.h);
+  const si=$("abSizeInfo");if(si)si.textContent=`選択中：${b.name} ／ ${Math.round(b.w)} × ${Math.round(b.h)} px（実寸 ${(b.w/PXMM).toFixed(1)} × ${(b.h/PXMM).toFixed(1)} mm）`;
   const et=$("exportTarget");if(et)et.textContent=`書き出し対象：${b.name}（${Math.round(b.w)} × ${Math.round(b.h)} px ／ ${(b.w/PXMM).toFixed(1)} × ${(b.h/PXMM).toFixed(1)} mm）— PNG/JPG・EPSはこのボードを書き出します`;}
-function resizeArtboard(){const b=state.boards.find(x=>x.id===state.activeBoard);if(!b)return;
-  const nx=parseDim($("abX").value,b.x),ny=parseDim($("abY").value,b.y);
-  let nw=Math.max(10,parseDim($("abW").value,b.w)),nh=Math.max(10,parseDim($("abH").value,b.h));
-  if(abLockOn())nh=nw/(b.w/b.h);
+function parseDimStrict(v,cur){if(v===null||v===undefined)return null;const s=String(v).trim();if(!s)return null;const m=/^(-?[\d.]+)\s*(mm|px)?$/i.exec(s);if(m){const n0=parseFloat(m[1]);if(!isFinite(n0))return null;return (m[2]||abUnit()).toLowerCase()==="mm"?n0*PXMM:n0;}const ev=evalDimExpr(s,cur);return (ev===null||!isFinite(ev))?null:ev;}
+function resizeArtboard(src){const b=state.boards.find(x=>x.id===state.activeBoard);if(!b)return;
+  const nx=parseDimStrict($("abX").value,b.x),ny=parseDimStrict($("abY").value,b.y);
+  let nw=parseDimStrict($("abW").value,b.w),nh=parseDimStrict($("abH").value,b.h);
+  if(nx===null||ny===null||nw===null||nh===null||nw<=0||nh<=0){syncBoardInputs(true);toast("数値が正しくありません。幅・高さは0より大きい数値で入力してください（元の値に戻しました）");return;}
+  if(abLockOn()&&b.w>0&&b.h>0){const r=b.w/b.h;if(src==="abH")nw=nh*r;else nh=nw/r;}
   let clamped=false;if(nw>10000){nw=10000;clamped=true;}if(nh>10000){nh=10000;clamped=true;} /* B4: 上限10000px */
-  b.x=nx;b.y=ny;b.w=nw;b.h=nh;pushHistory();renderAll();syncBoardInputs();
+  if(Math.abs(nx-b.x)<0.01&&Math.abs(ny-b.y)<0.01&&Math.abs(nw-b.w)<0.01&&Math.abs(nh-b.h)<0.01){syncBoardInputs(true);return;}
+  b.x=nx;b.y=ny;b.w=nw;b.h=nh;pushHistory();renderAll();syncBoardInputs(true);
   if(clamped)toast("アートボードの上限は 10000px です（"+Math.round(nw)+" × "+Math.round(nh)+" px に収めました）");
-  else toast(`アートボードを ${Math.round(nw)} × ${Math.round(nh)} px にしました`);}
+  else toast(`アートボード「${b.name}」を ${Math.round(nw)} × ${Math.round(nh)} px（実寸 ${(nw/PXMM).toFixed(1)} × ${(nh/PXMM).toFixed(1)} mm）にしました`);}
+["abX","abY","abW","abH"].forEach(id=>{const _abe=$(id);if(!_abe)return;_abe.addEventListener("change",()=>resizeArtboard(id));_abe.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();ev.stopPropagation();resizeArtboard(id);_abe.blur();syncBoardInputs(true);}});});
 function resizeActiveBoardTo(w,h){const b=state.boards.find(x=>x.id===state.activeBoard);if(!b)return;w=Math.min(10000,Math.max(10,w));h=Math.min(10000,Math.max(10,h));b.w=w;b.h=h;pushHistory();renderAll();syncBoardInputs();toast(`「${b.name}」を ${w} × ${h} px に変更しました`);}
 function addArtboardFromPreset(){const s=$("abPresetAdd");if(!s)return;const pr=s.value.split("x").map(Number);if(pr.length===2&&pr[0]>0&&pr[1]>0)addArtboardPreset(pr[0],pr[1]);}
 function abStep(which,dir,ev){const b=state.boards.find(x=>x.id===state.activeBoard);if(!b)return;const r=b.w/b.h;const step=(abUnit()==="mm"?PXMM:1)*((ev&&ev.shiftKey)?10:1)*dir;
