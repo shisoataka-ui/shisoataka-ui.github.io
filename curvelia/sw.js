@@ -1,6 +1,7 @@
-/* CURVELIA Service Worker — network-first for the app page so updates arrive,
-   cache fallback so the app still opens offline after the first load. */
-const CACHE = 'curvelia-20261128-r10';
+/* CURVELIA Service Worker — cache-first + stale-while-revalidate.
+   Repeat opens are served from the on-device cache (no transfer of the app body);
+   a background fetch refreshes the cache so updates apply from the next open. */
+const CACHE = 'curvelia-20261201-swr1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -20,23 +21,24 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req)
+  if (new URL(req.url).origin !== self.location.origin) return;
+  e.respondWith(
+    caches.open(CACHE).then(async (cache) => {
+      const cached = await cache.match(req, { ignoreSearch: true });
+      const network = fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
+          if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
           return res;
         })
-        .catch(() => caches.match('./index.html'))
-    );
-    return;
-  }
-  e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-      return res;
-    }).catch(() => hit))
+        .catch(() => null);
+      if (cached) {
+        e.waitUntil(network);
+        return cached;
+      }
+      const res = await network;
+      if (res) return res;
+      const fallback = await cache.match('./index.html');
+      return fallback || Response.error();
+    })
   );
 });
