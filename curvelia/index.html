@@ -1231,7 +1231,6 @@ dialog{padding-right:52px}
   <p style="font-size:13px;line-height:1.9">はじめに、ライセンスについて教えてください。購入済みの方はライセンスコードを入力すると、書き出しを含む全機能が使えるようになり、この端末がライセンスに登録されます（端末登録は2台まで）。</p>
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
     <button class="btn primary" id="firstLicCode" style="min-height:52px;font-size:14px">🔑 ライセンスコードを入力する</button>
-    <button class="btn" id="firstLicTrial" style="min-height:52px;font-size:14px">試用として始める（編集は自由・書き出しは登録後）</button>
   </div>
   <p style="font-size:12px;color:var(--mut);line-height:1.8;margin-top:12px">フィードバック用コード（VK-FB01 のような形式）でも登録できます。後から登録・変更する場合は、上部メニュー「表示」→「ライセンス登録」からいつでもできます。</p>
 </dialog>
@@ -15619,10 +15618,9 @@ $("agreeOkBtn").addEventListener("click",()=>{try{localStorage.setItem("vectorKo
 $("agreeDenyBtn").addEventListener("click",()=>{$("agreeDenyMsg").textContent="ライセンス条件に同意いただけない場合、カーヴェリアはご利用いただけません。内容をご確認のうえ「同意する」を押してください。この画面は「同意する」でのみ閉じられます。";});
 $("agreeDlg").addEventListener("cancel",e=>{if(_agreeBoot)e.preventDefault();}); /* 初回フローでは Esc でも閉じられない */
 
-/* ============ G9: 初回ライセンス選択（コード入力／試用で始める） ============ */
+/* ============ G9: 初回ライセンス選択（コード入力） ============ */
 function openFirstLicenseChoice(){const d=$("firstLicDlg");if(!d||d.open)return;try{d.showModal();}catch(e){}}
-$("firstLicDlg").addEventListener("cancel",e=>{e.preventDefault();}); /* どちらか選ぶまで閉じられない */
-$("firstLicTrial").addEventListener("click",()=>{try{localStorage.setItem("vectorKobo.licenseChoice","trial");localStorage.setItem("vectorKobo.licenseAsked","1");}catch(e){}$("firstLicDlg").close();modeGate();});
+$("firstLicDlg").addEventListener("cancel",e=>{e.preventDefault();}); /* コード入力へ進むまで閉じられない */
 $("firstLicCode").addEventListener("click",()=>{$("firstLicDlg").close();openLicenseDialog();
   const d=$("licenseDlg");const onClose=()=>{d.removeEventListener("close",onClose);try{if(!localStorage.getItem("vectorKobo.licenseChoice"))localStorage.setItem("vectorKobo.licenseChoice",isLicensed()?"registered":"deferred");}catch(e){}modeGate();};
   d.addEventListener("close",onClose);});
