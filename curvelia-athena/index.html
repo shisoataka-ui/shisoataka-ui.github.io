@@ -161,13 +161,16 @@ body.fs-s{font-size:13.5px} body.fs-l{font-size:17.5px}
 .suggest button{display:block;width:100%;text-align:left;background:var(--panel);border:none;border-bottom:1px solid var(--line);padding:10px 13px;cursor:pointer;font-size:14px;min-height:44px}
 .suggest button:last-child{border-bottom:none}
 .suggest button:hover{background:var(--panel2)}
+.suggest button[aria-selected="true"]{background:var(--panel2);box-shadow:inset 0 0 0 2px var(--teal)}
 .suggest .sc{font-size:11px;color:var(--ink2);margin-left:6px}
-.cta-fixed{display:block;width:100%;text-align:left;background:linear-gradient(120deg,#fff3e2,#e9f6f1);border:2px solid var(--sun);border-radius:14px;padding:13px 15px;cursor:pointer;margin-top:12px;color:var(--ink)}
-.cta-fixed .big{font-weight:800;font-size:15.5px;display:block}
-.cta-fixed .small{font-size:12.5px;color:var(--ink2)}
-.cta-wish{display:block;width:100%;text-align:left;background:linear-gradient(120deg,#fdeee8,#fff3e2);border:2px solid var(--coral);border-radius:14px;padding:13px 15px;cursor:pointer;margin-top:10px;color:var(--ink)}
-.cta-wish .big{font-weight:800;font-size:15.5px;display:block}
-.cta-wish .small{font-size:12.5px;color:var(--ink2)}
+.cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+@media (max-width:480px){ .cta-row{grid-template-columns:1fr} }
+.cta-fixed{display:block;width:100%;text-align:left;background:linear-gradient(120deg,#fff3e2,#e9f6f1);border:2px solid var(--sun);border-radius:12px;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.cta-fixed .big{font-weight:800;font-size:14px;display:block;line-height:1.4}
+.cta-fixed .small{font-size:11.5px;color:var(--ink2);line-height:1.45;display:block}
+.cta-wish{display:block;width:100%;text-align:left;background:linear-gradient(120deg,#fdeee8,#fff3e2);border:2px solid var(--coral);border-radius:12px;padding:9px 12px;cursor:pointer;color:var(--ink)}
+.cta-wish .big{font-weight:800;font-size:14px;display:block;line-height:1.4}
+.cta-wish .small{font-size:11.5px;color:var(--ink2);line-height:1.45;display:block}
 html[data-theme="dark"] .cta-wish{background:linear-gradient(120deg,#33211c,#2c2410)}
 @media (prefers-color-scheme:dark){ .cta-wish{background:linear-gradient(120deg,#33211c,#2c2410)} html[data-theme="light"] .cta-wish{background:linear-gradient(120deg,#fdeee8,#fff3e2)} }
 .wish-form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow);margin-bottom:16px}
@@ -221,6 +224,14 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
 .seg button{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:700;min-height:40px}
 .seg button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
 .masked{font-family:ui-monospace,Consolas,monospace;background:var(--chip);padding:2px 8px;border-radius:6px}
+.log-entry{border-top:1px dashed var(--line);padding:11px 0 3px}
+.log-entry:first-of-type{border-top:none;padding-top:2px}
+.log-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.log-ver{font-size:11.5px;font-weight:800;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.log-date{font-size:12.5px;color:var(--ink2);font-weight:700}
+.log-entry p{margin:3px 0;font-size:13.5px}
+.log-entry ul{margin:3px 0 6px 1.2em;padding:0;color:var(--ink2);font-size:13.5px}
+.log-nums{font-weight:600;color:var(--ink)}
 .pop-box{margin-top:12px}
 .pop-box .pt{font-weight:800;font-size:14px;margin-bottom:6px}
 #printArea{display:none}
@@ -314,6 +325,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
       コードの形式：<code>VK-XXXX-XXXX-XXXX-C</code>（最後の1文字は確認用の文字です）<br>
       ・「0（ゼロ）」と「O（オー）」、「1（イチ）」と「I（アイ）」の取り違えにご注意ください。<br>
       ・フィードバック用コード <code>VK-FB01</code> 〜 <code>VK-FB20</code> でも認証できます。<br>
+      ・販売プレート（板）をお持ちの方は、プレートの通し番号 <code>CV-001</code> 〜 <code>CV-030</code> でも、そのまま認証できます。<br>
       ・認証できると、この端末に記録され、次回からは入力なしでそのまま使えます。
     </div>
   </div>
@@ -361,8 +373,10 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
           <p>カーヴェリアの使い方、作りたい形の作り方、機能でできる表現、書き出し、ライセンスのことまでお答えします。答えはアプリ内の知識ベースから探す方式で、根拠のない作り話はしません。分からないことは「分かりません」と正直にお答えし、質問をこの端末に記録します。</p>
           <p id="kbStats"></p>
           <div class="chips" id="starterChips"></div>
-          <button class="cta-fixed" id="ctaFixed" type="button"><span class="big">🤔 何を聞けばいいか分からない方はこちら</span><span class="small">やりたいことから選ぶだけで、そのまま質問できます（固定の質問コーナー）</span></button>
-          <button class="cta-wish" id="ctaWish" type="button"><span class="big">✉ カーヴェリアへの改善要望を送る</span><span class="small">購入者専用Athenaの特典です。「こんな機能がほしい」「ここが使いにくい」を、改善要望意見箱から開発者へ届けられます（要望は端末内に貯まり、毎月月初めにまとめて送る方式です）</span></button>
+          <div class="cta-row">
+            <button class="cta-fixed" id="ctaFixed" type="button"><span class="big">🤔 何を聞けばいいか分からない方へ</span><span class="small">目的から選ぶだけで質問できます（固定の質問）</span></button>
+            <button class="cta-wish" id="ctaWish" type="button"><span class="big">✉ 改善要望を送る</span><span class="small">購入者専用Athenaの特典。意見箱から開発者へ届きます</span></button>
+          </div>
           <div class="wish-notice" id="wishNoticeHome" role="status" style="margin:10px 0 0"><span id="wishNoticeHomeText"></span><br><button class="btn btn-ghost btn-small" id="btnWishNoticeGoHome" type="button">意見箱を開く</button></div>
           <div class="pop-box"><div class="pt">⭐ よくある質問</div><div class="chips" id="popularChips"></div></div>
         </div>
@@ -370,7 +384,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
       <div class="composer">
         <div class="suggest" id="suggest" role="listbox" aria-label="質問の候補"></div>
         <form id="askForm">
-          <input id="askInput" type="text" placeholder="例：星の作り方を教えて" aria-label="質問を入力">
+          <input id="askInput" type="text" placeholder="例：星の作り方を教えて" aria-label="質問を入力" role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
           <button class="send" type="submit">聞く</button>
         </form>
       </div>
@@ -412,6 +426,44 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
     <!-- 設定 -->
     <section class="panel" id="panelSettings">
       <div class="set-card"><h3>バージョン</h3><p id="verInfo"></p><p id="kbUpdateInfo">知識ベースの更新は、起動時に配布元へ小さなバージョンファイル（kb.json）を確認しに行きます。取得できない環境では内蔵の知識でそのまま動作します。</p></div>
+      <div class="set-card"><h3>更新メモ（変更履歴）</h3>
+        <div class="log-entry">
+          <div class="log-head"><span class="log-ver">現行版</span><span class="log-date">2026年12月2日</span></div>
+          <p>監査にもとづく改善（Bリスト）をまとめて反映しました。</p>
+          <ul>
+            <li>「固定の質問」の並び順を固定にしました。開くたびに順番が変わることはありません</li>
+            <li>ホームの入口（固定の質問・改善要望意見箱）を小さくまとめ、最初の画面内に主な入口が収まるようにしました</li>
+            <li>販売プレートの通し番号（CV-001〜CV-030）でもライセンス認証できるようにしました</li>
+            <li>質問入力の候補（サジェスト）を、矢印キーで選べるようにしました</li>
+            <li>この更新メモの表示を追加しました</li>
+          </ul>
+          <p class="log-nums">知識の追加：0件（全263件）／うち要望から追加された知識：0件</p>
+        </div>
+        <div class="log-entry">
+          <div class="log-head"><span class="log-ver">コード入力欄の改善</span><span class="log-date">2026年12月2日</span></div>
+          <ul>
+            <li>ライセンスコードのハイフン（-）を自動で入れるようにしました。英数字だけ打てば、VK-XXXX-XXXX-XXXX-C の形に整います（短いコードは VK-FB01 の形）</li>
+            <li>全角で入力された英数字は、自動で半角に直します。貼り付けでも同じように整います</li>
+          </ul>
+          <p class="log-nums">知識の追加：0件／うち要望から追加された知識：0件（入力まわりの改善です）</p>
+        </div>
+        <div class="log-entry">
+          <div class="log-head"><span class="log-ver">言い換え学習・意見箱の自動送信</span><span class="log-date">2026年12月2日</span></div>
+          <ul>
+            <li>言い換え5,038件で到達率を測定し、85.9%から95.5%に上がりました（実際の追加は、110件の知識へのキーワード372個と、表記ゆれ吸収15ペアです）。知識のタイトル263件はそのまま維持しています</li>
+            <li>改善要望意見箱の自動送信を開始しました（月が変わって最初に開いたとき、未送信の要望をまとめて販売者へ送ります）</li>
+          </ul>
+          <p class="log-nums">知識の追加：0件（全263件を維持）／キーワードの追加：372個（110件の知識に）・表記ゆれ吸収：15ペア／うち要望から追加された知識：0件</p>
+        </div>
+        <div class="log-entry">
+          <div class="log-head"><span class="log-ver">知識ベース 263件・多機能化</span><span class="log-date">2026年12月1日</span></div>
+          <ul>
+            <li>知識ベースを全263件に拡充しました（使い方／制作補助／機能解説／書き出し／トラブル解決／ライセンス）</li>
+            <li>固定の質問コーナー（目的を2段階で辿るボタン）、形から探すカタログ、回答の手順ステップ表示、お気に入り・履歴、学習候補の書き出しなどを追加しました</li>
+          </ul>
+          <p class="log-nums">知識の追加：全263件に拡充／うち要望から追加された知識：0件（この回は監査にもとづく拡充が中心です）</p>
+        </div>
+      </div>
       <div class="set-card"><h3>表示設定</h3><p>テーマ</p><div class="seg" id="themeSeg"><button type="button" data-theme-v="auto">端末に合わせる</button><button type="button" data-theme-v="light">ライト</button><button type="button" data-theme-v="dark">ダーク</button></div><p style="margin-top:12px">文字サイズ</p><div class="seg" id="fontSeg"><button type="button" data-font-v="s">小さめ</button><button type="button" data-font-v="m">標準</button><button type="button" data-font-v="l">大きめ</button></div></div>
       <div class="set-card"><h3>学習候補（販売者へ送り返せます）</h3><p id="learnInfo"></p><p>答えられなかった質問と「役に立たなかった」評価は、学習候補としてこの端末に整理して貯まります。販売者へ送ると、知識の追加・改善に使われます。</p><p class="privacy-note">⚠ 学習候補には質問の文章がそのまま含まれます。氏名・電話番号・メールアドレスなどの個人情報を質問に書かないでください。送る前に内容をご確認ください。</p><div class="seg"><button type="button" id="btnLearnCopyTxt">テキストでコピー</button><button type="button" id="btnLearnCopyJson">JSONでコピー</button><button type="button" id="btnLearnDl">ダウンロード</button><button type="button" id="btnGotoUnknown">分からなかった質問を見る</button></div></div>
     </section>
@@ -837,9 +889,29 @@ KB_BUILTIN = KB_BUILTIN.concat([
 "use strict";
 /* ============ ライセンス検証（カーヴェリア本体と同一ロジック） ============ */
 var LIC_KEY='curvelia_athena_license', UNK_KEY='curvelia_athena_unknown';
+/* 販売プレートの通し番号（CV-001〜CV-030）の照合表。
+   プレートには通し番号とライセンスコードの両方が印刷されるため、通し番号でも認証できるようにする。
+   値は対応するライセンスコードのSHA-256フィンガープリントで、コード本文そのものはページに含めない
+   （ソースを見てもライセンスコードは分からない）。通し番号がこの表にあるものだけが正規のプレート。 */
+var CV_PLATE_FP={
+'CV-001':'20604a03448a4aad246c70c3e98c8933a3d48c53352386d403f23c27fd03b9e6','CV-002':'64d7bd28cb4997eb171a5aef6e934b043b8d7a98e889a4a3ec4f788b5c95b5a2','CV-003':'2379396b1e4d7473a492a2db823c65df6f273238f1a9a0f2a03986915db99c36','CV-004':'03e94540088360ab59c14887f2ff33a73f2c0f71ac74ca552f392767cc94ee36','CV-005':'7644fbf914f331a34cc147f88421788d71b38f3196a7742f196c809b9862f885',
+'CV-006':'46cbc9bd4528a8480d0fefdb0bb7e4f1465dc5eb2673130562fe8ac654e9f895','CV-007':'7d663b8a682212a6d0110b477d9cae8b257ed72f68062ad02bdf3e69d3c28d31','CV-008':'f39bf90c6624aecb8eec4fb44d0992a82cd4ee4b823bb700523befa284136a6e','CV-009':'43d4f6ac5e57a3308a44b5f1cbfc902f69d448b0b02e29fe662a979124db65df','CV-010':'1227b3b485705f47f1d8e78d11b8619b9f9eb3da42c888b6bf60d49d93c51ed8',
+'CV-011':'d65a2eb7f20bc18a1ae87e0e1adc13e2d7156756030f57831e1a1f24f43b1294','CV-012':'574e1e3381e05e4fdc5b6f6e5705b35be681fd40e312ac115cedc2ff029feaf8','CV-013':'b6deecddad887edc61c16c8b7c1a5d495b9c8ee24b678e31a2db578a26343dac','CV-014':'7494abf1b18f96d615e8d023173540592040de93324aef27d328514ba40c93c9','CV-015':'c841f6a8206254d90f5d2a6ee0533ad103a118e9d0b090fa7b07703f69580bff',
+'CV-016':'2513846fdcae9a9298a8b2d9fe64d94b216fe1e4fcf59cec3ac6cb9f077281f0','CV-017':'19a75cfa534e46706d02a356d430e25ecf062a3dea70c02c90994565dd11b5b2','CV-018':'5263eda5b16c5501665b46ea9465faa26224b1b36b5a4bf0b52481e84acfba85','CV-019':'53c07289a04c0c5f60681c9de763366516d5407fd0350bf8d0895b78dd13ce73','CV-020':'b05fd5bb4f0fcfedb695ceb5c1dc2a0f1e5c5d7dea5f98a2ee63fc4e0f2bff3a',
+'CV-021':'31f0443ce676564100cb8e81775218aeac8d72067528833767d042f616021337','CV-022':'ba7d8f5f0a02a197f3f58a279500d82b772473c60e443b30f4329d3a959c9afa','CV-023':'5c35a88da01bc4550618ba69e05bf07229593c8cc0f8ab1baf9951e73f66571d','CV-024':'84d37e219139d5baf98b3eecf36a95f9c366c03b366a62bd6777b2ff41e012f1','CV-025':'ab83dd87d11a56fab4381fdd03e95350496eb01914653213b365c668469e79b9',
+'CV-026':'549826b680d825c153f46711b19a4b3310965b0622dc80d7b85c62b1f935e148','CV-027':'81c5cdb62c0e5e2338c00231942f942937396f3803a03a5b74d83d45f0c2ac25','CV-028':'5530d254ebb1cfacc28c58bcccbe3393780c1c0eea102068a5b1787dd8dac57d','CV-029':'a60d8436a47e84e86157bc1e872477369ee9f8d1825669814494e57a05f21e40','CV-030':'4513d21b685a03d5f59ecb5da25541d3c87cf7857fc51a983999d7f2b59d29b9'};
 function validateCode(raw){
   var code=(raw||'').trim().toUpperCase();
   if(!code) return {ok:false,msg:'コードが入力されていません。'};
+  /* 販売プレートの通し番号（CV-数字3桁）で入力された場合は、照合表にある正規の番号かどうかで認証する */
+  var cvM=code.replace(/[\s　]/g,'').match(/^CV-?([0-9]{3})$/);
+  if(cvM){
+    var cvKey='CV-'+cvM[1];
+    if(!CV_PLATE_FP[cvKey]){
+      return {ok:false,msg:'通し番号「'+cvKey+'」は見つかりませんでした。販売プレートの通し番号は CV-001〜CV-030 です。番号をお確かめのうえ、もう一度入力してください。'};
+    }
+    return {ok:true,code:cvKey,fb:false,viaCv:true};
+  }
   if(/^VK-FB(0[1-9]|1[0-9]|20)$/.test(code)) return {ok:true,code:code,fb:true};
   if(!/^VK-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]$/.test(code)){
     return {ok:false,msg:'コードの形式が違います。VK-XXXX-XXXX-XXXX-C の形式（英数字4文字×3組＋確認用1文字）で入力してください。ハイフンの位置もご確認ください。'};
@@ -851,7 +923,7 @@ function validateCode(raw){
   if(check!==given){
     return {ok:false,msg:'確認用の文字（最後の1文字）が一致しません。どこかに入力ミスがあります。特に「0（ゼロ）とO（オー）」「1（イチ）とI（アイ）」の取り違えと、最後の文字の打ち間違いをご確認ください。'};
   }
-  return {ok:true,code:code,fb:false};
+  return {ok:true,code:code,fb:false,viaCv:false};
 }
 function getLicense(){ try{ return localStorage.getItem(LIC_KEY)||''; }catch(e){ return ''; } }
 function setLicense(c){ try{ localStorage.setItem(LIC_KEY,c); }catch(e){} }
@@ -958,13 +1030,19 @@ $('btnInstallApp').addEventListener('click',function(){
 $('btnInstallSkip').addEventListener('click',function(){ lsSet('cv_install_step_done',true); afterIntro(); });
 
 /* コード入力の自動整形：全角→半角、英数字だけを大文字で取り出し、形式に合わせてハイフンを自動挿入する
-   短いコード（6文字まで）は VK-FB01 の形（2・4文字）、長いコードは VK-XXXX-XXXX-XXXX-C の形（2・4・4・4・1文字） */
+   短いコード（6文字まで）は VK-FB01 の形（2・4文字）、長いコードは VK-XXXX-XXXX-XXXX-C の形（2・4・4・4・1文字）、
+   販売プレートの通し番号は CV-001 の形（CV＋数字3桁） */
 function toHalfWidthCode(s){
   return (s||'').replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0xFEE0); });
 }
 function codeAlnum(s){ return toHalfWidthCode(s).toUpperCase().replace(/[^0-9A-Z]/g,''); }
 function formatCodeInput(raw){
   var alnum=codeAlnum(raw).slice(0,17);
+  /* 販売プレートの通し番号（CV＋数字）は「CV-001」の形に整える */
+  if(/^CV[0-9]*$/.test(alnum)){
+    var digits=alnum.slice(2,5);
+    return digits ? 'CV-'+digits : alnum;
+  }
   var groups = alnum.length<=6 ? [2,4] : [2,4,4,4,1];
   var parts=[], pos=0, i;
   for(i=0;i<groups.length && pos<alnum.length;i++){ parts.push(alnum.substr(pos,groups[i])); pos+=groups[i]; }
@@ -1307,15 +1385,14 @@ function renderFixedList(){
   var box=$('fixedList'); box.innerHTML='';
   var p=null; FIXED_PURPOSES.forEach(function(x){ if(x.key===curPurpose) p=x; });
   if(!p){ box.innerHTML='<p class="stats">↑ 目的を選ぶと、質問ボタンがここに出ます。</p>'; return; }
-  var counts=lsGet('cv_counts',{});
-  var items=p.items.slice().sort(function(a,b){ return (counts[b.q]||0)-(counts[a.q]||0); });
-  items.forEach(function(it){ box.appendChild(fixedItemButton(it)); });
+  /* 並び順は固定（定義順）。再訪時に迷子にならないよう、閲覧回数などによる動的な並べ替えはしない */
+  p.items.forEach(function(it){ box.appendChild(fixedItemButton(it)); });
 }
 window.appendFixedFollowup=function(card, entry){
   var pk=CAT2PURPOSE[entry.c]; var p=null; FIXED_PURPOSES.forEach(function(x){ if(x.key===pk) p=x; });
   if(!p) return;
-  var counts=lsGet('cv_counts',{});
-  var items=p.items.filter(function(it){ return it.q!==entry.q; }).sort(function(a,b){ return (counts[b.q]||0)-(counts[a.q]||0); }).slice(0,3);
+  /* 固定の質問コーナーと同じ定義順で出す（動的な並べ替えはしない） */
+  var items=p.items.filter(function(it){ return it.q!==entry.q; }).slice(0,3);
   if(!items.length) return;
   var wrap=document.createElement('div'); wrap.style.marginTop='12px';
   var cap=document.createElement('div'); cap.style.fontSize='12.5px'; cap.style.color='var(--ink2)'; cap.style.marginBottom='6px'; cap.textContent='次はこれもどうぞ（'+p.label+'）：'; wrap.appendChild(cap);
@@ -1353,19 +1430,46 @@ function renderPopular(){
 }
 renderPopular();
 
-/* ---------- 入力サジェスト ---------- */
+/* ---------- 入力サジェスト（矢印キー操作＋aria-activedescendant対応） ---------- */
 var askIn=$('askInput'), sug=$('suggest');
+var sugItems=[], sugActive=-1;
+function sugClose(){
+  sug.className='suggest'; sug.innerHTML=''; sugItems=[]; sugActive=-1;
+  askIn.setAttribute('aria-expanded','false'); askIn.removeAttribute('aria-activedescendant');
+}
+function sugOpen(){ sug.className='suggest on'; askIn.setAttribute('aria-expanded','true'); }
+function sugSetActive(i){
+  if(!sugItems.length) return;
+  sugActive=((i%sugItems.length)+sugItems.length)%sugItems.length;
+  sugItems.forEach(function(b,idx){
+    var on=idx===sugActive;
+    b.setAttribute('aria-selected', on?'true':'false');
+    if(on){ askIn.setAttribute('aria-activedescendant', b.id); if(b.scrollIntoView) b.scrollIntoView({block:'nearest'}); }
+  });
+}
+function sugPick(idx){
+  var b=sugItems[idx]; if(!b) return;
+  var q=b.getAttribute('data-q'); sugClose(); askIn.value=''; askQuestion(q);
+}
 askIn.addEventListener('input',function(){
   var v=askIn.value.trim();
-  if(v.length<2){ sug.className='suggest'; sug.innerHTML=''; return; }
+  if(v.length<2){ sugClose(); return; }
   var counts=lsGet('cv_counts',{});
   var res=searchKB(v).filter(function(r){ return r.s>=6; }).sort(function(a,b){ return (counts[b.e.q]||0)-(counts[a.e.q]||0) || b.s-a.s; }).slice(0,5);
-  if(!res.length){ sug.innerHTML=''; var nb=document.createElement('div'); nb.style.padding='10px 13px'; nb.style.fontSize='13.5px'; nb.style.color='var(--ink2)'; nb.textContent='候補がありません。そのまま「聞く」で質問できます'; sug.appendChild(nb); sug.className='suggest on'; return; }
-  sug.innerHTML='';
-  res.forEach(function(r){ var b=document.createElement('button'); b.type='button'; b.setAttribute('role','option'); b.textContent=r.e.q; var c=document.createElement('span'); c.className='sc'; c.textContent=CATS[r.e.c].name; b.appendChild(c); b.addEventListener('click',function(){ sug.className='suggest'; sug.innerHTML=''; askIn.value=''; askQuestion(r.e.q); }); sug.appendChild(b); });
-  sug.className='suggest on';
+  if(!res.length){ sugItems=[]; sugActive=-1; askIn.removeAttribute('aria-activedescendant'); sug.innerHTML=''; var nb=document.createElement('div'); nb.style.padding='10px 13px'; nb.style.fontSize='13.5px'; nb.style.color='var(--ink2)'; nb.textContent='候補がありません。そのまま「聞く」で質問できます'; sug.appendChild(nb); sugOpen(); return; }
+  sug.innerHTML=''; sugItems=[]; sugActive=-1; askIn.removeAttribute('aria-activedescendant');
+  res.forEach(function(r,idx){ var b=document.createElement('button'); b.type='button'; b.id='sugOpt'+idx; b.setAttribute('role','option'); b.setAttribute('aria-selected','false'); b.setAttribute('data-q',r.e.q); b.textContent=r.e.q; var c=document.createElement('span'); c.className='sc'; c.textContent=CATS[r.e.c].name; b.appendChild(c); b.addEventListener('click',function(){ sugPick(idx); }); b.addEventListener('mouseenter',function(){ sugSetActive(idx); }); sug.appendChild(b); sugItems.push(b); });
+  sugOpen();
 });
-askIn.addEventListener('blur',function(){ setTimeout(function(){ sug.className='suggest'; },200); });
+askIn.addEventListener('keydown',function(ev){
+  if(!sugItems.length || sug.className.indexOf('on')<0) return;
+  if(ev.key==='ArrowDown'){ ev.preventDefault(); sugSetActive(sugActive+1); }
+  else if(ev.key==='ArrowUp'){ ev.preventDefault(); sugSetActive(sugActive<0? sugItems.length-1 : sugActive-1); }
+  else if(ev.key==='Enter' && sugActive>=0){ ev.preventDefault(); sugPick(sugActive); }
+  else if(ev.key==='Escape'){ sugClose(); }
+});
+askIn.addEventListener('blur',function(){ setTimeout(function(){ sugClose(); },200); });
+$('askForm').addEventListener('submit',function(){ sugClose(); });
 
 /* ---------- お気に入り・履歴 ---------- */
 function updateNavBadges(){
