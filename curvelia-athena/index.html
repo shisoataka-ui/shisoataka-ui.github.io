@@ -305,7 +305,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
     <p class="desc">このAthenaは、カーヴェリアをご購入の方専用です。お手元のライセンスコードを入力してください。認証はこの端末の中だけで行われ、コードが外部に送信されることはありません。</p>
     <form id="gateForm" autocomplete="off">
       <label for="codeInput" style="font-weight:700;font-size:14px;display:block;margin-bottom:6px">ライセンスコード</label>
-      <input class="code-input" id="codeInput" type="text" placeholder="VK-XXXX-XXXX-XXXX-X" autocapitalize="characters" spellcheck="false">
+      <input class="code-input" id="codeInput" type="text" placeholder="VK-XXXX-XXXX-XXXX-X" lang="en" autocapitalize="characters" autocomplete="off" spellcheck="false">
       <div class="gate-err" id="gateErr" role="alert"></div>
       <button class="btn btn-primary" type="submit">認証してはじめる</button>
     </form>
@@ -956,6 +956,34 @@ $('btnInstallApp').addEventListener('click',function(){
   var h=$('installHow'); h.innerHTML=installHowHtml(); h.style.display='block';
 });
 $('btnInstallSkip').addEventListener('click',function(){ lsSet('cv_install_step_done',true); afterIntro(); });
+
+/* コード入力の自動整形：全角→半角、英数字だけを大文字で取り出し、形式に合わせてハイフンを自動挿入する
+   短いコード（6文字まで）は VK-FB01 の形（2・4文字）、長いコードは VK-XXXX-XXXX-XXXX-C の形（2・4・4・4・1文字） */
+function toHalfWidthCode(s){
+  return (s||'').replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0xFEE0); });
+}
+function codeAlnum(s){ return toHalfWidthCode(s).toUpperCase().replace(/[^0-9A-Z]/g,''); }
+function formatCodeInput(raw){
+  var alnum=codeAlnum(raw).slice(0,17);
+  var groups = alnum.length<=6 ? [2,4] : [2,4,4,4,1];
+  var parts=[], pos=0, i;
+  for(i=0;i<groups.length && pos<alnum.length;i++){ parts.push(alnum.substr(pos,groups[i])); pos+=groups[i]; }
+  return parts.join('-');
+}
+$('codeInput').addEventListener('input',function(){
+  var el=$('codeInput');
+  var raw=el.value;
+  var caret=(el.selectionStart==null)? raw.length : el.selectionStart;
+  var before=codeAlnum(raw.slice(0,caret)).length; /* 整形前のカーソル位置より前にある英数字の数 */
+  var formatted=formatCodeInput(raw);
+  if(formatted===raw) return;
+  el.value=formatted;
+  /* カーソルは、同じ英数字の数の直後へ戻す（末尾で入力中なら末尾に保たれる） */
+  var pos=0, count=0;
+  while(pos<formatted.length && count<before){ if(formatted.charAt(pos)!=='-') count++; pos++; }
+  if(formatted.charAt(pos)==='-') pos++;
+  try{ el.setSelectionRange(pos,pos); }catch(e){}
+});
 
 $('gateForm').addEventListener('submit',function(ev){
   ev.preventDefault();
