@@ -1505,7 +1505,6 @@ body.tb-h .toolbar .tgroup{display:none}
     <p><b>買い切り・完全オフライン：</b>カーヴェリアは買い切り型で、<b>完全オフラインで動作し、データが外部に送信されることはありません</b>。払い続けなくても、手元のファイルが開けなくなることはありません。</p>
     <p><b>アップデートについて：</b>購入後のアップデートは<b>無料</b>です。不具合の修正も、機能の追加・改善も、本製品（カーヴェリア）の新しいバージョンは追加料金なしでお使いいただけます。月額料金もかかりません。なお、購入者専用Athenaのような<b>別売りの追加オプション</b>や、将来発売する<b>別製品</b>は、この無料アップデートの対象には含まれません。</p>
     <p><b>ライセンス登録制：</b>購入者専用サポートとアップデートは正規購入者のみを対象とします。<b>1ライセンスで端末2台まで登録可</b>（登録端末は月1回のオンライン確認を行います）。<span id="licStatus">現在の登録状況：未登録</span> <button class="btn" onclick="document.getElementById('productDlg').close();openLicenseDialog()">ライセンス登録</button> <button class="btn" onclick="document.getElementById('productDlg').close();openDeviceManager()">登録端末の管理</button></p>
-    <p><b>オーナー端末同期の保護：</b>オーナーの端末同期は、端末だけに保存される同期パスワードで保護されています。同期パスワードはアプリ内には含まれず、サーバー側の照合値と一致した場合にだけ端末一覧の読み書きが許可されます。パスワードが未設定・未保存の端末ではオーナー同期だけが止まり、アプリ本体と一般コードの同期には影響しません。</p>
     <p style="font-size:12px;color:var(--mut)">書き出すSVGとプロジェクトファイルには、ライセンスコードがメタデータとして自動で記録されます（流出時の追跡用です）。カーヴェリアはライセンス登録後にのみ使えます。未登録の間は、編集・読み込み・書き出し・プロジェクト保存・印刷のいずれもできません。</p>
     <p><b>読み込み時の安全検査（Aegis）：</b>読み込むファイル（SVG／PDF／EPS／PSD／画像）は、取り込み時に <b>Aegis</b> が端末内で検査し、スクリプト・イベント属性・外部参照などの危険な要素を取り除いてから取り込みます。検査結果は必ず画面に表示します。これは端末内で完結する簡易検査であり、サーバー側のウイルススキャン（ClamAV等）ではありません。</p>
     <p><b>購入者専用Athena（別売り予定）：</b>カーヴェリアの使い方に加え、レーザー加工・印刷入稿の相談に特化した専用Athenaを、購入者向け追加オプションとして提供予定です（本体の最終版完成後に提供）。</p>
@@ -16650,8 +16649,8 @@ $("licSave").addEventListener("click",async()=>{if(_licSaveBusy)return;const _lo
 $("licDevicesBtn").addEventListener("click",()=>{_licViaDevices=true;$("licenseDlg").close();openDeviceManager();});
 /* オーナー用コードで登録中（または入力中）のときは、登録ダイアログと端末管理画面に上限の案内を出さず「台数制限なし」と表示する */
 function refreshLicLimitNotes(){const l=getLicense();const keyEl=$("licKey");const owner=(l&&isOwnerLicenseKey(l.id))||(keyEl&&isOwnerLicenseKey(keyEl.value||""));
-  const n1=$("licLimitNote");if(n1)n1.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録する端末に、台数の上限はありません。登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。オーナーの端末同期は、端末だけに保存される同期パスワードで保護されています（パスワード未設定の間は端末内でのみ保持されます）。":"<b>1ライセンスで端末2台まで登録できます。</b>登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。";
-  const n2=$("deviceLimitNote");if(n2)n2.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録できる端末に、台数の上限はありません。登録端末は月1回のオンライン確認を行います。オーナーの端末同期は、端末だけに保存される同期パスワードで保護されています（パスワード未設定の間は端末内でのみ保持されます）。":"1ライセンスで登録できる端末は<b>2台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。";}
+  const n1=$("licLimitNote");if(n1)n1.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録する端末に、台数の上限はありません。登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。":"<b>1ライセンスで端末2台まで登録できます。</b>登録すると、この端末が下記の端末IDでライセンスに紐付きます。登録した端末は、月1回のオンライン確認を行います（確認予定日は「登録端末の管理」で確認できます）。";
+  const n2=$("deviceLimitNote");if(n2)n2.innerHTML=owner?"<b>オーナー用コード：台数制限なし。</b>このコードで登録できる端末に、台数の上限はありません。登録端末は月1回のオンライン確認を行います。":"1ライセンスで登録できる端末は<b>2台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。";}
 if($("licKey"))$("licKey").addEventListener("input",()=>{try{refreshLicLimitNotes();}catch(e){}});
 function openDeviceManager(){renderDeviceList();try{refreshLogoutBlockUI();}catch(e){}$("deviceDlg").showModal();}
 function renderDeviceList(){const w=$("deviceList");if(!w)return;const l=getLicense();const myId=getDeviceId();const info=$("deviceCheckInfo");try{refreshLicLimitNotes();}catch(e){}
