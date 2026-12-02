@@ -763,7 +763,7 @@ body.tb-h .toolbar .tgroup{display:none}
       <div class="tgroup">変形・表示</div>
       <button class="tool" data-badv="1" data-tool="rotate" title="回転ツール（R）— クリックで中心を置き、ドラッグで回転"><span class="ic">⟳</span><span class="lbl">回転</span></button>
       <button class="tool" data-badv="1" data-tool="scale" title="拡大縮小ツール（S）— ドラッグで拡縮"><span class="ic">⤢</span><span class="lbl">拡大縮小</span></button>
-      <button class="tool" data-badv="1" data-tool="reflect" title="リフレクトツール（O）— クリックで左右反転"><span class="ic">◁▷</span><span class="lbl">反転</span></button>
+      <button class="tool" data-badv="1" data-tool="reflect" title="リフレクトツール（O）— クリックで左右反転／Alt+クリックで上下反転"><span class="ic">◁▷</span><span class="lbl">反転</span></button>
       <button class="tool" data-adv="1" data-tool="shear" title="シアーツール — ドラッグで斜めに傾けます"><span class="ic">▱</span><span class="lbl">傾ける</span></button>
       <button class="tool" data-adv="1" data-tool="width" title="線幅ツール（Shift+W）— 線の上をドラッグして太さを変えます"><span class="ic">∿</span><span class="lbl">線幅</span></button>
       <button class="tool" data-badv="1" data-tool="measure" title="ものさしツール — ドラッグした距離（px／mm）を測ります"><span class="ic">📏</span><span class="lbl">ものさし</span></button>
@@ -773,7 +773,7 @@ body.tb-h .toolbar .tgroup{display:none}
     <section class="stage-wrap">
       <div class="touch-hint" id="touchHint"><span id="touchHintText">タッチ操作：1本指で描画・移動 ／ 2本指タップで「元に戻す」・3本指タップで「やり直し」 ／ ツールは下のバー（スマホ）または左バー（タブレット）から選べます。右下の「パネル」から色やレイヤーを変更できます。</span><button class="touch-hint-x" onclick="dismissTouchHint()" aria-label="ヒントを閉じる" title="ヒントを閉じる（「表示」メニューから再表示できます）">✕</button></div>
       <button class="fs-exit" id="fsExit" onclick="toggleFullscreenMode()" aria-label="全画面モードを終了">✕ 全画面を終了</button>
-      <div class="ctxbar" id="ctxBar"><button type="button" class="ctx-grip" id="ctxGrip" aria-label="選択中アクションバーを移動（ドラッグで移動）" title="ドラッグで移動">⠿</button><button type="button" class="ctx-mini-btn" id="ctxCompactBtn" aria-label="選択中アクションバーを小さくする" title="小さくする">－</button><span id="ctxCount">選択中</span><button onclick="duplicateSel()">複製</button><button onclick="bringToFront()">最前面</button><button onclick="sendToBack()">最背面</button><button onclick="stepForward()">1つ前へ</button><button onclick="stepBackward()">1つ後ろへ</button><button onclick="groupSel()">グループ化</button><button onclick="toggleLockSel()">ロック</button><button onclick="deleteSel()">削除</button><button onclick="openCtxMore()" aria-label="その他の操作（レイヤーパネルを開く）">…</button><button type="button" class="ctx-chip" id="ctxChip" aria-label="選択中アクションバーを元の大きさに戻す" title="タップで元の大きさに戻す">⠿ <span id="ctxChipCount">選択中</span> ↩↪</button></div>
+      <div class="ctxbar" id="ctxBar"><button type="button" class="ctx-grip" id="ctxGrip" aria-label="選択中アクションバーを移動（ドラッグで移動）" title="ドラッグで移動">⠿</button><button type="button" class="ctx-mini-btn" id="ctxCompactBtn" aria-label="選択中アクションバーを小さくする" title="小さくする">－</button><span id="ctxCount">選択中</span><button onclick="duplicateSel()">複製</button><button onclick="bringToFront()">最前面</button><button onclick="sendToBack()">最背面</button><button onclick="stepForward()">1つ前へ</button><button onclick="stepBackward()">1つ後ろへ</button><button onclick="groupSel()">グループ化</button><button onclick="transformSel('flipH')">左右反転</button><button onclick="transformSel('flipV')">上下反転</button><button onclick="toggleLockSel()">ロック</button><button onclick="deleteSel()">削除</button><button onclick="openCtxMore()" aria-label="その他の操作（レイヤーパネルを開く）">…</button><button type="button" class="ctx-chip" id="ctxChip" aria-label="選択中アクションバーを元の大きさに戻す" title="タップで元の大きさに戻す">⠿ <span id="ctxChipCount">選択中</span> ↩↪</button></div>
             <div class="board-ctx" id="boardCtx" role="group" aria-label="アートボードの数値入力（アートボードツール選択時に表示）"><span class="bc-title">アートボード</span><label>X <input type="text" data-num inputmode="decimal" id="bcX" aria-label="アートボードのX位置（近くの入力欄）"></label><label>Y <input type="text" data-num inputmode="decimal" id="bcY" aria-label="アートボードのY位置（近くの入力欄）"></label><label>幅 <input type="text" data-num inputmode="decimal" id="bcW" aria-label="アートボードの幅（近くの入力欄）"></label><label>高さ <input type="text" data-num inputmode="decimal" id="bcH" aria-label="アートボードの高さ（近くの入力欄）"></label><select id="bcUnit" aria-label="アートボード数値の単位"><option value="mm">mm（実寸）</option><option value="px">px</option></select></div>
 <div class="ruler-top" id="rulerTop" title="ここから下にドラッグすると横ガイドを作れます"></div>
       <div class="canvas-row">
@@ -911,14 +911,15 @@ body.tb-h .toolbar .tgroup{display:none}
         <h3>🎨 スウォッチ（色見本）</h3>
         <div class="swatches" id="swatches"></div>
         <div class="row"><span class="pc-hint" style="font-size:12px;color:var(--mut)">クリック＝塗り / Alt+クリック＝線の色</span><span class="touch-hint-text" style="font-size:12px;color:var(--mut)">タップ＝塗り / 長押し＝線の色</span><button class="btn" onclick="addCurrentToSwatches()">現在の色を追加</button></div>
+        <p class="perf-note">✂ マークの2色はカット用特色（CutContour＝カット線／PerfCutContour＝ミシン目カット線）です。色としてではなく特色そのものが付きます。線に付けたいときは Alt+クリック（タッチでは長押し）してください。</p>
 
         <h3>🖨 シールプリンター用</h3>
         <div class="swatches" id="rolandSwatches"></div>
         <p class="perf-note">シールプリンター（Roland VersaWorks）が<b>名前で認識する特色</b>です。クリック＝選択中のオブジェクトの塗りに特色として適用／Alt+クリック＝線に適用します。PDF書き出しでは名前そのまま分離色（Separation）として出力されます（名前が機械認識の鍵なので表記は変更していません）。カットラインの色（CutContour／PerfCutContour）の切り替えは、すぐ下の「カットラインを付ける」でも、「印刷・互換」タブ上部でも行えます。</p>
         <div class="cutline-hub" id="cutlineHubProps">
           <h4>✂ カットライン（切り取り線）を付ける</h4>
-          <p class="pc-hint">図形を選んでから「カットラインを作成」を押すと、切り取り線が専用レイヤーに作られます。カット線の種類は下で選べます。</p>
-          <p class="touch-hint-text">図形を選んでから「カットラインを作成」をタップすると、切り取り線が専用レイヤーに作られます。カット線の種類は下で選べます。</p>
+          <p class="pc-hint">図形を選んでから「カットラインを作成」を押すと、選択中の図形すべてに切り取り線が専用レイヤーに作られます（複数選択は Shift+クリック／範囲ドラッグ／なげなわ）。開いたパス（線・円弧など）は白フチを付けられないため、その形のままの切り取り線になります。カット線の種類は下で選べます。</p>
+          <p class="touch-hint-text">図形を選んでから「カットラインを作成」をタップすると、選択中の図形すべてに切り取り線が専用レイヤーに作られます（複数選択は範囲ドラッグ／なげなわ）。開いたパス（線・円弧など）は白フチを付けられないため、その形のままの切り取り線になります。カット線の種類は下で選べます。</p>
           <div class="row"><label class="small">カット線の種類 <select id="cutSpotSelProps" onchange="setCutSpot(this.value)"><option value="CutContour">CutContour（通常カット）</option><option value="PerfCutContour">PerfCutContour（ミシン目カット）</option></select></label></div>
           <div class="grid2"><button onclick="createCutline()">✂ カットラインを作成</button><button onclick="applyCutlineToSel()">選んだ図形をカットラインにする</button></div>
           <button class="wide-btn" onclick="openTab('print')">特色・印刷の設定を開く</button>
@@ -938,9 +939,10 @@ body.tb-h .toolbar .tgroup{display:none}
         <textarea id="textEdit" rows="2" placeholder="文字ツールを選んでキャンバスをクリックすると、ここでも編集できます"></textarea>
         <div data-adv="1">
           <div class="row"><button class="btn" onclick="document.getElementById('fontFile').click()">フォントファイルを読み込む（アウトライン化用）</button><span style="font-size:12px;color:var(--mut)" id="fontName">未読み込み</span></div>
-          <div class="row"><button class="btn" onclick="outlineTextWithFontAsk()" style="flex:1">文字をアウトライン化</button></div>
-          <p class="perf-note">フォントファイル（TTF/OTF）を読み込むと、そのフォントの字形そのままでアウトライン化できます。読み込まなくても、画面に表示されているフォントの形をトレースしてアウトライン化できます（フォントファイル不要・輪郭は近似になります）。フォントの利用条件は各フォントのライセンスに従ってください。</p>
         </div>
+        <!-- FB7-F05: アウトライン化は入門モードでも使えるようにする（フォント読み込みだけは従来どおり上級者向けに残す）。フォント未読み込みでも表示フォントのトレース方式で実行できる -->
+        <div class="row"><button class="btn" onclick="outlineTextWithFontAsk()" style="flex:1">文字をアウトライン化</button></div>
+        <p class="perf-note">フォントファイル（TTF/OTF）を読み込むと、そのフォントの字形そのままでアウトライン化できます。読み込まなくても、画面に表示されているフォントの形をトレースしてアウトライン化できます（フォントファイル不要・輪郭は近似になります）。フォントの利用条件は各フォントのライセンスに従ってください。</p>
 
         <h3>🖌 ブラシ・図形の細かい設定</h3>
         <div class="grid2">
@@ -1114,8 +1116,8 @@ body.tb-h .toolbar .tgroup{display:none}
       </div>
       <div class="cutline-hub" id="cutlineHubPrint">
         <h4>✂ カットラインと特色（シールプリンター用）</h4>
-        <p class="pc-hint">図形を選んで「カットラインを作成」を押すと、切り取り線が専用レイヤーに作られ、下で選んだ特色が付きます。特色は「見た目」タブの「シールプリンター用」からも選んだ図形に付けられます。</p>
-        <p class="touch-hint-text">図形を選んで「カットラインを作成」をタップすると、切り取り線が専用レイヤーに作られ、下で選んだ特色が付きます。特色は「見た目」タブの「シールプリンター用」からも付けられます。</p>
+        <p class="pc-hint">図形を選んで「カットラインを作成」を押すと、選択中の図形すべてに切り取り線が専用レイヤーに作られ、下で選んだ特色が付きます。特色は「見た目」タブの「シールプリンター用」からも選んだ図形に付けられます。</p>
+        <p class="touch-hint-text">図形を選んで「カットラインを作成」をタップすると、選択中の図形すべてに切り取り線が専用レイヤーに作られ、下で選んだ特色が付きます。特色は「見た目」タブの「シールプリンター用」からも付けられます。</p>
         <div class="row"><label class="small">カットラインの色（シールプリンター用） <select id="cutSpotSel" onchange="setCutSpot(this.value)"><option value="CutContour">CutContour（通常カット）</option><option value="PerfCutContour">PerfCutContour（ミシン目カット）</option></select></label></div>
         <div class="grid2"><button onclick="createCutline()">✂ カットラインを作成</button><button onclick="applyCutlineToSel()">選んだ図形をカットラインにする</button></div>
         <p>カットライン専用レイヤー「カットライン」の線は、選んだ特色で描かれます。PDF書き出しでは特色（Separation）として名前そのまま出力され、シールプリンターがカット線として認識します。</p>
@@ -1454,7 +1456,7 @@ body.tb-h .toolbar .tgroup{display:none}
   <h3 style="margin-top:0">モードを選んでください</h3>
   <p style="font-size:13px;line-height:1.9">カーヴェリアには、表示する機能の量が違う3つのモードがあります。あなたに合ったものを選んでください。<b>後からいつでも変更できます</b>（PCでは上部の「レベル」、スマホでは「パネル」ボタンから開く設定パネルの一番上）。</p>
   <div class="mode-cards">
-    <button type="button" class="mode-card" data-first-mode="beginner"><b>入門（かんたん）</b><span class="mc-for">こんな人向け：ベクター編集は初めて／まず触ってみたい</span><span>変わること：よく使う機能だけのシンプルな画面になります。「何を作りますか？」のテンプレート（レーザー／ステッカー等）から選んで始められます。</span></button>
+    <button type="button" class="mode-card" data-first-mode="beginner"><b>入門（かんたん）</b><span class="mc-for">こんな人向け：ベクター編集は初めて／まず触ってみたい</span><span>変わること：よく使う機能だけのシンプルな画面になります。白いアートボードからそのまま始められます（テンプレートは後から「見た目」パネルで選べます）。</span></button>
     <button type="button" class="mode-card" data-first-mode="standard"><b>標準</b><span class="mc-for">こんな人向け：ひととおりの機能を使いたい</span><span>変わること：基本機能がひととおり使える、標準の画面です。迷ったらこれを選べば大丈夫です。</span></button>
     <button type="button" class="mode-card" data-first-mode="pro"><b>プロ（全機能）</b><span class="mc-for">こんな人向け：Illustrator等の経験者／細かい調整まで使いこなしたい</span><span>変わること：全機能を表示します。上級者向けの設定や機能も含めて、すべて使える画面です。</span></button>
   </div>
@@ -12852,7 +12854,7 @@ function renderAll(){
     }
     else if(o.type==="image"){const im=el("image",{x:o.x,y:o.y,width:o.w,height:o.h,preserveAspectRatio:"none"},g);im.setAttribute("href",o.href);}
     else if(o.type==="svgImport"){const holder=el("g",{transform:`translate(${o.x} ${o.y}) scale(${o.scale||1})`},g);holder.innerHTML=o.svgInner||"";}
-    else if(o.type==="compound"){o.childrenD.forEach(d=>el("path",{...common,d,"fill-rule":"evenodd"},g));}
+    else if(o.type==="compound"){el("path",{...common,d:(o.childrenD||[]).join(" "),"fill-rule":"evenodd",class:"compound-main"},g);} /* FB7-F06: サブパスを別々の path 要素に分けると fill-rule が各要素内でしか効かず、カウンター（穴）が塗りつぶされる。全サブパスを1つの path に結合し evenodd で穴を抜く（書き出し側の表現と一致） */
     if(laserMap){const LD=laserMap.get(o.id);if(LD)drawLaserOverlay(g,LD);} /* オブジェクトの g 内に描くので回転・拡縮・ドラッグにそのまま追従する。書き出しはデータから別途生成するため混入しない */
   });
   // clips: apply clip-path to clipped objects visually via attribute
@@ -12889,7 +12891,7 @@ function syncObjEl(o){
     else if(o.type==="path"||o.type==="pencil"||o.type==="brush"){main.setAttribute("d",pathD(o));
       if(o.type==="brush"&&o.customD){main.setAttribute("fill",o.fill&&o.fill!=="none"?o.fill:"#000");main.setAttribute("stroke","none");}}
     else if(o.type==="image"){main.setAttribute("x",o.x);main.setAttribute("y",o.y);main.setAttribute("width",o.w);main.setAttribute("height",o.h);}
-    else if(o.type==="compound"){const ps=g.querySelectorAll("path");if(!ps.length||ps.length!==(o.childrenD||[]).length)return false;o.childrenD.forEach((d,i)=>ps[i].setAttribute("d",d));} /* N2: 複合パスもドラッグ中に部分更新できるように */
+    else if(o.type==="compound"){const p=g.querySelector("path.compound-main");if(!p)return false;p.setAttribute("d",(o.childrenD||[]).join(" "));} /* N2/FB7-F06: 複合パスは全サブパスを結合した単一 path で描くため、部分更新もその1要素の d を差し替える */
     else return false;
   }catch(e){return false;}
   return true;
@@ -13128,7 +13130,7 @@ vp.addEventListener("pointerdown",e=>{
   if(t==="eyedropper"){const o=hitObject(p);if(o){["fill","stroke","strokeWidth","opacity","gradient","pattern","dash"].forEach(k=>{selObjs().forEach(s=>s[k]=JSON.parse(JSON.stringify(o[k])));});syncStyleUI(o);pushHistory();renderAll();}return;}
   if(t==="blend"){const o=hitObject(p);if(o){if(!state.blendFirst)state.blendFirst=o.id;else{state.selected=[state.blendFirst,o.id];blendSel();state.blendFirst=null;}}return;}
   if(t==="eraser"){drag={kind:"erase",pts:[{x:p0.x,y:p0.y}],changed:false,lastDone:0};eraseProcess(drag);drawEraserCursor(p0);vp.setPointerCapture(e.pointerId);return;}
-  if(t==="reflect"){const o=hitObject(p)||selObjs()[0];if(o){o.scaleX=(o.scaleX||1)*-1;pushHistory();renderAll();}return;}
+  if(t==="reflect"){const o=hitObject(p)||selObjs()[0];if(o){if(e.altKey)o.scaleY=(o.scaleY||1)*-1;else o.scaleX=(o.scaleX||1)*-1;pushHistory();renderAll();}return;} /* FB7-F08: クリック=左右反転／Alt+クリック=上下反転（両軸対応） */
   if(t==="width"){const o=hitObject(p);if(o){o.strokeWidth=Math.min(80,(o.strokeWidth||2)+2);pushHistory();renderAll();}return;}
   if(t==="rotate"||t==="scale"||t==="shear"){const o=hitObject(p);if(o&&!state.selected.includes(o.id))state.selected=[o.id];
     if(selObjs().length){drag={kind:t,start:p0,c:center(selObjs()[0]),r0:selObjs()[0].rotation||0,s0:selObjs()[0].scaleX||1,sh0:selObjs()[0].shear||0,d0:Math.max(10,Math.hypot(p0.x-center(selObjs()[0]).x,p0.y-center(selObjs()[0]).y))};vp.setPointerCapture(e.pointerId);}return;}
@@ -13152,6 +13154,7 @@ vp.addEventListener("pointerdown",e=>{
 });
 vp.addEventListener("pointermove",e=>{
   if(_pinch)return; /* ピンチ中は本体のドラッグ処理を一切動かさない（ピンチ側だけが state.zoom/state.pan を更新する。両方が書くと座標が競合し、カクつきと確定時のジャンプになる） */
+  if(_pinchCand&&e.pointerId===_pinchCand.id2)return; /* FB7-F07: ピンチ候補中の2本目の移動は、1本目のドラッグに混ぜない（2本目の座標でドラッグが上書きされると表示が跳ぶ）。1本目の移動は通常どおり処理し、操作を継続する */
   if(drag)LIGHT=true;
   const p0=toSVG(e),p=snapPt(p0);$("stPos").textContent=`${Math.round(p0.x)}, ${Math.round(p0.y)}`;
   if(state.tool==="eraser")drawEraserCursor(p0); /* FB6-Q3: 消しゴムの大きさを円でプレビュー */
@@ -13262,6 +13265,7 @@ function segSegInt(a,b,c,d){const r={x:b.x-a.x,y:b.y-a.y},s={x:d.x-c.x,y:d.y-c.y
 function polyHitsBBox(poly,b){if(poly.some(q=>q.x>=b.x&&q.x<=b.x+b.w&&q.y>=b.y&&q.y<=b.y+b.h))return true;const cs=[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];if(cs.some(c=>pointInPoly(c,poly)))return true;for(let i=0;i<poly.length;i++){const a=poly[i],bb=poly[(i+1)%poly.length];for(let k=0;k<4;k++){if(segSegInt(a,bb,cs[k],cs[(k+1)%4]))return true;}}return false;}
 function effAnchors(o){if(o.anchors&&o.anchors.length)return o.anchors;if(["rect","ellipse","polygon","star","line"].includes(o.type)){try{return anchorsForShape(o);}catch(e){return[];}}return[];}
 vp.addEventListener("pointerup",e=>{
+  if(_pinchCand&&e.pointerId===_pinchCand.id2)return; /* FB7-F07: ピンチ候補中の2本目が離れても、1本目のドラッグは終了させない（候補の終了処理はジェスチャー側 _endPointer が行う） */
   if(!drag)return;
   if(drag.kind==="shapebuilder"){const pts=drag.pts;const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y);const bx={x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
     const hits=state.objects.filter(o=>!o._isClipSrc&&o.type!=="text"&&o.type!=="image"&&!layerLocked(o)).filter(o=>{const b=bbox(o);return pts.some(q=>q.x>=b.x-4&&q.x<=b.x+b.w+4&&q.y>=b.y-4&&q.y<=b.y+b.h+4)||(b.x>=bx.x&&b.y>=bx.y&&b.x+b.w<=bx.x+bx.w&&b.y+b.h<=bx.y+bx.h);});
@@ -13307,7 +13311,7 @@ vp.addEventListener("pointerup",e=>{
 });
 /* モバイルではブラウザのジェスチャー割り込み等で pointerup ではなく pointercancel が来ることがある。
    ここでドラッグを確実に終了しないと、ドラッグ状態と LIGHT（描画間引き）が残って次のパンが効かなくなる */
-vp.addEventListener("pointercancel",()=>{if(drag){if(drag.kind==="erase"&&drag.changed)pushHistory();drag=null;LIGHT=false;renderAll();}});
+vp.addEventListener("pointercancel",e=>{if(_pinchCand&&e&&e.pointerId===_pinchCand.id2)return; /* FB7-F07: 候補中の2本目のキャンセルで1本目のドラッグを終わらせない */ if(drag){if(drag.kind==="erase"&&drag.changed)pushHistory();drag=null;LIGHT=false;renderAll();}});
 /* iOS系WebView向け保険：パン／ピンチ中はタッチ移動をページ側ジェスチャーに奪わせない */
 vp.addEventListener("touchmove",e=>{if(drag||_pinch)e.preventDefault();},{passive:false});
 vp.addEventListener("dblclick",e=>{const p=toSVG(e);
@@ -13762,7 +13766,9 @@ function applyGradientPreset(name){const presets={sunset:["#f59e0b","#ef4444","#
 
 /* ============ SWATCHES ============ */
 function renderSwatches(){const w=$("swatches");w.innerHTML="";swatchColors.forEach(c=>{const d=document.createElement("button");d.className="sw";d.title=c==="00000000"?"透明":c;d.style.background=c==="#00000000"?"repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/10px 10px":c;
-  d.addEventListener("click",e=>{if(e.altKey){$("pStroke").value=c==="#00000000"?"#000000":c;$("qStroke").value=$("pStroke").value;}else if(c==="#00000000"){setFillNone();return;}else{$("pFill").value=c;$("qFill").value=c;}applyStyleToSel();renderAll();});w.appendChild(d);});}
+  d.addEventListener("click",e=>{if(e.altKey){$("pStroke").value=c==="#00000000"?"#000000":c;$("qStroke").value=$("pStroke").value;}else if(c==="#00000000"){setFillNone();return;}else{$("pFill").value=c;$("qFill").value=c;}applyStyleToSel();renderAll();});w.appendChild(d);});
+  /* FB7-F02b: カット用特色（CutContour／PerfCutContour）を、色見本の中に「線の色として最初から選べる」選択肢として常設する。クリック＝塗りに特色／Alt+クリック・長押し＝線に特色（色ではなく特色そのものを付ける） */
+  try{["CutContour","PerfCutContour"].forEach(name=>{const def=rolandSpot(name);if(!def)return;const d=document.createElement("button");d.className="sw sw-spot";d.dataset.spot=name;d.title=name+"（"+def.desc+"・特色）クリック=塗りに特色／Alt+クリック・長押し=線に特色";d.style.background=cmykToHex(def.c,def.m,def.y,def.k);d.innerHTML="<span style=\"font-size:9px;line-height:1;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75)\">✂</span>";d.addEventListener("click",e=>{applyRolandSpot(name,e.altKey?"stroke":"fill");});w.appendChild(d);});}catch(e){}}
 function addCurrentToSwatches(){swatchColors.push($("pFill").value);renderSwatches();}
 
 /* ============ LAYERS ============ */
@@ -14506,6 +14512,19 @@ function _bindZoomBtn(id,dir){const b=$(id);if(!b)return;let t1=null,t2=null;con
   ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,clear));}
 _bindZoomBtn("zoomInBtn",1);_bindZoomBtn("zoomOutBtn",-1);
 const _pointers=new Map();let _pinch=null,_gestureLock=false,_lastTap=null,_penDown=false,_mtap=null;
+/* FB7-F07: ピンチ候補。2本目の指が触れた直後はピンチへ即移行せず「候補」として保留し、①2本目が少し動く／2本の間隔が変わる／しばらく触れ続ける、のいずれかで初めてピンチに昇格させる。ごく短時間で離れた迷いタッチ（掌の端・誤接触）は候補のまま破棄され、1本指の操作（描画ドラッグ）は中断されない。候補の間は1本目のドラッグを継続するのが要点で、そのため本体ハンドラ側にも候補中の2本目のイベントを遮断するガードを入れている */
+let _pinchCand=null;
+function _clearPinchCand(){if(_pinchCand){clearTimeout(_pinchCand.timer);_pinchCand=null;}}
+/* FB7-F07: 2本指タップの確定待ち。候補の片方がタップ条件のまま離れた時点では確定せず、短時間（140ms）だけ相方の指の様子を見る。相方もすぐ離れたら本物の2本指タップ（元に戻す）、相方が残って動き続けたら迷いタッチだったと判断して何もしない。これにより「描いている指＋一瞬触れただけの指」をタップと誤認しなくなる */
+let _tapPending=null;
+function _clearTapPending(){if(_tapPending){clearTimeout(_tapPending.timer);_tapPending=null;}}
+function _fireTwoFingerTap(){if(freeDraft||shapeDraft||penDraft)cancelGestureDrag();drag=null;LIGHT=false;undo();toast("2本指タップ：元に戻しました");}
+function _startPinch(){const cand=_pinchCand;if(!cand)return;_clearPinchCand();const ps=_touchPtrs();if(ps.length!==2)return;const r=vp.getBoundingClientRect();
+  const mx=(ps[0].x+ps[1].x)/2-r.left,my=(ps[0].y+ps[1].y)/2-r.top;
+  holdDraft(); /* G1: 描画中にピンチへ移っても線を消さない（タップ確定時のみ破棄、それ以外は確定して残す） */
+  drag=null; /* ピンチ開始時点で進行中のドラッグは取り消す。ピンチ終了後に古いドラッグが復活して表示が跳ぶのを防ぐ（従来どおり） */
+  _pinch={d:Math.max(10,Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)),zoom:state.zoom,wx:(mx-state.pan.x)/state.zoom,wy:(my-state.pan.y)/state.zoom,rx:r.left,ry:r.top,t:Date.now(),tapOk:false};
+  _gestureLock=true;LIGHT=true;}
 let _penSeen=false;const _palmIds=new Set();
 function cancelGestureDrag(){if(shapeDraft){state.objects=state.objects.filter(o=>o.id!==shapeDraft.id);shapeDraft=null;}if(freeDraft){state.objects=state.objects.filter(o=>o.id!==freeDraft.id);freeDraft=null;}if(penDraft){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;}drag=null;}
 /* C3/G1: 2本指・3本指ジェスチャーが始まっても、描きかけの下書きは即削除せず「保留」にする。
@@ -14532,7 +14551,7 @@ vp.addEventListener("pointerdown",e=>{
     /* ペン優先：掌・指の追跡とピンチ候補を破棄してペンを単独ポインタとして扱う（指＋ペンを「ピンチ」と誤判定してペンの描画が消える不具合の修正） */
     _penSeen=true;
     for(const [pid,r] of [..._pointers]){if(r.type==="touch")_pointers.delete(pid);}
-    _pinch=null;_mtap=null;if(!drag)_gestureLock=false;
+    _pinch=null;_clearPinchCand();_clearTapPending();_mtap=null;if(!drag)_gestureLock=false;
     _pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now(),moved:0,type:"pen"});return;}
   if(e.pointerType==="touch"&&_penDown)return; // ペン使用中は指を追跡しない（掌がピンチ扱いになって線が途切れるのを防ぐ）
   _pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now(),moved:0,type:e.pointerType});
@@ -14541,17 +14560,25 @@ vp.addEventListener("pointerdown",e=>{
     _mtap.max=Math.max(_mtap.max,_touchPtrs().length);
     if(_mtap.max>=3){ // 3本指タップ候補：下書きは即削除せず保留し、全指が上がった時点でタップ条件を満たした場合のみ破棄する（C3）
       if(_pinch)_pinch.tapOk=false;
+      _clearPinchCand();_clearTapPending();
       holdDraft();_pinch=null;_gestureLock=true;LIGHT=false;}
   }
   const _tps=_touchPtrs();
-  if(_tps.length===2&&!_penDown){const ps=_tps;const r=vp.getBoundingClientRect();
-    const mx=(ps[0].x+ps[1].x)/2-r.left,my=(ps[0].y+ps[1].y)/2-r.top;
-    holdDraft(); // G1: 描画中に2本目が触れても線を消さない（タップ確定時のみ破棄、それ以外は確定して残す）
-    drag=null; /* ピンチ開始時点で進行中のドラッグ（手のひらパン・移動・範囲選択など）は取り消す。本体 pointermove 側にも _pinch ガードを入れたが、ここで drag 自体を消すことで、ピンチ終了後に古いドラッグが復活して表示が跳ぶことも防ぐ */
-    _pinch={d:Math.max(10,Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)),zoom:state.zoom,wx:(mx-state.pan.x)/state.zoom,wy:(my-state.pan.y)/state.zoom,rx:r.left,ry:r.top,t:Date.now(),tapOk:true};
-    _gestureLock=true;LIGHT=true;}});
+  if(_tps.length===2&&!_penDown&&!_pinch&&!_pinchCand){
+    /* FB7-F07: ここではピンチを始めず「候補」を置くだけにする。昇格条件は pointermove 側とタイマー（触れ続けたら昇格）で判定する。候補の間、1本目のドラッグと下書きはそのまま継続する */
+    const ents=[..._pointers.entries()].filter(en=>en[1].type==="touch");
+    const first=ents.find(en=>en[0]!==e.pointerId),second=ents.find(en=>en[0]===e.pointerId);
+    if(first&&second){_pinchCand={id1:first[0],id2:second[0],t:Date.now(),t1:first[1].t,m1:first[1].moved,m2:second[1].moved,d0:Math.max(10,Math.hypot(first[1].x-second[1].x,first[1].y-second[1].y)),tapOk:true,timer:setTimeout(()=>{if(_pinchCand&&_touchPtrs().length===2)_startPinch();},650)};}
+  }});
 vp.addEventListener("pointermove",e=>{const rec=_pointers.get(e.pointerId);if(!rec)return;rec.moved+=Math.hypot(e.clientX-rec.x,e.clientY-rec.y);rec.x=e.clientX;rec.y=e.clientY;
   if(_mtap)_mtap.moved=Math.max(_mtap.moved,rec.moved);
+  if(_tapPending&&e.pointerId===_tapPending.otherId&&(rec.moved-_tapPending.moved0)>10)_clearTapPending(); /* 相方の指が作業を続けている＝迷いタッチだった。タップ確定待ちを取り消す */
+  if(_pinchCand){const c=_pinchCand;const r1=_pointers.get(c.id1),r2=_pointers.get(c.id2);
+    if(r1&&r2){const nd=Math.hypot(r1.x-r2.x,r1.y-r2.y);const age=Date.now()-c.t;
+      /* タップ判定は「候補になってからの動き」だけで決める。1本目が描画を続けている（候補後に14px超動いた）場合はタップではない＝2本目は迷いタッチとして扱う */
+      if((r1.moved-c.m1)>14||(r2.moved-c.m2)>14||Math.abs(nd-c.d0)>14)c.tapOk=false;
+      /* 昇格条件：2本目自体が10px以上動いた／300ms以上経って間隔が12px以上変わった（触れ続けの昇格は pointerdown 側のタイマー） */
+      if((r2.moved-c.m2)>=10||(age>=300&&Math.abs(nd-c.d0)>=12))_startPinch();}}
   if(_pinch&&_touchPtrs().length===2){const ps=_touchPtrs();const r=(_pinch.rx!==undefined)?{left:_pinch.rx,top:_pinch.ry}:vp.getBoundingClientRect(); /* 座標系はピンチ開始時に固定した viewport 矩形で統一する（毎イベントの実測はレイアウト再計算を誘発し、追従のカクつきの元になる。開始時・移動中・確定時で同じ原点を使う） */
     const nd=Math.max(10,Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y));
     const mx=(ps[0].x+ps[1].x)/2-r.left,my=(ps[0].y+ps[1].y)/2-r.top;
@@ -14563,6 +14590,14 @@ vp.addEventListener("pointermove",e=>{const rec=_pointers.get(e.pointerId);if(!r
     /* ピンチ中は全体再描画(renderAll)を毎イベント行わず、CSS変換だけを rAF で1フレーム1回更新する（全再構築がちらつき・ジャンプ・遅延の主因。確定描画は指を離した時の renderAll で行う） */
     if(!window._pinchRaf)window._pinchRaf=requestAnimationFrame(()=>{window._pinchRaf=0;try{panRender();}catch(e){}const zEl=$("stZoom");if(zEl)zEl.textContent=Math.round(state.zoom*100)+"%";});}});
 const _endPointer=e=>{if(e.pointerType==="pen")_penDown=false;_palmIds.delete(e.pointerId);const rec=_pointers.get(e.pointerId);if(rec&&_mtap)_mtap.moved=Math.max(_mtap.moved,rec.moved);_pointers.delete(e.pointerId);
+  if(_tapPending&&e.pointerId===_tapPending.otherId){_clearTapPending();_fireTwoFingerTap();} /* 確定待ちの間に相方も離れた＝本物の2本指タップ */
+  if(_pinchCand){const c=_pinchCand;
+    if(e.pointerId===c.id1||e.pointerId===c.id2||_touchPtrs().length<2){_clearPinchCand();
+      /* FB7-F07: ピンチに昇格する前にどちらかが離れた。2本指タップとして扱うのは「ほぼ同時に触れた・短時間・候補中にどちらの指もほぼ動いていない」ときだけ。ただし即確定はせず、相方の指もすぐ離れた場合に限ってタップと確定する（_tapPending）。それ以外は迷いタッチとして無視し、1本指の操作（ドラッグ・下書き）を一切中断しない */
+      if(c.tapOk&&(Date.now()-c.t)<300&&(c.t-c.t1)<250){
+        const otherId=(e.pointerId===c.id1)?c.id2:c.id1;const orec=_pointers.get(otherId);
+        if(!orec)_fireTwoFingerTap();
+        else{_clearTapPending();_tapPending={otherId,moved0:orec.moved,timer:setTimeout(()=>{_tapPending=null;},140)};}}}}
   if(_pinch&&_touchPtrs().length<2){const wasTap=_pinch.tapOk&&(Date.now()-_pinch.t)<300;_pinch=null;LIGHT=false;
     /* ピンチを片指だけ離した場合は、残った指でそのままパンを継続できるようにする（従来は残った指が無反応になり「効いたり効かなかったり」の原因になっていた）。ただし3本指タップの途中ではパンを始めない */
     if(!wasTap&&_touchPtrs().length===1&&!(_mtap&&_mtap.max>=3)){const rem=_touchPtrs()[0];if(rem)drag={kind:"pan",sx:rem.x,sy:rem.y,px:state.pan.x,py:state.pan.y};}
@@ -14583,6 +14618,10 @@ const _endPointer=e=>{if(e.pointerType==="pen")_penDown=false;_palmIds.delete(e.
     else if(rec&&(e.pointerType==="touch"||e.pointerType==="pen"))_lastTap=null;}
 };
 vp.addEventListener("pointerup",_endPointer);vp.addEventListener("pointercancel",_endPointer);
+/* FB7-F07: ポインタ記録の掃除を確実にする。指がキャンバスの外（パネル上など）で離れると vp には pointerup が届かず、記録が残留して「次の一本指が二本指と誤判定」される原因になっていた。window でも受けて _endPointer を冪等に流し（2回目は記録が無いため無害）、キャプチャ喪失と画面離脱でも記録を掃除する */
+window.addEventListener("pointerup",_endPointer);window.addEventListener("pointercancel",_endPointer);
+vp.addEventListener("lostpointercapture",_endPointer);
+window.addEventListener("blur",()=>{_pointers.clear();_palmIds.clear();_clearPinchCand();_clearTapPending();_pinch=null;_mtap=null;_gestureLock=false;});
 ["gesturestart","gesturechange","gestureend"].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 if(window.visualViewport){let _vvT=null;window.visualViewport.addEventListener("resize",()=>{clearTimeout(_vvT);_vvT=setTimeout(()=>{try{applyDeviceUI("vv");}catch(e){}},160);});}
 
@@ -15995,20 +16034,29 @@ function exportLaserSVG(){if(!requireLicense("レーザー用SVG書き出し"))r
   download(expFileName("svg").replace(/\.svg$/,"-laser.svg"),new Blob([svg],{type:"image/svg+xml"}));toast("レーザー用SVGを書き出しました（mm実寸／赤＝カット線・ヘアライン）");}
 function cutlineLayer(){let l=state.layers.find(x=>x.name==="カットライン");if(!l){l={id:"lcut"+Date.now(),name:"カットライン",visible:true,locked:false};state.layers.push(l);}return l;}
 function cutSpotName(){const l=state.layers.find(x=>x.name==="カットライン");return (l&&l.cutSpot)||"CutContour";}
-function applyCutlineToSel(){const sel=selObjs().filter(o=>o.type!=="text"&&o.type!=="image");if(!sel.length)return toast("まず図形を選んでください");const layer=cutlineLayer();const def=rolandSpot(cutSpotName())||ROLAND_SPOTS[0];ensureSpotRegistered(def);sel.forEach(o=>{o.layer=layer.id;o.spotStroke=def.name;o.spotFill=null;o.fill="none";o.gradient=null;o.pattern="";o.stroke=cmykToHex(def.c,def.m,def.y,def.k);if(!(o.strokeWidth>0))o.strokeWidth=1;});renderSpotList();pushHistory();renderAll();saveDraftSoon();toast("選んだ図形 "+sel.length+" 個を「カットライン」レイヤーへ移し、特色「"+def.name+"」（"+def.desc+"）を付けました");}
+/* FB7-F02a: カットライン作成・変換の直後は、選択中オブジェクトへの表示同期で「次に描く線」の設定（線の色・線幅）がカット線の色（マゼンタ等）に置き換わってしまう。作成が終わったら通常の線設定（色 #1e293b／幅 2）に戻し、続けて描いた線が意図せずカット線の見た目にならないようにする。選択中のカットライン自体の色は変えない（入力欄の値だけを戻す） */
+function resetStrokeAfterCutline(){const ps=$("pStroke"),qs=$("qStroke"),pw=$("pStrokeW"),pwn=$("pStrokeWN"),qw=$("qStrokeW");
+  if(ps)ps.value="#1e293b";if(qs)qs.value="#1e293b";
+  if(pw)pw.value=2;if(pwn)pwn.value=2;if(qw)qw.value=2;}
+function applyCutlineToSel(){const sel=selObjs().filter(o=>o.type!=="text"&&o.type!=="image");if(!sel.length)return toast("まず図形を選んでください");const layer=cutlineLayer();const def=rolandSpot(cutSpotName())||ROLAND_SPOTS[0];ensureSpotRegistered(def);sel.forEach(o=>{o.layer=layer.id;o.spotStroke=def.name;o.spotFill=null;o.fill="none";o.gradient=null;o.pattern="";o.stroke=cmykToHex(def.c,def.m,def.y,def.k);if(!(o.strokeWidth>0))o.strokeWidth=1;});renderSpotList();pushHistory();renderAll();resetStrokeAfterCutline();saveDraftSoon();toast("選んだ図形 "+sel.length+" 個を「カットライン」レイヤーへ移し、特色「"+def.name+"」（"+def.desc+"）を付けました。次の線の設定は通常に戻しました");}
 function setCutSpot(name){const def=rolandSpot(name);if(!def)return;ensureSpotRegistered(def);const layer=cutlineLayer();layer.cutSpot=name;const _csp=$("cutSpotSelProps");if(_csp)_csp.value=name;const _csm=$("cutSpotSel");if(_csm)_csm.value=name;
   let n=0;state.objects.forEach(o=>{if(o.layer===layer.id){o.spotStroke=name;o.spotFill=null;o.stroke=cmykToHex(def.c,def.m,def.y,def.k);n++;}});
-  renderSpotList();pushHistory();renderAll();saveDraftSoon();toast("カットラインの色を特色「"+name+"」（"+def.desc+"）にしました"+(n?"（既存のカットライン "+n+" 本にも反映）":"")+"。PDFではSeparationで出力されます");}
+  renderSpotList();pushHistory();renderAll();resetStrokeAfterCutline();saveDraftSoon();toast("カットラインの色を特色「"+name+"」（"+def.desc+"）にしました"+(n?"（既存のカットライン "+n+" 本にも反映）":"")+"。PDFではSeparationで出力されます");}
 function createCutline(){const sel=selObjs().filter(o=>o.type!=="text"&&o.type!=="image");if(!sel.length)return toast("まず図形を選んでください");
   inputDialog("ステッカーのカットライン",[{key:"mm",label:"白フチ（オフセット）の幅 mm",def:2.5,min:0,max:20,step:0.5}],v=>{
     const layer=cutlineLayer();const dpx=(v.mm||0)*96/25.4;const before=state.objects.length;
-    state.selected=sel.map(o=>o.id);
-    if(dpx>0)offsetPath(dpx);
+    const csDef=rolandSpot(cutSpotName())||ROLAND_SPOTS[0];ensureSpotRegistered(csDef);renderSpotList();
+    /* FB7-F01: 選択中の全図形が対象。オフセット（白フチ）は閉じたパスにだけ演算できるため、開いたパス（線・円弧・開いたペン線など）は形そのままの複製を切り取り線にする。どちらにも当てはまらない図形が残らないよう、振り分けは全選択に対して行う */
+    if(dpx>0){
+      const offable=sel.filter(o=>objSegments(o).some(s=>s.closed));
+      const plain=sel.filter(o=>!offable.includes(o));
+      plain.forEach(o=>{const n=JSON.parse(JSON.stringify(o));n.id=nid();state.objects.push(n);});
+      if(offable.length){state.selected=offable.map(o=>o.id);offsetPath(dpx);}
+    }
     else sel.forEach(o=>{const n=JSON.parse(JSON.stringify(o));n.id=nid();state.objects.push(n);});
     const added=state.objects.slice(before);
-    const csDef=rolandSpot(cutSpotName())||ROLAND_SPOTS[0];ensureSpotRegistered(csDef);renderSpotList();
     added.forEach(n=>{n.layer=layer.id;n.fill="none";n.gradient=null;n.pattern="";n.stroke=cmykToHex(csDef.c,csDef.m,csDef.y,csDef.k);n.strokeWidth=1;n.name="カットライン";n.spotFill=null;n.spotStroke=csDef.name;n.cmykFill=null;});
-    state.selected=added.map(n=>n.id);pushHistory();renderAll();toast("「カットライン」レイヤーに "+added.length+" 本のカットラインを作成しました（線は特色「"+csDef.name+"」＝"+csDef.desc+"。シールプリンター向けPDFではこのレイヤーを表示したまま書き出してください。カット線が不要な印刷データでは非表示にして書き出します）");});}
+    state.selected=added.map(n=>n.id);pushHistory();renderAll();resetStrokeAfterCutline();toast("「カットライン」レイヤーに "+added.length+" 本のカットラインを作成しました（選択した図形 "+sel.length+" 個すべてが対象です。線は特色「"+csDef.name+"」＝"+csDef.desc+"。次の線の設定は通常に戻しました。シールプリンター向けPDFではこのレイヤーを表示したまま書き出してください。カット線が不要な印刷データでは非表示にして書き出します）");});}
 function checkExport(){const issues=[],warns=[];const seen=new Map();let dup=0;
   state.objects.forEach(o=>{if(o._isClipSrc)return;
     if(o.type==="path"&&o.fill&&o.fill!=="none"&&!o.closed)issues.push("開いたパスの塗り：「"+(o.name||"パス")+"」（加工では閉パスが必要です）");
@@ -16087,8 +16135,11 @@ function tplLogo(){createDoc("ロゴ下書き");const b=state.boards[0];const cx
   state.objects.push(baseObj("ellipse",{x:cx-96,y:cy-96,w:192,h:192,fill:"#ffffff",stroke:"none",strokeWidth:0,name:"内側"}));
   const t=baseObj("text",{x:cx,y:cy-26,text:"LOGO",fontSize:54,fontFamily:"Arial,sans-serif",fontWeight:"900",fill:"#1e3a8a",tracking:4,leading:1.2,align:"middle",name:"ロゴ文字"});state.objects.push(t);state.selected=[t.id];pushHistory();renderAll();toast("ロゴのテンプレートを開きました（文字・色を変えて使ってください）");}
 function tplSticker(){createDoc("ステッカー下書き");const b=state.boards[0];const cx=b.x+b.w/2,cy=b.y+b.h/2;
-  state.objects.push(baseObj("star",{x:cx-140,y:cy-140,w:280,h:280,points:5,fill:"#f59e0b",stroke:"#b45309",strokeWidth:4,name:"星"}));
-  const t=baseObj("text",{x:cx,y:cy-20,text:"THANK YOU",fontSize:34,fontFamily:"Arial,sans-serif",fontWeight:"900",fill:"#ffffff",tracking:1,leading:1.2,align:"middle",name:"文字"});state.objects.push(t);state.selected=[t.id];pushHistory();renderAll();toast("ステッカーのテンプレートを開きました。「印刷・互換」タブからカットラインも作れます");}
+  /* FB7-F04: シール（ステッカー）テンプレートは、外側の線を最初から切り取り線（特色 CutContour）にしておく */
+  const star=baseObj("star",{x:cx-140,y:cy-140,w:280,h:280,points:5,fill:"#f59e0b",stroke:"#b45309",strokeWidth:4,name:"星"});
+  const ccDef=rolandSpot("CutContour");if(ccDef){ensureSpotRegistered(ccDef);star.spotStroke="CutContour";star.stroke=cmykToHex(ccDef.c,ccDef.m,ccDef.y,ccDef.k);star.strokeWidth=1;}
+  state.objects.push(star);
+  const t=baseObj("text",{x:cx,y:cy-20,text:"THANK YOU",fontSize:34,fontFamily:"Arial,sans-serif",fontWeight:"900",fill:"#ffffff",tracking:1,leading:1.2,align:"middle",name:"文字"});state.objects.push(t);state.selected=[t.id];pushHistory();renderAll();try{renderSpotList();}catch(e){}toast("ステッカーのテンプレートを開きました。星の外側の線は切り取り線（特色 CutContour）になっています。「印刷・互換」タブからカットラインも作れます");}
 function tplCard(){createDoc("名刺下書き");const MM=96/25.4;state.boards[0].w=Math.round(91*MM);state.boards[0].h=Math.round(55*MM);state.boards[0].name="名刺（91×55mm）";const b=state.boards[0];
   state.objects.push(baseObj("rect",{x:b.x,y:b.y,w:b.w,h:b.h,fill:"#ffffff",stroke:"#cbd5e1",strokeWidth:1,name:"用紙"}));
   state.objects.push(baseObj("text",{x:b.x+28,y:b.y+52,text:"山田 太郎",fontSize:30,fontFamily:"'Hiragino Kaku Gothic ProN',sans-serif",fontWeight:"700",fill:"#111111",name:"氏名"}));
@@ -16104,16 +16155,17 @@ function tplBanner(){createDoc("バナー下書き");state.boards[0].w=1200;stat
 
 /* ============ LEVEL / SEARCH / TUTORIAL ============ */
 const LEVEL_LABELS={beginner:"入門（かんたん）",standard:"標準",pro:"プロ（全機能）"};
-const LEVEL_NOTES={beginner:"よく使う機能だけ表示し、「何を作りますか？」テンプレートから始められます",standard:"基本機能がひととおり使える、標準の画面です",pro:"全機能を表示します"};
+const LEVEL_NOTES={beginner:"よく使う機能だけ表示します。テンプレートは「見た目」パネルの「何を作りますか？」からいつでも選べます",standard:"基本機能がひととおり使える、標準の画面です",pro:"全機能を表示します"};
 function syncLevelUI(lv){const sel=$("levelSelect");if(sel)sel.value=lv;
   document.querySelectorAll("#panelModeSeg button").forEach(b=>b.classList.toggle("active",b.dataset.level===lv));
   const mn=$("panelModeNote");if(mn)mn.textContent="現在のモード："+(LEVEL_LABELS[lv]||lv)+" — "+(LEVEL_NOTES[lv]||"");}
 let _tplAutoArmed=false;setTimeout(()=>{_tplAutoArmed=true;},1600);
+let _tplAutoSuppress=false; /* FB7-F09: 初回のモード選択で入門を選んだ直後だけ、テンプレート自動表示を止めるためのフラグ（chooseFirstMode が立てる） */
 function openTemplateSheet(){try{openTab("props");const panel=$("panel");if(panel&&!panel.classList.contains("open")){panel.classList.add("open");document.body.classList.add("panel-open");syncFabLabel();}const ss=$("startSection");if(ss){ss.classList.add("tpl-highlight");setTimeout(()=>{try{ss.scrollIntoView({block:"start",behavior:"smooth"});}catch(e){}},80);setTimeout(()=>ss.classList.remove("tpl-highlight"),2600);}}catch(e){}}
 function applyLevel(lv){document.body.classList.toggle("level-beginner",lv==="beginner");document.body.classList.toggle("level-pro",lv==="pro");syncLevelUI(lv);try{localStorage.setItem("vectorKobo.level",lv);}catch(e){}
   /* IMP-13: 入門モードのみ図形の初期値を「塗りあり」にする（チェックを外して無効化。標準/プロでは直前の設定に戻す） */
   const _snf=$("shapeNoFill");if(_snf){if(lv==="beginner"){if(_snf.dataset.prevChecked===undefined)_snf.dataset.prevChecked=_snf.checked?"1":"0";_snf.checked=false;_snf.disabled=true;}else{_snf.disabled=false;if(_snf.dataset.prevChecked!==undefined){_snf.checked=_snf.dataset.prevChecked==="1";delete _snf.dataset.prevChecked;}}}
-  if(lv==="beginner"){toast("入門モード：よく使う機能だけ表示し、テンプレートを用意しました");if(_tplAutoArmed)setTimeout(openTemplateSheet,450);}else if(lv==="pro")toast("プロモード：全機能を表示します");else toast("標準モードにしました");}
+  if(lv==="beginner"){toast("入門モード：よく使う機能だけ表示し、テンプレートを用意しました");if(_tplAutoArmed&&!_tplAutoSuppress)setTimeout(openTemplateSheet,450);}else if(lv==="pro")toast("プロモード：全機能を表示します");else toast("標準モードにしました");}
 const SEARCH_ACTIONS=[];
 function buildSearchActions(){SEARCH_ACTIONS.length=0;
   Object.keys(TOOLNAMES).forEach(t=>{SEARCH_ACTIONS.push({label:TOOLNAMES[t]+"ツール",sub:(TOOLHELP[t]||"").replace(/<[^>]+>/g,"").slice(0,64),run:()=>setTool(t)});});
@@ -16350,7 +16402,8 @@ function modeChosenDone(){try{return !!localStorage.getItem("vectorKobo.modeChos
 function openFirstModeChoice(){const d=$("firstModeDlg");if(!d||d.open)return;try{d.showModal();}catch(e){}}
 $("firstModeDlg").addEventListener("cancel",e=>{e.preventDefault();}); /* どれか選ぶまで閉じられない（同意書・ライセンス選択と同じ扱い） */
 function chooseFirstMode(lv){try{localStorage.setItem("vectorKobo.modeChosen","1");}catch(e){}
-  applyLevel(lv); /* vectorKobo.level に保存される。後から設定で変更した場合はそちらが優先される */ if(lv==="beginner")setTimeout(openTemplateSheet,500); /* IMP-03: 初回に選んだ直後もテンプレートを自動表示 */
+  /* FB7-F09: 入門モードの初回は「何を作りますか」の選択画面を省略し、白いアートボードからそのまま始められるようにする（テンプレート自体は残し、「見た目」パネルの「何を作りますか？」から後から選べる）。標準・プロの初回フローは従来どおり */
+  _tplAutoSuppress=true;applyLevel(lv); /* vectorKobo.level に保存される。後から設定で変更した場合はそちらが優先される */ _tplAutoSuppress=false;
   const d=$("firstModeDlg");if(d&&d.open)d.close();lockGate();}
 document.querySelectorAll("[data-first-mode]").forEach(b=>b.addEventListener("click",()=>chooseFirstMode(b.dataset.firstMode)));
 function modeGate(){if(_freshDevice&&!modeChosenDone()){openFirstModeChoice();return;}lockGate();}
@@ -16412,6 +16465,7 @@ try{
     _lpTimer=setTimeout(function(){_lpTimer=null;_lpSuppress=true;
       try{
         if(cont.id==="rolandSwatches"){var def=ROLAND_SPOTS[idx];if(def)applyRolandSpot(def.name,"stroke");}
+        else if(sw.dataset&&sw.dataset.spot){applyRolandSpot(sw.dataset.spot,"stroke");}
         else{var c=swatchColors[idx];if(c&&c!=="#00000000"){$id("pStroke").value=c;$id("qStroke").value=c;applyStyleToSel();renderAll();toast("線の色に適用しました（長押し）");}}
       }catch(err){}
       setTimeout(function(){_lpSuppress=false;},400);
