@@ -12694,17 +12694,24 @@ function _bigRef(v){let h=0;for(let i=0;i<v.length;i+=97)h=(Math.imul(h,31)+v.ch
 function _bigUnref(v){if(typeof v==="string"&&v.length>2&&v.charCodeAt(0)===0x27E6&&v.charCodeAt(v.length-1)===0x27E7){const r=_bigStrCache.get(v.slice(1,-1));if(r!==undefined)return r;}return v;}
 function snapshot(){return JSON.stringify({boards:state.boards,layers:state.layers,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,uid},(k,v)=>(typeof v==="string"&&v.length>4000&&(k==="href"||k==="svgInner"))?_bigRef(v):v);} /* laserAssist は表示設定なので履歴には含めない（Undoで表示が勝手に切り替わらないように）。保存は captureDocData 側で持つ */
 let _histLabels=[];
-function histLabelFor(prevSnap,newSnap){try{if(!prevSnap)return "作業の開始";const a=JSON.parse(prevSnap),b=JSON.parse(newSnap);const ao=(a.objects||[]),bo=(b.objects||[]);if(bo.length>ao.length){const added=bo.filter(o=>!ao.some(x=>x.id===o.id));return (added.length?(added[added.length-1].name||added[added.length-1].type||"図形"):"図形")+"の追加";}if(bo.length<ao.length)return "削除";if((b.layers||[]).length!==(a.layers||[]).length)return "レイヤーの変更";if(JSON.stringify(b.boards)!==JSON.stringify(a.boards))return "アートボードの変更";const changed=bo.find(o=>{const x=ao.find(y=>y.id===o.id);return x&&JSON.stringify(x)!==JSON.stringify(o);});if(changed)return (changed.name||changed.type||"図形")+"の編集";return "編集";}catch(e){return "編集";}}
-function pushHistory(){const snap=snapshot();if(state.history[state.hIndex]===snap){saveDraftSoon();return;}const _lbl=histLabelFor(state.history[state.hIndex],snap);state.history=state.history.slice(0,state.hIndex+1);_histLabels=_histLabels.slice(0,state.hIndex+1);state.history.push(snap);_histLabels.push(_lbl);if(state.history.length>120){state.history.shift();_histLabels.shift();}let _hb=0;state.history.forEach(s=>_hb+=s?s.length:0);while(_hb>6000000&&state.history.length>30){_hb-=state.history[0]?state.history[0].length:0;state.history.shift();_histLabels.shift();}state.hIndex=state.history.length-1;updateUndoBtns();saveDraftSoon();}
+function histLabelFor(prevSnap,newSnap){try{if(!prevSnap)return "作業の開始";const a=JSON.parse(prevSnap),b=JSON.parse(newSnap);const ao=(a.objects||[]),bo=(b.objects||[]);if(bo.length>ao.length){const aIds=new Set(ao.map(x=>x.id));const added=bo.filter(o=>!aIds.has(o.id));return (added.length?(added[added.length-1].name||added[added.length-1].type||"図形"):"図形")+"の追加";}if(bo.length<ao.length)return "削除";if((b.layers||[]).length!==(a.layers||[]).length)return "レイヤーの変更";if(JSON.stringify(b.boards)!==JSON.stringify(a.boards))return "アートボードの変更";const aById=new Map(ao.map(x=>[x.id,x]));const changed=bo.find(o=>{const x=aById.get(o.id);return x&&JSON.stringify(x)!==JSON.stringify(o);});if(changed)return (changed.name||changed.type||"図形")+"の編集";return "編集";}catch(e){return "編集";}} /* F-10: 追加・変更の照合は Set/Map で1走査にする（従来は some/find の入れ子で図形数の二乗に比例し、図形を1個確定するたびに重くなっていた） */
+function pushHistory(){_invalidateSnapCache();const snap=snapshot();if(state.history[state.hIndex]===snap){saveDraftSoon();return;}const _lbl=histLabelFor(state.history[state.hIndex],snap);state.history=state.history.slice(0,state.hIndex+1);_histLabels=_histLabels.slice(0,state.hIndex+1);state.history.push(snap);_histLabels.push(_lbl);if(state.history.length>120){state.history.shift();_histLabels.shift();}let _hb=0;state.history.forEach(s=>_hb+=s?s.length:0);while(_hb>6000000&&state.history.length>30){_hb-=state.history[0]?state.history[0].length:0;state.history.shift();_histLabels.shift();}state.hIndex=state.history.length-1;updateUndoBtns();saveDraftSoon();}
 function restore(s){try{const d=JSON.parse(s,(k,v)=>_bigUnref(v));if(!d||!Array.isArray(d.boards)||!Array.isArray(d.layers)||!Array.isArray(d.objects))return;state.boards=d.boards;state.layers=d.layers;state.objects=d.objects;state.guides=Array.isArray(d.guides)?d.guides:[];state.guidesVisible=d.guidesVisible!==false;state.guidesLocked=!!d.guidesLocked;uid=d.uid||uid;state.selected=[];state.lassoAnchors=[];updateUndoBtns();renderAll();}catch(e){/* 壊れた履歴は無視して現在のデータを保持する */}}
 function updateUndoBtns(){const u=$("btnUndo"),r=$("btnRedo");if(u)u.disabled=state.hIndex<=0;if(r)r.disabled=state.hIndex>=state.history.length-1;const undoLbl=state.hIndex>0?(_histLabels[state.hIndex]||"編集"):null;const redoLbl=state.hIndex<state.history.length-1?(_histLabels[state.hIndex+1]||"編集"):null;document.querySelectorAll("[data-undobtn]").forEach(b=>{b.disabled=state.hIndex<=0;b.title=undoLbl?("元に戻す："+undoLbl+"（あと"+state.hIndex+"回）"):"元に戻す";b.setAttribute("aria-label",undoLbl?("元に戻す："+undoLbl):"元に戻す");});document.querySelectorAll("[data-redobtn]").forEach(b=>{b.disabled=state.hIndex>=state.history.length-1;b.title=redoLbl?("やり直し："+redoLbl):"やり直し";b.setAttribute("aria-label",redoLbl?("やり直し："+redoLbl):"やり直し");});if(u)u.title=undoLbl?("元に戻す："+undoLbl+"（あと"+state.hIndex+"回）"):"元に戻す";if(r)r.title=redoLbl?("やり直し："+redoLbl):"やり直し";const h=$("stHist");if(h)h.textContent=state.hIndex>0?("履歴：あと"+state.hIndex+"回戻せます"):"";const ul=$("stUndoLabel");if(ul){ul.textContent=undoLbl?("戻す："+undoLbl):(redoLbl?("進む："+redoLbl):"");ul.title=ul.textContent;}}
 function undo(){if(state.hIndex>0){state.hIndex--;restore(state.history[state.hIndex]);}}
 function redo(){if(state.hIndex<state.history.length-1){state.hIndex++;restore(state.history[state.hIndex]);}}
 
 /* ============ COORDS ============ */
-function toSVG(e){const r=vp.getBoundingClientRect();return{x:(e.clientX-r.left-state.pan.x)/state.zoom,y:(e.clientY-r.top-state.pan.y)/state.zoom};}
+/* F-10: ビューポート矩形は1フレームに1回だけ実測して使い回す。従来は pointermove 毎に getBoundingClientRect を呼んでおり、ステータス表示などの書き込みでレイアウトが汚れた直後に当たると同期リフローを強制し、ドラッグ中の固まりの一因になっていた（ピンチ側は開始時に矩形を固定する方式で対策済み。それと同じ考え方） */
+let _vpRect=null,_vpRectFrame=-1;
+function vpRect(){if(!_vpRect||_vpRectFrame!==_frameNo){_vpRect=vp.getBoundingClientRect();_vpRectFrame=_frameNo;}return _vpRect;}
+function toSVG(e){const r=vpRect();return{x:(e.clientX-r.left-state.pan.x)/state.zoom,y:(e.clientY-r.top-state.pan.y)/state.zoom};}
+/* F-10: スナップ候補の外接枠は使い回す。従来は pointermove のたびに全オブジェクトの bbox を再計算しており、パス系はベジェ曲線を16分割でサンプリングするため、図形が多い文書では移動イベント1回ごとに全アンカー分の計算が走っていた。枠は「履歴への記録（＝編集の確定）」と「全体再描画」のときにだけ無効化し、ドラッグ中は再計算しない。選択中オブジェクトは候補から外れるので、ドラッグ中に動いている対象の枠が古くても吸着には影響しない */
+let _snapBoxCache=null;
+function _invalidateSnapCache(){_snapBoxCache=null;}
 function snapPt(p){if(!state.snap)return p;const th=8/state.zoom;let best={x:p.x,y:p.y},bd=th;
-  const targets=[];state.objects.filter(o=>!state.selected.includes(o.id)&&o.visible!==false).forEach(o=>{const b=bbox(o);targets.push({x:b.x,y:b.y},{x:b.x+b.w/2,y:b.y+b.h/2},{x:b.x+b.w,y:b.y+b.h});});
+  if(!_snapBoxCache)_snapBoxCache=new Map();
+  const targets=[];state.objects.filter(o=>!state.selected.includes(o.id)&&o.visible!==false).forEach(o=>{let b=_snapBoxCache.get(o.id);if(!b){b=bbox(o);_snapBoxCache.set(o.id,b);}targets.push({x:b.x,y:b.y},{x:b.x+b.w/2,y:b.y+b.h/2},{x:b.x+b.w,y:b.y+b.h});});
   state.boards.forEach(b=>targets.push({x:b.x+b.w/2,y:b.y+b.h/2}));
   targets.forEach(t=>{if(Math.abs(t.x-p.x)<bd){best.x=t.x;}if(Math.abs(t.y-p.y)<bd){best.y=t.y;}});
   if(state.guidesVisible!==false)(state.guides||[]).forEach(gd=>{if(gd.axis==="x"){if(Math.abs(gd.pos-p.x)<bd)best.x=gd.pos;}else{if(Math.abs(gd.pos-p.y)<bd)best.y=gd.pos;}}); /* N5: ガイド線にもスナップ */
@@ -12794,6 +12801,8 @@ function renderAll(){
     _lastLightFrame=_frameNo;
   }
   _lastRender=_now;const _t0=_now;
+  try{_cancelLight();}catch(e){} /* F-10: 全体再描画が走るなら、保留中の軽量プレビュー反映は不要（古い対象への二重反映を防ぐ） */
+  if(!LIGHT)_invalidateSnapCache(); /* F-10: 全体再描画を伴う確定操作ではスナップ枠キャッシュを捨てる（ドラッグ中の LIGHT 描画では捨てない） */
   stage.innerHTML="";
   const W=Math.max(2400,...state.boards.map(b=>b.x+b.w+200)),H=Math.max(1800,...state.boards.map(b=>b.y+b.h+200));
   stage.setAttribute("width",W);stage.setAttribute("height",H);
@@ -12922,11 +12931,18 @@ applyRenderQuality();
 /* ============ 不具合報告（IMP-39：バージョンを自動で含む報告文を作る。オフラインのため送信は購入先の連絡手段で行う） ============ */
 function openBugReport(){const d=$("bugDlg");if(!d)return;const info=$("bugInfo");if(info)info.textContent="バージョン："+APP_VERSION+"\n端末："+(currentDevice?(currentDevice.effective||currentDevice.type)+"／"+(currentDevice.os||"OS不明"):"不明")+"\nブラウザ："+(navigator.userAgent||"不明");d.showModal();}
 function copyBugReport(){const ta=$("bugText"),info=$("bugInfo");const txt="【カーヴェリア不具合報告】\n"+(info?info.textContent:"バージョン："+APP_VERSION)+"\n内容：\n"+(ta?ta.value:"");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast("報告文をコピーしました。購入先の連絡手段でお送りください"),()=>toast("コピーできませんでした。内容を選択して手動でコピーしてください"));else toast("このブラウザではコピー機能が使えません。内容を選択して手動でコピーしてください");}
+/* F-10: ドラッグ中のプレビュー反映はフレーム単位に集約する。従来は pointermove イベント毎に DOM 同期＋選択表示の再構築＋ステータス更新まで同期実行しており、イベント頻度が表示フレームを超える端末では同じ内容の再描画が1フレームに何度も走り、図形生成中の固まりの一因になっていた。座標などのデータ更新は呼び出し側で従来どおり即時に行われ、ここでは「見た目への反映」だけを1フレーム1回にまとめる（確定時は pointerup 側が全体再描画する） */
+let _lightQ=null,_lightRaf=0;
 function lightRender(objs){if(renderQuality.drag==="high"){ /* 高品質：ドラッグ中も全体を描く。ただしイベント毎ではなく1フレーム1回までに間引く（ピンチ／パンの軽量プレビュー経路はこの関数を通らないため、そちらの滑らかさには影響しない） */
     if(!_rqHiRaf)_rqHiRaf=requestAnimationFrame(()=>{_rqHiRaf=0;renderAll();});return;}
-  let ok=true;(objs||[]).forEach(o=>{if(o&&!syncObjEl(o))ok=false;});
+  if(!_lightQ)_lightQ=new Set();
+  (objs||[]).forEach(o=>{if(o)_lightQ.add(o);});
+  if(!_lightRaf)_lightRaf=requestAnimationFrame(_flushLight);}
+function _flushLight(){_lightRaf=0;const q=_lightQ;_lightQ=null;if(!q||!q.size)return;
+  let ok=true;q.forEach(o=>{if(o&&state.objects.indexOf(o)>=0&&!syncObjEl(o))ok=false;});
   if(!ok){renderAll();return;}
   renderSelection();updateStatus();}
+function _cancelLight(){if(_lightRaf){cancelAnimationFrame(_lightRaf);_lightRaf=0;}_lightQ=null;}
 function renderTextEl(o,g,common){
   const fs=o.fontSize||36,lh=fs*(o.leading||1.2);
   if(o.vertical){const lines=(o.text||"テキスト").split("\n");let maxLen=1;
@@ -13169,7 +13185,7 @@ vp.addEventListener("pointermove",e=>{
     const raw=freeDraft._raw;const _sp=RQ_STROKE[renderQuality.stroke]||RQ_STROKE.standard;const minScr=freeDraft.type==="brush"?_sp.brush:_sp.pencil;const minD=minScr/state.zoom; /* 描画設定「ストロークプレビューの細かさ」で取り込み間隔が変わる */
     const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
     let added=false;
-    const _vr=vp.getBoundingClientRect();const _conv=ev=>({x:(ev.clientX-_vr.left-state.pan.x)/state.zoom,y:(ev.clientY-_vr.top-state.pan.y)/state.zoom});
+    const _vr=vpRect();const _conv=ev=>({x:(ev.clientX-_vr.left-state.pan.x)/state.zoom,y:(ev.clientY-_vr.top-state.pan.y)/state.zoom});
     evs.forEach(ev=>{const q=_conv(ev);const last=raw[raw.length-1];if(!last||Math.hypot(q.x-last.x,q.y-last.y)>minD){let pv=(typeof ev.pressure==="number"&&ev.pressure>0)?ev.pressure:undefined;
       if(pv!==undefined&&last&&typeof last.p==="number")pv=last.p+(pv-last.p)*0.45; // A3: 筆圧にも平滑化をかけ、太さの段差・スパイクを消す
       raw.push({x:q.x,y:q.y,p:pv});added=true;}});
@@ -13553,7 +13569,7 @@ function askText(def,cb,title){_textCb=cb;$("textDlgInput").value=def||""; /* BH
 let guideDrag=null;
 $("rulerTop").addEventListener("pointerdown",e=>{guideDrag={axis:"y"};state.guidesVisible=true;const p=toSVG2(e);state.guides.push({axis:"y",pos:p.y});renderAll();});
 $("rulerLeft").addEventListener("pointerdown",e=>{guideDrag={axis:"x"};state.guidesVisible=true;const p=toSVG2(e);state.guides.push({axis:"x",pos:p.x});renderAll();});
-function toSVG2(e){const r=vp.getBoundingClientRect();return{x:(e.clientX-r.left-state.pan.x)/state.zoom,y:(e.clientY-r.top-state.pan.y)/state.zoom};}
+function toSVG2(e){const r=vpRect();return{x:(e.clientX-r.left-state.pan.x)/state.zoom,y:(e.clientY-r.top-state.pan.y)/state.zoom};}
 window.addEventListener("pointermove",e=>{if(guideDrag){const p=toSVG2(e);const g=state.guides[state.guides.length-1];if(g)g.pos=guideDrag.axis==="x"?p.x:p.y;renderAll();}});
 window.addEventListener("pointerup",()=>{if(guideDrag){guideDrag=null;pushHistory();}});
 
@@ -13815,9 +13831,11 @@ function clearSelection(){state.selected=[];renderAll();}
 function updateCtxBar(){const bar=$("ctxBar");if(!bar)return;const wasShown=bar.classList.contains("show");bar.classList.toggle("show",state.selected.length>0);if(!wasShown&&state.selected.length>0)bar.scrollLeft=0; /* BH-M5: 表示開始時はスクロール位置を先頭に戻す */const c=$("ctxCount");if(c){const _so2=selObjs();const _g2=(_so2.length>=2&&_so2[0].group&&_so2.every(o=>o.group===_so2[0].group));c.textContent=_g2?("グループ（"+_so2.length+"個）選択中"):(state.selected.length+"個 選択中");}document.body.classList.toggle("sel-active",state.selected.length>0);document.body.classList.toggle("dragging",typeof drag!=="undefined"&&!!drag);}
 function openCtxMore(){openTab("layers");document.body.classList.toggle("panel-open",$("panel").classList.contains("open"));syncFabLabel();}
 /* ===== AUTOSAVE（下書きはこの端末のブラウザ内にのみ保存） ===== */
-const DRAFT_KEY="vectorKobo.draft.v1";let _draftTimer=null;
-function saveDraftSoon(){clearTimeout(_draftTimer);_draftTimer=setTimeout(saveDraft,700);}
-function stripHistForDraft(data){if(!data)return blankDocData();const c=JSON.parse(JSON.stringify(data));c.history=[];c.hIndex=-1;return c;}
+const DRAFT_KEY="vectorKobo.draft.v1";let _draftTimer=null,_draftDefer=0;
+function saveDraftSoon(){clearTimeout(_draftTimer);_draftTimer=setTimeout(()=>{ /* F-10: 自動保存（全文書のシリアライズ＋localStorage への同期書き込み）がドラッグ／ピンチの最中に発火すると、図形を生成している途中で画面が固まって見えた。操作中は保存を後ろへずらし、指を離してから保存する。ページを離れる直前の保存は visibilitychange／pagehide が saveDraft を直接呼ぶため、ずらしても下書きは失われない */
+  if((typeof drag!=="undefined"&&drag)||(typeof _pinch!=="undefined"&&_pinch)||(typeof _pinchCand!=="undefined"&&_pinchCand)){if(_draftDefer<20){_draftDefer++;saveDraftSoon();return;}}
+  _draftDefer=0;saveDraft();},700);}
+function stripHistForDraft(data){if(!data)return blankDocData();const c=Object.assign({},data);c.history=[];c.hIndex=-1;return c;} /* F-10: 呼び出し側（saveDraft）は直後に JSON 化するだけで中身を変更しないため、履歴を落とすだけなら浅いコピーで足りる。従来の深い複製は自動保存のたびに全文書をもう1往復させていた */
 let _emgAt=0;
 let _emgHoldUntil=0; // B2: 下書きを破棄しても、緊急バックアップはしばらく（10分）上書きしない
 function rotateEmergency(str){const now=Date.now();if(now<_emgHoldUntil)return;if(now-_emgAt<60000)return;_emgAt=now;try{const e1=localStorage.getItem("vectorKobo.emg.1");if(e1)localStorage.setItem("vectorKobo.emg.2",e1);const e0=localStorage.getItem("vectorKobo.emg.0");if(e0)localStorage.setItem("vectorKobo.emg.1",e0);localStorage.setItem("vectorKobo.emg.0",str);}catch(e){}}
@@ -13868,7 +13886,7 @@ function blankDocData(){return{boards:[{id:"b1",name:"アートボード 1",x:80
   out.activeBoard=(out.boards.find(b=>b.id===out.activeBoard)||out.boards[0]).id;
   out.activeLayer=(out.layers.find(l=>l.id===out.activeLayer)||out.layers[0]).id;
   return out;}
-function captureDocData(){return JSON.parse(JSON.stringify({boards:state.boards,activeBoard:state.activeBoard,layers:state.layers,activeLayer:state.activeLayer,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,laserAssist:state.laserAssist,zoom:state.zoom,pan:state.pan,grid:state.grid,outline:state.outline,snap:state.snap,gradStops:state.gradStops,history:state.history,hIndex:state.hIndex,colorMode:state.colorMode,spotColors:state.spotColors,bleedMm:state.bleedMm,cropMarks:state.cropMarks,styles:state.styles}));}
+function captureDocData(){const c=JSON.parse(JSON.stringify({boards:state.boards,activeBoard:state.activeBoard,layers:state.layers,activeLayer:state.activeLayer,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,laserAssist:state.laserAssist,zoom:state.zoom,pan:state.pan,grid:state.grid,outline:state.outline,snap:state.snap,gradStops:state.gradStops,colorMode:state.colorMode,spotColors:state.spotColors,bleedMm:state.bleedMm,cropMarks:state.cropMarks,styles:state.styles}));c.history=state.history.slice();c.hIndex=state.hIndex;return c;} /* F-10: 履歴は不変な文字列の配列なので浅いコピーで足りる。従来は自動保存・タブ切替のたびに履歴スナップショット（最大で数MB分）を JSON 往復で丸ごと複製しており、図形が増えるほど保存処理が重くなっていた。pushHistory は常に新しい配列へ差し替えてから変更するので、コピー済みの配列が後から書き換わることはない */
 function bumpUid(objs){(objs||[]).forEach(o=>{const m=/^o(\d+)$/.exec((o&&o.id)||"");if(m)uid=Math.max(uid,parseInt(m[1],10)+1);});}
 function applyDocData(raw){const d=normalizeDocData(raw);if(d._removed)setTimeout(()=>toast("壊れたデータ "+d._removed+" 件を除いて開きました"),50);
   state.boards=d.boards;state.activeBoard=d.activeBoard;state.layers=d.layers;state.activeLayer=d.activeLayer;state.objects=d.objects;state.guides=d.guides;
