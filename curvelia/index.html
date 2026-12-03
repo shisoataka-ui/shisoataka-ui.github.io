@@ -227,6 +227,12 @@ body.is-phone .lic-long{display:none}
 .toast{position:fixed;left:50%;top:calc(80px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%) translateY(-10px);background:#111827;color:#fff;padding:14px 42px 14px 18px;border-radius:20px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.3);width:max-content;max-width:min(94vw,540px);text-align:left}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:none}
 .perf-note{font-size:11px;color:var(--mut);line-height:1.7}
+/* J-03: 要約＋ツールチップ化。title を持つ説明文はホバー（PC）／長押し（タッチ）で詳細が出る */
+.perf-note[title],.help[title],.hint[title],.pc-hint[title],.touch-hint-text[title],p[title]{cursor:help}
+.perf-note[title]::after,.help[title]::after,.hint[title]::after{content:" ⓘ";font-size:10px;color:var(--mut);opacity:.75}
+#longTip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;background:#1f2937;color:#f9fafb;font-size:13px;line-height:1.8;padding:12px 14px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none;max-height:45vh;overflow:auto}
+#longTip.show{display:block}
+#longTip .lt-close{float:right;background:transparent;border:0;color:#f9fafb;font-size:16px;line-height:1;padding:2px 4px;cursor:pointer}
 /* ===== Level (入門/標準/プロ) ===== */
 body.level-beginner [data-adv]{display:none!important}
 body.level-beginner [data-badv]{display:none!important} /* BH-L10: 入門モードでは基本ツールのみに絞る（標準・プロは全ツール表示） */
@@ -919,7 +925,7 @@ body.tb-h .toolbar .tgroup{display:none}
         </div>
         <div class="row" id="polySelRow" hidden><label class="small" style="font-weight:700">多角形の辺の数（選択中の多角形に適用） <span style="display:inline-flex;gap:4px;align-items:center"><button type="button" class="icon-btn" onclick="stepPolySidesSel(-1)" aria-label="辺の数を減らす">−</button><input type="number" id="polySidesSel" value="6" min="3" max="12" step="1" style="width:60px"><button type="button" class="icon-btn" onclick="stepPolySidesSel(1)" aria-label="辺の数を増やす">＋</button></span></label><span class="small" style="color:var(--mut)">中心と大きさはそのまま、形だけが変わります</span></div>
         <div class="row"><label class="small">数値の単位 <select id="tUnit" aria-label="位置と大きさの単位"><option value="px">px</option><option value="mm">mm（実寸）</option></select></label><label class="small"><input type="checkbox" id="tLock"> 縦横比を固定（幅と高さを連動）</label><span class="small" id="tSizeInfo" style="color:var(--mut)"></span></div>
-        <p class="perf-note">幅・高さは数値指定できます。「50mm」「120px」のような単位付きや、「25.4*2」のような計算式も使えます（単位なしは上の単位で解釈）。mmはレーザー加工などの実寸指定用で、96dpi換算（1mm＝約3.78px）で正確に反映されます。図形を描いた直後も、ここでサイズを決められます。多角形を選ぶと、すぐ上に「多角形の辺の数」（3〜12）が出て、その場で角の数を変えられます（描く前の既定値は「ブラシ・図形の細かい設定」の「多角形の辺」でも指定できます）。</p>
+        <p class="perf-note" title="幅・高さは数値指定できます。「50mm」「120px」のような単位付きや、「25.4*2」のような計算式も使えます（単位なしは上の単位で解釈）。mmはレーザー加工などの実寸指定用で、96dpi換算（1mm＝約3.78px）で正確に反映されます。図形を描いた直後も、ここでサイズを決められます。多角形を選ぶと、すぐ上に「多角形の辺の数」（3〜12）が出て、その場で角の数を変えられます（描く前の既定値は「ブラシ・図形の細かい設定」の「多角形の辺」でも指定できます）。">幅・高さは「50mm」のような単位付きや計算式でも入力できます。多角形を選ぶと辺の数も変えられます。</p>
         <div class="grid3" style="margin-top:6px">
           <button onclick="transformSel('flipH')">左右反転</button><button onclick="transformSel('flipV')">上下反転</button><button onclick="transformSel('rot90')">90°回転</button>
           <button onclick="transformSel('rot-90')">-90°回転</button><button onclick="transformSel('big')">1.2倍</button><button onclick="transformSel('small')">0.8倍</button>
@@ -983,11 +989,11 @@ body.tb-h .toolbar .tgroup{display:none}
             <label class="small">影の濃さ <input type="range" id="fxShadowOp" min="0" max="100" value="35"></label>
           </div>
           <div class="row"><button class="btn" onclick="fxClear()">効果を外す</button><span style="font-size:12px;color:var(--mut)" id="fxState">選択中のオブジェクトに効果はありません</span></div>
-          <p class="perf-note">SVGフィルタ（feGaussianBlur／feDropShadow）として描画・保存・書き出しされます。数値を変えると選択中のオブジェクトへすぐ反映されます。</p>
+          <p class="perf-note" title="SVGフィルタ（feGaussianBlur／feDropShadow）として描画・保存・書き出しされます。数値を変えると選択中のオブジェクトへすぐ反映されます。">効果はSVGフィルタとして保存・書き出しされ、数値はすぐ反映されます。</p>
         </div>
         <div class="pro-sec" id="maskSec">
           <h4>🎭 不透明マスク</h4>
-          <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">マスク側の図形の<b>明暗</b>で透明度が決まります（白い部分＝見える／黒い部分＝透明／灰色＝半透明）。対象のオブジェクトと、マスクにしたい図形を両方選んでから押してください（最後に選んだ＝最前面の図形がマスクになります）。</p>
+          <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="マスク側の図形の明暗で透明度が決まります（白い部分＝見える／黒い部分＝透明／灰色＝半透明）。対象のオブジェクトと、マスクにしたい図形を両方選んでから押してください（最後に選んだ＝最前面の図形がマスクになります）。">マスク側の図形の<b>明暗</b>で透明度が決まります（白＝見える／黒＝透明）。対象とマスクにしたい図形を両方選んでから押してください。</p>
           <div class="grid2">
             <button onclick="maskFromSelection()">選択中の最前面をマスクにする</button>
             <button onclick="maskGradientCreate()">黒→白グラデーションのマスクを作る</button>
@@ -995,26 +1001,26 @@ body.tb-h .toolbar .tgroup{display:none}
             <button onclick="maskRemove()">マスクを完全に削除</button>
           </div>
           <div class="row"><label class="small"><input type="checkbox" id="maskInvert" onchange="maskSetOpt('invert',this.checked)"> マスクを反転</label><label class="small"><input type="checkbox" id="maskEnabled" checked onchange="maskSetOpt('enabled',this.checked)"> マスク有効</label><span style="font-size:12px;color:var(--mut)" id="maskState">マスクなし</span></div>
-          <p class="perf-note">SVGの &lt;mask&gt;（輝度マスク）として描画・保存・書き出しされます。マスクにした図形はオブジェクト一覧からは消え、マスクの中に保持されます（解除すると図形として戻ります）。</p>
+          <p class="perf-note" title="SVGの mask（輝度マスク）として描画・保存・書き出しされます。マスクにした図形はオブジェクト一覧からは消え、マスクの中に保持されます（解除すると図形として戻ります）。">マスクはSVGの輝度マスクとして保存・書き出しされます（解除すると図形に戻ります）。</p>
         </div>
         <div class="pro-sec" id="meshSec">
           <h4>🕸 グラデーションメッシュ</h4>
           <div class="row"><label class="small">行 <input type="number" id="meshRows" value="3" min="1" max="8" style="width:56px"></label><label class="small">列 <input type="number" id="meshCols" value="3" min="1" max="8" style="width:56px"></label><button class="btn" onclick="meshCreate()">選択中の図形をメッシュ化</button></div>
           <div id="meshEditor"><span style="font-size:12px;color:var(--mut)">メッシュを選ぶと、格子の点ごとの色をここで編集できます</span></div>
           <div class="row"><button class="btn" onclick="meshResample()">行・列の数を変更（色は補間）</button><button class="btn" onclick="meshToPath()">通常のパスに変換（見た目を固定）</button></div>
-          <p class="perf-note">格子の各パッチを細かく分割し、点の色を双線形補間して描く方式で再現します（SVGにメッシュの標準表現がないため）。保存・再編集でき、PNG／PDF等の書き出しでも見た目が再現されます。格子の点は「アンカー編集」ツールでドラッグして動かせます。</p>
+          <p class="perf-note" title="格子の各パッチを細かく分割し、点の色を双線形補間して描く方式で再現します（SVGにメッシュの標準表現がないため）。保存・再編集でき、PNG／PDF等の書き出しでも見た目が再現されます。格子の点は「アンカー編集」ツールでドラッグして動かせます。">メッシュは補間したパッチの集まりとして描かれ、保存・書き出しでも見た目が再現されます。格子の点は「アンカー編集」で動かせます。</p>
         </div>
         <div class="pro-sec" id="symSec">
           <h4>🔣 シンボル</h4>
           <div class="row"><button class="btn" onclick="symbolRegister()">選択中をシンボルに登録</button><button class="btn" onclick="symbolExpand()">選択中のインスタンスを展開（通常の図形に戻す）</button></div>
           <div id="symbolList"><span style="font-size:12px;color:var(--mut)">登録されたシンボルはまだありません</span></div>
-          <p class="perf-note">シンボル（元オブジェクト）を編集すると、配置したインスタンスすべてに反映されます。シンボルとインスタンスの関係は保存・再読み込みでも保たれます。元のオブジェクトを削除した場合は、登録時のコピーで表示が続きます。</p>
+          <p class="perf-note" title="シンボル（元オブジェクト）を編集すると、配置したインスタンスすべてに反映されます。シンボルとインスタンスの関係は保存・再読み込みでも保たれます。元のオブジェクトを削除した場合は、登録時のコピーで表示が続きます。">シンボルを編集すると、配置したインスタンスすべてに反映されます。</p>
         </div>
         <div class="pro-sec" id="widthSec">
           <h4>∿ 可変線幅（幅のポイント）</h4>
           <div id="widthPtList"><span style="font-size:12px;color:var(--mut)">パスを選ぶと幅のポイントがここに出ます</span></div>
           <div class="row"><button class="btn" onclick="widthAddMid()">中間にポイントを追加</button><button class="btn" onclick="widthClear()">可変線幅を解除（通常の線に戻す）</button></div>
-          <p class="perf-note">「線幅」ツールでパスをクリックすると、その位置に幅のポイントが付きます。ポイントはキャンバス上でドラッグ（幅の調整）／ダブルクリック（削除）でき、ここでも数値で調整できます。描画と書き出しでは、線の輪郭（アウトライン）として出力されます。</p>
+          <p class="perf-note" title="「線幅」ツールでパスをクリックすると、その位置に幅のポイントが付きます。ポイントはキャンバス上でドラッグ（幅の調整）／ダブルクリック（削除）でき、ここでも数値で調整できます。描画と書き出しでは、線の輪郭（アウトライン）として出力されます。">「線幅」ツールでパスをクリックすると幅のポイントが付き、ドラッグで調整／ダブルクリックで削除できます。</p>
         </div>
         <div class="pro-sec" id="lpSec">
           <h4>🪣 ライブペイント</h4>
@@ -1024,16 +1030,16 @@ body.tb-h .toolbar .tgroup{display:none}
 
         <h3>🎨 スウォッチ（色見本）</h3>
         <div class="swatches" id="swatches"></div>
-        <div class="row"><span class="pc-hint" style="font-size:12px;color:var(--mut)">クリック＝塗り / Alt+クリック＝線の色</span><span class="touch-hint-text" style="font-size:12px;color:var(--mut)">タップ＝塗り / 長押し＝線の色</span><button class="btn" onclick="addCurrentToSwatches()">現在の色を追加</button></div>
-        <p class="perf-note">✂ マークの2色はローランド（VersaWorks）用のカット特色（CutContour＝カット線／PerfCutContour＝ミシン目カット線）です。色としてではなく特色そのものが付きます。線に付けたいときは Alt+クリック（タッチでは長押し）してください。</p>
+        <div class="row"><span class="pc-hint" style="font-size:12px;color:var(--mut)">クリック＝塗り / Alt+クリック＝線の色（✂のローランド特色はクリック＝線のみ）</span><span class="touch-hint-text" style="font-size:12px;color:var(--mut)">タップ＝塗り / 長押し＝線の色（✂のローランド特色はタップ＝線のみ）</span><button class="btn" onclick="addCurrentToSwatches()">現在の色を追加</button></div>
+        <p class="perf-note" title="✂ マークの2色はローランド（VersaWorks）用のカット特色（CutContour＝カット線／PerfCutContour＝ミシン目カット線）です。色としてではなく特色そのものが線に付きます。ローランド特色はカット・加工用の線専用のため、塗りには適用できません。">✂ の2色はローランド用カット特色です。クリック／タップで<b>線</b>に付きます（塗りには付きません）。</p>
 
         <h3>🖨 ローランド（VersaWorks）用</h3>
         <div class="swatches" id="rolandSwatches"></div>
-        <p class="perf-note">ローランド（VersaWorks）が<b>名前で認識する特色</b>です。クリック＝選択中のオブジェクトの塗りに特色として適用／Alt+クリック＝線に適用します。PDF書き出しでは名前そのまま分離色（Separation）として出力されます（名前が機械認識の鍵なので表記は変更していません）。カットラインの色（CutContour／PerfCutContour）の切り替えは、すぐ下の「カットラインを付ける」でも、「印刷・互換」タブ上部でも行えます。</p>
+        <p class="perf-note" title="ローランド（VersaWorks）が名前で認識する特色です。クリックで選択中のオブジェクトの線に特色として適用します（ローランド特色はカット・加工用なので線専用です）。PDF書き出しでは名前そのまま分離色（Separation）として出力されます。カットラインの色（CutContour／PerfCutContour）の切り替えは、すぐ下の「カットラインを付ける」でも、「印刷・互換」タブ上部でも行えます。">ローランドが<b>名前で認識する特色</b>です。クリック＝<b>線に適用</b>（塗りには適用できません）。特色名は機械認識の鍵なので変更できません。</p>
         <div class="cutline-hub" id="cutlineHubProps">
           <h4>✂ カットライン（切り取り線）を付ける（ローランド用）</h4>
-          <p class="pc-hint">図形を選んでから「カットラインを作成」を押すと、選択中の図形すべてに切り取り線が専用レイヤーに作られます（複数選択は Shift+クリック／範囲ドラッグ／なげなわ）。開いたパス（線・円弧など）は白フチを付けられないため、その形のままの切り取り線になります。カット線の種類は下で選べます。</p>
-          <p class="touch-hint-text">図形を選んでから「カットラインを作成」をタップすると、選択中の図形すべてに切り取り線が専用レイヤーに作られます（複数選択は範囲ドラッグ／なげなわ）。開いたパス（線・円弧など）は白フチを付けられないため、その形のままの切り取り線になります。カット線の種類は下で選べます。</p>
+          <p class="pc-hint" title="図形を選んでから「カットラインを作成」を押すと、選択中の図形すべてに切り取り線が専用レイヤーに作られます（複数選択は Shift+クリック／範囲ドラッグ／なげなわ）。開いたパス（線・円弧など）は白フチを付けられないため、その形のままの切り取り線になります。カット線の種類は下で選べます。">図形を選んで「カットラインを作成」を押すと、切り取り線が専用レイヤーに作られます。カット線の種類は下で選べます。</p>
+          <p class="touch-hint-text" title="図形を選んでから「カットラインを作成」をタップすると、選択中の図形すべてに切り取り線が専用レイヤーに作られます（複数選択は範囲ドラッグ／なげなわ）。開いたパス（線・円弧など）は白フチを付けられないため、その形のままの切り取り線になります。カット線の種類は下で選べます。">図形を選んで「カットラインを作成」をタップすると、切り取り線が専用レイヤーに作られます。カット線の種類は下で選べます。</p>
           <div class="row"><label class="small">カット線の種類（ローランド（VersaWorks）用） <select id="cutSpotSelProps" onchange="setCutSpot(this.value)"><option value="CutContour">CutContour（通常カット）</option><option value="PerfCutContour">PerfCutContour（ミシン目カット）</option></select></label></div>
           <div class="grid2"><button onclick="createCutline()">✂ カットラインを作成</button><button onclick="applyCutlineToSel()">選んだ図形をカットラインにする</button></div>
           <button class="wide-btn" onclick="openTab('print')">特色・印刷の設定を開く</button>
@@ -1056,7 +1062,7 @@ body.tb-h .toolbar .tgroup{display:none}
         </div>
         <!-- FB7-F05: アウトライン化は入門モードでも使えるようにする（フォント読み込みだけは従来どおり上級者向けに残す）。フォント未読み込みでも表示フォントのトレース方式で実行できる -->
         <div class="row"><button class="btn" onclick="outlineTextWithFontAsk()" style="flex:1">文字をアウトライン化</button></div>
-        <p class="perf-note">フォントファイル（TTF/OTF）を読み込むと、そのフォントの字形そのままでアウトライン化できます。読み込まなくても、画面に表示されているフォントの形をトレースしてアウトライン化できます（フォントファイル不要・輪郭は近似になります）。フォントの利用条件は各フォントのライセンスに従ってください。</p>
+        <p class="perf-note" title="フォントファイル（TTF/OTF）を読み込むと、そのフォントの字形そのままでアウトライン化できます。読み込まなくても、画面に表示されているフォントの形をトレースしてアウトライン化できます（フォントファイル不要・輪郭は近似になります）。フォントの利用条件は各フォントのライセンスに従ってください。">フォントファイルを読み込むと、その字形そのままでアウトライン化できます（未読み込みでも画面表示の形をトレースできます）。</p>
 
         <h3>🖌 ブラシ・図形の細かい設定</h3>
         <div class="grid2">
@@ -1071,14 +1077,14 @@ body.tb-h .toolbar .tgroup{display:none}
         </div>
 
         <h3>🎛 グラフィックスタイル（見た目を保存して再利用）</h3>
-        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">選択中のオブジェクトの塗り・線・影などを名前を付けて保存し、他のオブジェクトにワンクリックで適用できます。</p>
+        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="選択中のオブジェクトの塗り・線・影などを名前を付けて保存し、他のオブジェクトにワンクリックで適用できます。">選択中の見た目を名前を付けて保存し、他のオブジェクトに適用できます。</p>
         <div class="row"><input type="text" id="styleName" placeholder="スタイル名" style="flex:1"><button class="btn" onclick="saveStyleFromSel()">選択中の見た目を保存</button></div>
         <div id="styleList"><span style="font-size:12px;color:var(--mut)">まだ保存されたスタイルはありません</span></div>
       </div>
 
       <!-- LAYERS -->
       <div class="tabpage" id="tab-layers">
-        <div class="hint">レイヤーは「透明なシート」の重なりです。上のレイヤーほど手前に表示されます。👁で表示/非表示、🔒でロック、名前はダブルクリック感覚で直接書き換えられます。</div>
+        <div class="hint" title="レイヤーは「透明なシート」の重なりです。上のレイヤーほど手前に表示されます。👁で表示/非表示、🔒でロック、名前はダブルクリック感覚で直接書き換えられます。">レイヤーは「透明なシート」の重なりで、上のレイヤーほど手前に表示されます。</div>
         <div class="row"><button class="btn primary" onclick="addLayer()">＋ レイヤー追加</button><button class="btn" onclick="deleteLayer()">レイヤー削除</button></div>
         <div id="layerList"></div>
         <h3>選択中のオブジェクト</h3>
@@ -1143,7 +1149,7 @@ body.tb-h .toolbar .tgroup{display:none}
           <button onclick="applyWarp('fish')">魚眼（ふくらみ）</button>
         </div>
         <h3>🖼 画像トレース（写真・画像をパスに変換）</h3>
-        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">配置した画像を選んで実行すると、明暗や色の領域をパス化します。簡易モード（ImageTracerJS）と高品質モード（VTracer／WebAssembly・滑らかな曲線）が選べます。ロゴの線画化やステッカーの下絵に。</p>
+        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="配置した画像を選んで実行すると、明暗や色の領域をパス化します。簡易モード（ImageTracerJS）と高品質モード（VTracer／WebAssembly・滑らかな曲線）が選べます。ロゴの線画化やステッカーの下絵に。">配置した画像を選んで実行すると、明暗や色の領域をパス化します（簡易／高品質モードあり）。</p>
         <div class="row"><button class="btn" onclick="openTraceDialog()" style="flex:1">選択中の画像をトレース</button></div>
       </div>
 
@@ -1164,7 +1170,7 @@ body.tb-h .toolbar .tgroup{display:none}
       
         <h3>🖼 アートボード（作品の用紙）</h3>
         <div id="boardList"></div>
-        <p class="perf-note">キャンバスでは「アートボード」ツールで、ボードの辺・角をドラッグして直接サイズ変更できます（Shiftで縦横比固定、他のボードの端・中心にスナップします）。正確な大きさにしたいときは、下の数値欄で位置（X/Y）と幅・高さを入力してください。ドラッグで変えると数値欄も連動し、数値で変えるとボードも即座に変わります。</p>
+        <p class="perf-note" title="キャンバスでは「アートボード」ツールで、ボードの辺・角をドラッグして直接サイズ変更できます（Shiftで縦横比固定、他のボードの端・中心にスナップします）。正確な大きさにしたいときは、下の数値欄で位置（X/Y）と幅・高さを入力してください。ドラッグで変えると数値欄も連動し、数値で変えるとボードも即座に変わります。">ボードは「アートボード」ツールでドラッグして大きさを変えられます。正確な大きさは下の数値欄で指定してください。</p>
         <div class="row"><label class="small">単位 <select id="abUnit"><option value="mm" selected>mm（実寸）</option><option value="px">px</option></select></label><label class="small"><input type="checkbox" id="abLock"> 縦横比を固定</label></div>
         <div class="grid2">
           <label class="small">X（位置） <input type="text" data-num inputmode="decimal" id="abX" aria-label="アートボードのX位置"></label>
@@ -1175,7 +1181,7 @@ body.tb-h .toolbar .tgroup{display:none}
         <p class="perf-note" id="abSizeInfo" style="font-weight:700;color:var(--ink);margin:2px 0 6px"></p>
         <div class="row"><span class="small">幅</span><button class="btn" onclick="abStep('w',-1,event)">−</button><button class="btn" onclick="abStep('w',1,event)">＋</button><span class="small">高さ</span><button class="btn" onclick="abStep('h',-1,event)">−</button><button class="btn" onclick="abStep('h',1,event)">＋</button><span class="small">微調整（Shiftで10単位）</span></div>
         <div class="row"><button class="btn primary" onclick="resizeArtboard()" style="flex:1">この数値で変更</button></div>
-        <p class="perf-note">各欄は <b>Enterを押すか、欄を離れた時点でそのまま反映</b>されます（上のボタンでも変更できます）。数値は「210mm」「1080px」のように単位付きでも、「100+20」のような計算式でも入力できます（単位なしは上の単位設定で解釈します）。幅・高さに0以下や数値でない値を入れると、元の値に戻してお知らせします。数値で変更した場合も「元に戻す（Undo）」で戻せます。対象は選択中のアートボードです。</p>
+        <p class="perf-note" title="各欄は Enterを押すか、欄を離れた時点でそのまま反映されます（上のボタンでも変更できます）。数値は「210mm」「1080px」のように単位付きでも、「100+20」のような計算式でも入力できます（単位なしは上の単位設定で解釈します）。幅・高さに0以下や数値でない値を入れると、元の値に戻してお知らせします。数値で変更した場合も「元に戻す（Undo）」で戻せます。対象は選択中のアートボードです。">各欄は<b>Enterか、欄を離れた時点で反映</b>されます。単位付き・計算式でも入力できます。</p>
         <h3>📐 現在のボードをプリセットサイズに</h3>
         <div class="grid2">
           <button onclick="resizeActiveBoardTo(595,842)">A4縦</button><button onclick="resizeActiveBoardTo(842,595)">A4横</button>
@@ -1186,9 +1192,9 @@ body.tb-h .toolbar .tgroup{display:none}
         </div>
         <div class="row" style="margin-top:8px"><button class="btn" onclick="addArtboard()">＋ 新規ボード（800×600）</button><select id="abPresetAdd" aria-label="プリセットで新規ボードを追加"><option value="1080x1080">Instagram正方形</option><option value="595x842">A4縦</option><option value="842x595">A4横</option><option value="1920x1080">16:9</option><option value="1240x1748">A4高解像度</option></select><button class="btn" onclick="addArtboardFromPreset()">このサイズで追加</button></div>
         <p class="perf-note" id="exportTarget"></p>
-        <p class="perf-note">書き出し（SVG/PNG/JPG・PDF・EPS）は、選択中のアートボードの範囲が対象です。ボードの外にあるオブジェクトは書き出されません。</p>
+        <p class="perf-note" title="書き出し（SVG/PNG/JPG・PDF・EPS）は、選択中のアートボードの範囲が対象です。ボードの外にあるオブジェクトは書き出されません。">書き出しは選択中のアートボードの範囲が対象です（ボードの外は書き出されません）。</p>
         <h3>🎯 用途プリセット（事故防止）</h3>
-        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">用途を選ぶと、塗り足し・トンボ・解像度などの既定値が自動で正しくなります。レーザーは線の状態チェック、印刷は配置画像の実効dpiチェックも行います。</p>
+        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="用途を選ぶと、塗り足し・トンボ・解像度などの既定値が自動で正しくなります。レーザーは線の状態チェック、印刷は配置画像の実効dpiチェックも行います。">用途を選ぶと、塗り足し・トンボ・解像度などの既定値が自動で設定されます。</p>
         <div class="grid3">
           <button onclick="applyExportPreset('sticker')">ステッカー</button>
           <button onclick="applyExportPreset('laser')">レーザー加工</button>
@@ -1200,20 +1206,20 @@ body.tb-h .toolbar .tgroup{display:none}
         <div class="row"><label class="small">書き出し対象 <select id="expScope"><option value="active">選択中のボード</option><option value="all">全ボード（1ボードずつファイルに分けて書き出し）</option></select></label></div>
         <label class="small" style="margin-top:8px">PNG/JPG/WebP 書き出し倍率 <select id="exportScale"><option value="1">1倍</option><option value="2" selected>2倍</option><option value="3">3倍</option></select></label>
         <div class="row"><label class="small">実寸の幅 <input type="number" id="expMmW" placeholder="mm（空欄=倍率）" style="width:120px"></label><label class="small">解像度 <select id="expDpi"><option value="0">指定なし</option><option value="150">150 dpi</option><option value="300" selected>300 dpi（印刷・レーザー推奨）</option><option value="600">600 dpi</option></select></label></div>
-        <p class="perf-note">実寸（mm）を入れると、SVGはmm単位で正確なサイズに、PNG/JPGは選んだdpiで高解像度に書き出されます。レーザーカッター等で使う場合は「実寸の幅」を指定し、先に「アウトライン化」してからSVGで書き出すのがおすすめです。</p>
+        <p class="perf-note" title="実寸（mm）を入れると、SVGはmm単位で正確なサイズに、PNG/JPGは選んだdpiで高解像度に書き出されます。レーザーカッター等で使う場合は「実寸の幅」を指定し、先に「アウトライン化」してからSVGで書き出すのがおすすめです。">実寸（mm）を入れると、SVGは正確な実寸に、PNG/JPGは選んだdpiで書き出されます。</p>
         <div class="hint">💾 <b>自動保存</b>：作業内容はこの端末のブラウザ内に自動で下書き保存され、次回開いたときに復元できます。正式な保存は「プロジェクト保存（JSON）」を使ってください。</div>
         <h3>📂 開く</h3>
         <div class="grid2"><button onclick="document.getElementById('loadProj').click()">プロジェクトを開く</button><button onclick="document.getElementById('importSvgEdit').click()">SVGを開く（編集可能）</button>
         <button onclick="document.getElementById('importImg').click()">画像を配置</button><button onclick="document.getElementById('importPsd').click()">PSDを開く（合成画像）</button><button onclick="document.getElementById('importDxf').click()">DXFを開く</button><button onclick="loadStarter()">サンプル作品を読み込む</button></div>
         <label class="small" style="margin-top:6px"><input type="checkbox" id="imgOrigSize"> 画像を原寸のまま読み込む（通常は長辺2048pxに縮小して軽くします。印刷用の大きな画像だけONにしてください）</label>
-        <p class="perf-note">読み込むファイルは、取り込み時に <b>Aegis（簡易検査）</b> がチェックし、スクリプトや外部参照などの危険な要素を取り除きます。結果は必ず画面に表示します（端末内で完結する検査で、サーバー側のウイルススキャンではありません）。</p>
+        <p class="perf-note" title="読み込むファイルは、取り込み時に Aegis（簡易検査）がチェックし、スクリプトや外部参照などの危険な要素を取り除きます。結果は必ず画面に表示します（端末内で完結する検査で、サーバー側のウイルススキャンではありません）。">読み込むファイルは取り込み時に <b>Aegis（簡易検査）</b> が危険な要素を取り除きます（端末内で完結する検査です）。</p>
         <h3>📏 定規・ガイド・グリッド</h3>
         <div class="grid2"><button onclick="toggleGrid()">グリッド 切替</button><button onclick="clearGuides()">ガイドを全て消す</button>
         <button onclick="toggleSnap()">スナップ 切替</button><button onclick="toggleOutline()">輪郭だけ表示 切替</button>
         <button onclick="toggleGuidesVisible()">ガイド表示 切替</button><button onclick="toggleGuidesLocked()">ガイドをロック 切替</button>
         <button onclick="addGuide('x')">縦ガイドを追加</button><button onclick="addGuide('y')">横ガイドを追加</button></div>
         <div class="row"><button onclick="toggleLaserAssist()" style="flex:1">レーザー補助表示 切替（切り抜き部分の色付け）<span class="theme-check" data-laser-check="1"></span></button></div>
-        <p style="font-size:12px;color:var(--mut);line-height:1.7">上の定規から下へ、左の定規から右へドラッグするとガイド線を作れます（スマホは定規が無いので「縦／横ガイドを追加」ボタンでボード中央に出し、ドラッグで位置を動かしてください）。ガイドはドラッグで移動、ダブルクリックで削除できます。「ガイドをロック」すると移動・削除できなくなります。ガイドは書き出しには含まれません。スナップONでは他の図形の端・中心とガイド線に吸着します。<br>「レーザー補助表示」をONにすると、閉じた図形の内側（レーザーで切り抜かれる部分）を半透明のオレンジで塗って示します。複合パスの穴や、図形の内側にある独立した図形など「切ると落ちてしまう部分」は赤く警告表示します。用途モードでなくてもいつでもON/OFFでき、これも表示だけの補助なので書き出し（SVG／PDF／レーザー用SVG）には含まれません。</p>
+        <p style="font-size:12px;color:var(--mut);line-height:1.7" title="上の定規から下へ、左の定規から右へドラッグするとガイド線を作れます（スマホは定規が無いので「縦／横ガイドを追加」ボタンでボード中央に出し、ドラッグで位置を動かしてください）。ガイドはドラッグで移動、ダブルクリックで削除できます。「ガイドをロック」すると移動・削除できなくなります。ガイドは書き出しには含まれません。スナップONでは他の図形の端・中心とガイド線に吸着します。「レーザー補助表示」をONにすると、閉じた図形の内側（レーザーで切り抜かれる部分）を半透明のオレンジで塗って示します。複合パスの穴や、図形の内側にある独立した図形など「切ると落ちてしまう部分」は赤く警告表示します。用途モードでなくてもいつでもON/OFFでき、これも表示だけの補助なので書き出し（SVG／PDF／レーザー用SVG）には含まれません。">定規からドラッグでガイドを作れます（スマホは「縦／横ガイドを追加」ボタン）。ガイドは書き出しに含まれません。「レーザー補助表示」は切り抜かれる部分を色で示す、表示だけの補助です。</p>
       </div>
 
       <!-- PRINT / COMPAT -->
@@ -1233,17 +1239,17 @@ body.tb-h .toolbar .tgroup{display:none}
       </div>
       <div class="cutline-hub" id="cutlineHubPrint">
         <h4>✂ カットラインと特色（ローランド（VersaWorks）用）</h4>
-        <p class="pc-hint">図形を選んで「カットラインを作成」を押すと、選択中の図形すべてに切り取り線が専用レイヤーに作られ、下で選んだ特色が付きます。特色は「見た目」タブの「ローランド（VersaWorks）用」からも選んだ図形に付けられます。</p>
-        <p class="touch-hint-text">図形を選んで「カットラインを作成」をタップすると、選択中の図形すべてに切り取り線が専用レイヤーに作られ、下で選んだ特色が付きます。特色は「見た目」タブの「ローランド（VersaWorks）用」からも付けられます。</p>
+        <p class="pc-hint" title="図形を選んで「カットラインを作成」を押すと、選択中の図形すべてに切り取り線が専用レイヤーに作られ、下で選んだ特色が線に付きます。特色は「見た目」タブの「ローランド（VersaWorks）用」からも選んだ図形の線に付けられます。">図形を選んで「カットラインを作成」を押すと、切り取り線が専用レイヤーに作られ、下で選んだ特色が線に付きます。</p>
+        <p class="touch-hint-text" title="図形を選んで「カットラインを作成」をタップすると、選択中の図形すべてに切り取り線が専用レイヤーに作られ、下で選んだ特色が線に付きます。特色は「見た目」タブの「ローランド（VersaWorks）用」からも選んだ図形の線に付けられます。">図形を選んで「カットラインを作成」をタップすると、切り取り線が専用レイヤーに作られ、下で選んだ特色が線に付きます。</p>
         <div class="row"><label class="small">カットラインの色（ローランド（VersaWorks）用） <select id="cutSpotSel" onchange="setCutSpot(this.value)"><option value="CutContour">CutContour（通常カット）</option><option value="PerfCutContour">PerfCutContour（ミシン目カット）</option></select></label></div>
         <div class="grid2"><button onclick="createCutline()">✂ カットラインを作成</button><button onclick="applyCutlineToSel()">選んだ図形をカットラインにする</button></div>
-        <p>カットライン専用レイヤー「カットライン」の線は、選んだ特色で描かれます。PDF書き出しでは特色（Separation）として名前そのまま出力され、ローランド（VersaWorks）がカット線として認識します。</p>
+        <p title="カットライン専用レイヤー「カットライン」の線は、選んだ特色で描かれます。PDF書き出しでは特色（Separation）として名前そのまま出力され、ローランド（VersaWorks）がカット線として認識します。">カットラインの線は選んだ特色で描かれ、PDFでは特色名そのまま出力されます。</p>
       </div>
       
-        <div class="help"><b>印刷・互換</b>：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きのベクターPDF、EPS、.ai（PDF互換）の読み込みと、.ai（PDF互換）の書き出しに対応します。ローランド（VersaWorks）用の特色（CutContour＝カット線など6色）も使えます。</div>
+        <div class="help" title="印刷・互換：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きのベクターPDF、EPS、.ai（PDF互換）の読み込みと、.ai（PDF互換）の書き出しに対応します。ローランド（VersaWorks）用の特色（CutContour＝カット線など6色）も使えます。"><b>印刷・互換</b>：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きPDFやEPS、.aiの読み書きに対応します。</div>
         <h3>🖨 ドキュメントのカラーモード</h3>
         <div class="row"><select id="colorModeSel" style="flex:1"><option value="rgb">RGB（画面・Web向け）</option><option value="cmyk">CMYK（印刷向け）</option></select></div>
-        <p class="perf-note">CMYKモードでは、色をCMYK値で指定・保持し、PDF書き出しがCMYKになります（画面表示はRGB近似です）。SVGはRGB前提の形式のため、CMYK値はデータとして保持しPDFで正確に出力します。</p>
+        <p class="perf-note" title="CMYKモードでは、色をCMYK値で指定・保持し、PDF書き出しがCMYKになります（画面表示はRGB近似です）。SVGはRGB前提の形式のため、CMYK値はデータとして保持しPDFで正確に出力します。">CMYKモードでは色をCMYK値で保持し、PDF書き出しがCMYKになります（画面表示はRGB近似）。</p>
         <h3>🎨 選択中の色をCMYKで指定</h3>
         <div class="row"><span style="font-size:12px;color:var(--mut)" id="cmykNow">オブジェクトを選ぶと現在の色が表示されます</span></div>
         <div class="grid2">
@@ -1254,7 +1260,7 @@ body.tb-h .toolbar .tgroup{display:none}
         </div>
         <div class="row"><button class="btn" onclick="applyCmykToSel()" style="flex:1">このCMYK値を選択中の塗りに設定</button></div>
         <h3>🔖 特色（スポットカラー）</h3>
-        <p class="perf-note">特色は「名前＋代替CMYK値」を登録して保持する方式です（PANTONE等のカラーライブラリ自体はライセンスの関係で搭載していません）。PDF書き出しでは分離色（Separation）として出力されます。ローランド（VersaWorks）用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）は下の「ローランド（VersaWorks）用」に搭載済みです。</p>
+        <p class="perf-note" title="特色は「名前＋代替CMYK値」を登録して保持する方式です（PANTONE等のカラーライブラリ自体はライセンスの関係で搭載していません）。PDF書き出しでは分離色（Separation）として出力されます。ローランド（VersaWorks）用プリセット6色（CutContour／PerfCutContour／RDG_WHITE／RDG_GLOSS／RDG_PRIMER／RDG_MetallicSilver）は下の「ローランド（VersaWorks）用」に搭載済みです。ローランド特色は線専用で、選ぶと「塗りに適用」は使えなくなります。">特色は「名前＋代替CMYK値」で登録して保持します。ローランド用プリセット6色は下に搭載済みです（ローランド特色は線専用）。</p>
         <h3>🖨 ローランド（VersaWorks）用</h3>
         <div id="rolandSpotPreset"></div>
         <div class="grid2">
@@ -1266,8 +1272,8 @@ body.tb-h .toolbar .tgroup{display:none}
           <button class="btn" onclick="registerSpot()">特色を登録</button>
         </div>
         <div id="spotList"></div>
-        <div class="row"><select id="spotAssignSel" style="flex:1"></select></div>
-        <div class="grid3"><button onclick="applySpot('fill')">塗りに適用</button><button onclick="applySpot('stroke')">線に適用</button><button onclick="applySpot(null)">特色を解除</button></div>
+        <div class="row"><select id="spotAssignSel" style="flex:1" onchange="syncSpotFillBtn()"></select></div>
+        <div class="grid3"><button id="spotFillBtn" onclick="applySpot('fill')">塗りに適用</button><button onclick="applySpot('stroke')">線に適用</button><button onclick="applySpot(null)">特色を解除</button></div>
         <h3>◐ オーバープリント</h3>
         <div class="row"><label class="small"><input type="checkbox" id="opOverprint"> 選択中のオブジェクトにオーバープリントを設定（属性として保持し、PDFに反映）</label></div>
         <div id="opWarn"></div>
@@ -1275,10 +1281,10 @@ body.tb-h .toolbar .tgroup{display:none}
         <h3>📐 塗り足し・トンボ（PDF書き出し用）</h3>
         <div class="row"><label class="small">塗り足し <input type="number" id="bleedMm" value="3" min="0" max="10" step="0.5"> mm</label>
         <label class="small"><input type="checkbox" id="cropMarksChk" checked> トンボ（トリムマーク）を付ける</label></div>
-        <p class="perf-note">国内印刷入稿の標準セットは「CMYK＋塗り足し3mm＋トンボ＋フォントのアウトライン化＋画像300dpi目安」です。本アプリのPDFは図形をベクターのまま出力し、文字は既定では高解像度画像として埋め込むため見た目が崩れません。印刷所から「フォントのアウトライン化」を求められる場合は、下の入稿用オプションで文字をベクター（パス）で出力できます。パターンはPDFでは単色近似になります。</p>
+        <p class="perf-note" title="国内印刷入稿の標準セットは「CMYK＋塗り足し3mm＋トンボ＋フォントのアウトライン化＋画像300dpi目安」です。本アプリのPDFは図形をベクターのまま出力し、文字は既定では高解像度画像として埋め込むため見た目が崩れません。印刷所から「フォントのアウトライン化」を求められる場合は、下の入稿用オプションで文字をベクター（パス）で出力できます。パターンはPDFでは単色近似になります。">国内印刷入稿の標準は「CMYK＋塗り足し3mm＋トンボ＋フォントのアウトライン化＋画像300dpi目安」です。</p>
         <h3>🔤 PDFの文字の扱い（入稿用オプション）</h3>
         <div class="row"><label class="small">PDF書き出しの文字 <select id="pdfTextMode" onchange="savePdfTextMode()"><option value="image">画像として埋め込む（既定：見た目が崩れません）</option><option value="vector">ベクター（アウトライン化したパス）で出力（入稿用）</option></select></label></div>
-        <p class="perf-note">「ベクター」を選ぶと、PDF内の文字が画像ではなく<b>アウトライン化したパス</b>として出力されます（.ai書き出しにも同じ設定が効きます）。フォントファイル（TTF/OTF）を「見た目」タブで読み込んでいる場合はそのフォントの字形そのままのパスになり、読み込んでいない場合は画面表示フォントの形をトレースしたパス（近似）になります。ベクター化できなかった文字は自動で画像埋め込みに戻り、書き出し後に件数をお知らせします。この設定は端末に保存され、次回も使われます。</p>
+        <p class="perf-note" title="「ベクター」を選ぶと、PDF内の文字が画像ではなくアウトライン化したパスとして出力されます（.ai書き出しにも同じ設定が効きます）。フォントファイル（TTF/OTF）を「見た目」タブで読み込んでいる場合はそのフォントの字形そのままのパスになり、読み込んでいない場合は画面表示フォントの形をトレースしたパス（近似）になります。ベクター化できなかった文字は自動で画像埋め込みに戻り、書き出し後に件数をお知らせします。この設定は端末に保存され、次回も使われます。">「ベクター」を選ぶと、PDF内の文字が<b>アウトライン化したパス</b>で出力されます（.ai書き出しにも効きます）。</p>
         <h3>⬇ 印刷用に書き出す</h3>
         <p class="perf-note" id="exportLockNotePrint" hidden style="color:#b45309;font-weight:700">🔒 PDF／EPS／SVG／PNGの書き出しと印刷は、ライセンス登録後に使えます。カーヴェリアはライセンス登録後にのみ使えます（未登録の間は編集・読み込み・保存もできません）。</p>
         <p class="perf-note">実行ボタンは、このタブ最上部の「印刷用に書き出す（ここから実行）」に集約しました。</p>
@@ -1292,9 +1298,9 @@ body.tb-h .toolbar .tgroup{display:none}
           <button onclick="document.getElementById('importPsd').click()">PSDを開く（合成画像）</button>
           <button onclick="document.getElementById('importPdfResave').click()">PDFの情報・再保存（pdf-lib）</button>
         </div>
-        <p class="perf-note">「PDFの情報・再保存（pdf-lib）」は、同梱のpdf-libでPDFを読み直し、ページ数・ページサイズ・タイトル等の情報を表示して、標準形式で保存し直します（既存の自前PDF書き出し＝CMYK・特色・トンボ対応が入稿向けの主経路で、こちらは読み込んだPDFの確認・正規化用です）。</p>
+        <p class="perf-note" title="「PDFの情報・再保存（pdf-lib）」は、同梱のpdf-libでPDFを読み直し、ページ数・ページサイズ・タイトル等の情報を表示して、標準形式で保存し直します（既存の自前PDF書き出し＝CMYK・特色・トンボ対応が入稿向けの主経路で、こちらは読み込んだPDFの確認・正規化用です）。">「PDFの情報・再保存」は読み込んだPDFの確認・正規化用です（入稿向けの主経路は自前のPDF書き出しです）。</p>
         <h3>🏭 加工向け（レーザー・ステッカー）</h3>
-        <p class="perf-note">ものづくり加工で失敗しないための書き出しです。サイズはmm実寸で保証されます（72/96dpiの縮小事故を防ぐため、SVGにはmm単位の幅・高さを明記します）。</p>
+        <p class="perf-note" title="ものづくり加工で失敗しないための書き出しです。サイズはmm実寸で保証されます（72/96dpiの縮小事故を防ぐため、SVGにはmm単位の幅・高さを明記します）。">ものづくり加工向けの書き出しです。サイズはmm実寸で保証されます。</p>
         <div class="grid2">
           <button onclick="runExport('laser')">レーザー用SVG（赤＝カットライン／切り取り線）</button>
           <button onclick="createCutline()">ステッカーのカットライン（切り取り線）を作成</button>
@@ -1303,7 +1309,7 @@ body.tb-h .toolbar .tgroup{display:none}
         </div>
         <p class="perf-note">カットラインの色の選択は、このタブ上部の「カットラインと特色（ローランド（VersaWorks）用）」に集約しました。</p>
         <p class="perf-note">SVG書き出しでも data-spot-stroke 属性に特色名が残ります。</p>
-        <p class="perf-note">レーザー用SVG：塗りは彫刻用に残し、輪郭をカット線（赤・ヘアライン）として書き出します（LightBurn等の色分け取り込みを想定）。カットラインは専用レイヤー「カットライン」に作られ、印刷データとは分離できます。kerf（切り代）補正は「配置・合体」タブのオフセット（±mm換算）で調整してください。</p>
+        <p class="perf-note" title="レーザー用SVG：塗りは彫刻用に残し、輪郭をカット線（赤・ヘアライン）として書き出します（LightBurn等の色分け取り込みを想定）。カットラインは専用レイヤー「カットライン」に作られ、印刷データとは分離できます。kerf（切り代）補正は「配置・合体」タブのオフセット（±mm換算）で調整してください。">レーザー用SVGは、塗りを彫刻用に残し、輪郭をカット線（赤・ヘアライン）として書き出します。</p>
         <h3>📋 Illustratorとの互換表（正直な対応状況）</h3>
         <table class="compat-table">
           <tr><th>項目</th><th>対応</th><th>備考</th></tr>
@@ -1328,7 +1334,7 @@ body.tb-h .toolbar .tgroup{display:none}
       <!-- HISTORY (IMP-37) -->
       <div class="tabpage" id="tab-history">
         <h3>🕘 操作履歴</h3>
-        <p class="perf-note">これまでの操作の一覧です。項目を押すと、その時点の状態へそのまま移動します（下の項目＝新しい操作です。現在より後ろの項目を押せば「やり直し」方向へも進めます）。履歴は<b>最大120ステップ</b>まで保持され、それより古いものは自動で消えます。途中の時点から新しい操作をすると、その時点より後ろの履歴は新しい操作に置き換わります。</p>
+        <p class="perf-note" title="これまでの操作の一覧です。項目を押すと、その時点の状態へそのまま移動します（下の項目＝新しい操作です。現在より後ろの項目を押せば「やり直し」方向へも進めます）。履歴は最大120ステップまで保持され、それより古いものは自動で消えます。途中の時点から新しい操作をすると、その時点より後ろの履歴は新しい操作に置き換わります。">項目を押すと、その時点の状態へ移動します。履歴は<b>最大120ステップ</b>まで保持されます。</p>
         <div class="row"><button class="btn" onclick="undo()">↩ 1つ戻す</button><button class="btn" onclick="redo()">↪ 1つ進める</button><span class="small" id="histCount" style="color:var(--mut)"></span></div>
         <div id="histList" class="hist-list" role="list" aria-label="操作履歴の一覧"></div>
         <p class="perf-note">履歴はドキュメントごとに保持されます（タブを切り替えると、そのドキュメントの履歴が表示されます）。</p>
@@ -1719,7 +1725,7 @@ body.tb-h .toolbar .tgroup{display:none}
         <tr><td>Alt+ドラッグ</td><td>複製しながら移動</td><td></td><td></td></tr>
       </table>
     </div>
-    <p class="touch-only-note"><b>タッチ操作：</b>ツールは画面下（スマホ）または左（タブレット）のバーから選びます。2本指ピンチで拡大・縮小（広げる＝拡大、つまむ＝縮小。ズームツールはありません）、2本指タップで「元に戻す」、3本指タップで「やり直し」ができます。全体に戻すときは下部の倍率表示をタップします。色はタップで塗り、長押しで線の色に付けられます。</p>
+    <p class="touch-only-note"><b>タッチ操作：</b>ツールは画面下（スマホ）または左（タブレット）のバーから選びます。2本指ピンチで拡大・縮小（広げる＝拡大、つまむ＝縮小。ズームツールはありません）、2本指タップで「元に戻す」、3本指タップで「やり直し」ができます。全体に戻すときは下部の倍率表示をタップします。色はタップで塗り、長押しで線の色に付けられます（✂のローランド特色だけは例外で、タップ＝線にのみ付きます）。</p>
     <p><b>タッチ・ペンのジェスチャー：</b>2本指タップ＝元に戻す ／ <b>3本指タップ＝やり直し</b> ／ 2本指ピンチ＝ズーム（広げる＝拡大、つまむ＝縮小）、2本指のまま滑らせる＝画面移動。タッチペン（Apple Pencil等）は指より優先され、描画中に掌や指が触れても線は途切れません（パームリジェクション相当）。ペンの筆圧はブラシに反映されます。</p>
     <p><b>なげなわの部分選択：</b>なげなわで囲むと、オブジェクト選択に加えて、囲んだ範囲内のアンカーポイントだけを点単位で選べます。選んだ点はそのままドラッグでまとめて動かせます（アンカー編集ツールでも同じ点が選ばれた状態になります）。</p>
   </div>
@@ -1732,19 +1738,19 @@ body.tb-h .toolbar .tgroup{display:none}
     <label class="small" for="rqDrag" style="font-weight:700">操作中（ドラッグ）の描画品質</label>
     <div class="row"><select id="rqDrag" onchange="rqChanged('drag',this.value)"><option value="light">軽量（負荷を抑える）</option><option value="standard">標準</option><option value="high">高品質（ドラッグ中も全体を描く）</option></select></div>
     <div class="rq-bar-wrap"><div class="rq-bar" id="rqBar-drag"></div></div><span class="small" id="rqLoad-drag" style="color:var(--mut)"></span>
-    <p class="perf-note">ドラッグ中の再描画のしかたです。「高品質」は移動・変形の途中でも全体を描き直します（1フレーム1回までに間引きます）。「軽量」はドラッグ中のボード名ラベル等の位置更新を間引きます。ピンチズームのプレビューは、どの設定でも共通の軽量方式のままです。</p>
+    <p class="perf-note" title="ドラッグ中の再描画のしかたです。「高品質」は移動・変形の途中でも全体を描き直します（1フレーム1回までに間引きます）。「軽量」はドラッグ中のボード名ラベル等の位置更新を間引きます。ピンチズームのプレビューは、どの設定でも共通の軽量方式のままです。">ドラッグ中の再描画のしかたです。「高品質」は途中でも全体を描き直します。</p>
   </div>
   <div class="rq-row">
     <label class="small" for="rqPrecision" style="font-weight:700">描画の精細さ</label>
     <div class="row"><select id="rqPrecision" onchange="rqChanged('precision',this.value)"><option value="low">速度優先（簡略）</option><option value="standard">標準</option><option value="high">精密（輪郭を精密に描く）</option></select></div>
     <div class="rq-bar-wrap"><div class="rq-bar" id="rqBar-precision"></div></div><span class="small" id="rqLoad-precision" style="color:var(--mut)"></span>
-    <p class="perf-note">図形の輪郭を描く精密さ（SVGの shape-rendering）です。「精密」は曲線や斜線の輪郭をより正確に描きます。「速度優先」は描画を簡略化して軽くします。</p>
+    <p class="perf-note" title="図形の輪郭を描く精密さ（SVGの shape-rendering）です。「精密」は曲線や斜線の輪郭をより正確に描きます。「速度優先」は描画を簡略化して軽くします。">図形の輪郭を描く精密さです。「精密」は輪郭をより正確に描きます。</p>
   </div>
   <div class="rq-row">
     <label class="small" for="rqStroke" style="font-weight:700">ストロークプレビューの細かさ（鉛筆・ブラシ）</label>
     <div class="row"><select id="rqStroke" onchange="rqChanged('stroke',this.value)"><option value="coarse">粗い（軽い）</option><option value="standard">標準</option><option value="fine">細かい（滑らか）</option></select></div>
     <div class="rq-bar-wrap"><div class="rq-bar" id="rqBar-stroke"></div></div><span class="small" id="rqLoad-stroke" style="color:var(--mut)"></span>
-    <p class="perf-note">描いている途中に取り込む点の間隔です。「細かい」は点を密に拾うため線が滑らかになりますが、処理は重くなります。「粗い」は点を間引いて軽くなります。</p>
+    <p class="perf-note" title="描いている途中に取り込む点の間隔です。「細かい」は点を密に拾うため線が滑らかになりますが、処理は重くなります。「粗い」は点を間引いて軽くなります。">描いている途中に取り込む点の間隔です。「細かい」は滑らかですが重くなります。</p>
   </div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap"><button class="btn" onclick="rqReset()">標準に戻す</button><button class="btn primary" onclick="document.getElementById('renderDlg').close()">閉じる</button></div>
 </dialog>
@@ -1777,7 +1783,7 @@ body.tb-h .toolbar .tgroup{display:none}
     <label><input type="radio" name="batchScope" value="active" checked> 選択中のボードのみ</label>
     <label><input type="radio" name="batchScope" value="all"> 全ボード（形式ごとにボードの数だけファイルができます）</label>
   </div>
-  <p class="perf-note">ブラウザによっては、複数ファイルのダウンロード許可を求められることがあります。その場合は許可してください。PDF／AIは全ボードを複数ページで1ファイルにまとめる形式のため、対象が「全ボード」でも1ファイルだけ書き出します。</p>
+  <p class="perf-note" title="ブラウザによっては、複数ファイルのダウンロード許可を求められることがあります。その場合は許可してください。PDF／AIは全ボードを複数ページで1ファイルにまとめる形式のため、対象が「全ボード」でも1ファイルだけ書き出します。">複数ファイルのダウンロード許可を求められたら許可してください。PDF／AIは全ボードでも1ファイルにまとまります。</p>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn" onclick="document.getElementById('batchDlg').close()">キャンセル</button><button class="btn primary" onclick="runBatchExport()">書き出す</button></div>
 </dialog>
 
@@ -12885,7 +12891,7 @@ const $=id=>document.getElementById(id);
 const TOOLNAMES={select:"選択",direct:"アンカー編集",lasso:"なげなわ",wand:"自動選択",pen:"ペン",curve:"曲線",addAnchor:"アンカー追加",delAnchor:"アンカー削除",anchor:"ハンドル変換",scissors:"はさみ",pencil:"鉛筆",brush:"ブラシ",eraser:"消しゴム",rect:"長方形",ellipse:"楕円",polygon:"多角形",star:"星",line:"直線",arc:"円弧",text:"文字",eyedropper:"スポイト",blend:"ブレンド",shapebuilder:"シェイプ形成",livepaint:"ライブペイント",rotate:"回転",scale:"拡大縮小",reflect:"反転",shear:"シアー",width:"線幅",measure:"ものさし",hand:"手のひら",zoom:"ズーム",artboard:"アートボード"};
 const TOOLHELP={select:"<b>選択ツール</b>：クリックで選択、ドラッグで移動。角の四角＝拡大縮小、上の丸＝回転。Shift+クリックで複数選択、Alt+ドラッグで複製。",
 direct:"<b>アンカー編集</b>：白い点（アンカー）をドラッグで移動。紫のハンドルを引くと曲線のふくらみが変わります。なげなわで点単位に選んだ点も、そのままドラッグでまとめて動かせます。",
-lasso:"<b>なげなわ</b>：線で囲むと、囲んだ範囲に<b>交差・含まれるオブジェクト</b>を選ぶのに加え、範囲内にある<b>アンカーポイントを点単位</b>で選べます。選んだ点（青く光る点）は、そのままドラッグでまとめて移動でき、一部だけを変形できます。",
+lasso:"<b>なげなわ</b>：線で囲むと、範囲に交差・含まれるオブジェクトと、範囲内の<b>アンカーポイント（点単位）</b>を選べます。選んだ点はそのままドラッグでまとめて移動できます。",
 pen:"<b>ペン</b>：クリック／タップで打った点を直線でつなぐ道具です。ドラッグしても曲線にはなりません。曲線を作りたいときは「曲線」ツールを使ってください。始点をクリックで閉じる、Enterで開いたまま確定、Escで取消。",
 pencil:"<b>鉛筆</b>：ドラッグで手書き。描いている最中から曲線に近似して滑らかに表示します（斜め線でもカクつきにくいよう細かく拾います）。離すと確定します。",brush:"<b>ブラシ</b>：筆のような太い線で描きます。太さは右パネルで変更。ペンの筆圧にも対応します。",
 rect:"<b>長方形</b>：ドラッグで描画。Shift＝正方形。角の丸みは右パネルで設定。",ellipse:"<b>楕円</b>：ドラッグで描画。Shift＝正円。",
@@ -14109,8 +14115,8 @@ function applyGradientPreset(name){const presets={sunset:["#f59e0b","#ef4444","#
 /* ============ SWATCHES ============ */
 function renderSwatches(){const w=$("swatches");w.innerHTML="";swatchColors.forEach(c=>{const d=document.createElement("button");d.className="sw";d.title=c==="00000000"?"透明":c;d.style.background=c==="#00000000"?"repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0/10px 10px":c;
   d.addEventListener("click",e=>{if(e.altKey){$("pStroke").value=c==="#00000000"?"#000000":c;$("qStroke").value=$("pStroke").value;}else if(c==="#00000000"){setFillNone();return;}else{$("pFill").value=c;$("qFill").value=c;}applyStyleToSel();renderAll();});w.appendChild(d);});
-  /* FB7-F02b: カット用特色（CutContour／PerfCutContour）を、色見本の中に「線の色として最初から選べる」選択肢として常設する。クリック＝塗りに特色／Alt+クリック・長押し＝線に特色（色ではなく特色そのものを付ける） */
-  try{["CutContour","PerfCutContour"].forEach(name=>{const def=rolandSpot(name);if(!def)return;const d=document.createElement("button");d.className="sw sw-spot";d.dataset.spot=name;d.title=name+"（"+def.desc+"・特色）クリック=塗りに特色／Alt+クリック・長押し=線に特色";d.style.background=cmykToHex(def.c,def.m,def.y,def.k);d.innerHTML="<span style=\"font-size:9px;line-height:1;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75)\">✂</span>";d.addEventListener("click",e=>{applyRolandSpot(name,e.altKey?"stroke":"fill");});w.appendChild(d);});}catch(e){}}
+  /* FB7-F02b: カット用特色（CutContour／PerfCutContour）を、色見本の中に「線の色として最初から選べる」選択肢として常設する。J-02: ローランド特色は線専用のため、クリック／タップ／長押しのいずれでも線に特色が付く（色ではなく特色そのものを付ける。塗りには付かない） */
+  try{["CutContour","PerfCutContour"].forEach(name=>{const def=rolandSpot(name);if(!def)return;const d=document.createElement("button");d.className="sw sw-spot";d.dataset.spot=name;d.title=name+"（"+def.desc+"・特色）クリック=線に特色（ローランド特色は線専用）";d.style.background=cmykToHex(def.c,def.m,def.y,def.k);d.innerHTML="<span style=\"font-size:9px;line-height:1;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.75)\">✂</span>";d.addEventListener("click",()=>{applyRolandSpot(name,"stroke");});w.appendChild(d);});}catch(e){}}
 function addCurrentToSwatches(){swatchColors.push($("pFill").value);renderSwatches();}
 
 /* ============ LAYERS ============ */
@@ -15004,21 +15010,23 @@ const ROLAND_SPOTS=[
 function rolandSpot(name){return ROLAND_SPOTS.find(s=>s.name===name);}
 function ensureSpotRegistered(def){const ex=spotByName(def.name);if(ex){ex.c=def.c;ex.m=def.m;ex.y=def.y;ex.k=def.k;return ex;}const s={name:def.name,c:def.c,m:def.m,y:def.y,k:def.k};state.spotColors.push(s);return s;}
 function applyRolandSpot(name,which){const def=rolandSpot(name);if(!def)return;ensureSpotRegistered(def);renderSpotList();
-  if(!selObjs().length){saveDraftSoon();toast("特色「"+name+"」（"+def.desc+"）を登録しました。オブジェクトを選んでからもう一度押すと適用できます");return;}
+  /* J-02: ローランド特色はカット・加工用の線専用。塗りへの適用は廃止し、which の指定にかかわらず線にだけ適用する
+     （既存の文書で塗りに付いているものはそのまま保持され、表示・書き出しも従来どおり） */
+  which="stroke";
+  if(!selObjs().length){saveDraftSoon();toast("特色「"+name+"」（"+def.desc+"）を登録しました。オブジェクトを選んでからもう一度押すと線に適用できます");return;}
   const alt=cmykToHex(def.c,def.m,def.y,def.k);
-  /* FB9-H01: 特色を付けたら表示色（線=o.stroke／塗り=o.fill）も代替色へ同期する。従来は「色が無い場合
+  /* FB9-H01: 特色を付けたら表示色（線=o.stroke）も代替色へ同期する。従来は「色が無い場合
      だけ」だったため、色付きの図形では画面だけ元の色のまま残り、書き出し（特色優先）と食い違っていた。
      「カットラインを作成」「選んだ図形をカットラインにする」の既存挙動（表示色も代替色に揃える）に合わせる */
-  selObjs().forEach(o=>{if(which==="stroke"){o.spotStroke=name;o.stroke=alt;if(!(o.strokeWidth>0))o.strokeWidth=1;}
-    else{o.spotFill=name;o.gradient=null;o.fill=alt;}});
-  pushHistory();renderAll();refreshPrintPanel();toast("特色「"+name+"」（"+def.desc+"）を"+(which==="stroke"?"線":"塗り")+"に適用しました（PDFではSeparationで出力されます）");}
-function renderRolandSwatches(){const w=$("rolandSwatches");if(!w)return;w.innerHTML="";ROLAND_SPOTS.forEach(s=>{const d=document.createElement("button");d.className="sw";d.title=s.name+"（"+s.desc+"）代替CMYK "+s.c+"/"+s.m+"/"+s.y+"/"+s.k+" ／ クリック=塗りに特色適用・Alt+クリック=線に適用";d.style.background=cmykToHex(s.c,s.m,s.y,s.k);
-  d.addEventListener("click",e=>applyRolandSpot(s.name,e.altKey?"stroke":"fill"));w.appendChild(d);});}
+  selObjs().forEach(o=>{o.spotStroke=name;o.stroke=alt;if(!(o.strokeWidth>0))o.strokeWidth=1;});
+  pushHistory();renderAll();refreshPrintPanel();toast("特色「"+name+"」（"+def.desc+"）を線に適用しました（ローランド特色は線専用です。PDFではSeparationで出力されます）");}
+function renderRolandSwatches(){const w=$("rolandSwatches");if(!w)return;w.innerHTML="";ROLAND_SPOTS.forEach(s=>{const d=document.createElement("button");d.className="sw";d.title=s.name+"（"+s.desc+"）代替CMYK "+s.c+"/"+s.m+"/"+s.y+"/"+s.k+" ／ クリック=線に特色適用（ローランド特色は線専用・塗りには適用できません）";d.style.background=cmykToHex(s.c,s.m,s.y,s.k);
+  d.addEventListener("click",()=>applyRolandSpot(s.name,"stroke"));w.appendChild(d);});}
 function renderRolandPreset(){const w=$("rolandSpotPreset");if(!w)return;w.innerHTML="";ROLAND_SPOTS.forEach(s=>{const d=document.createElement("div");d.className="spot-item";const reg=!!spotByName(s.name);
   d.innerHTML=`<span class="spot-chip" style="background:${cmykToHex(s.c,s.m,s.y,s.k)}"></span><b>${esc(s.name)}</b><span style="color:var(--mut)">${esc(s.desc)}／代替CMYK ${s.c}/${s.m}/${s.y}/${s.k}${reg?"／登録済み":""}</span>`;
-  const b1=document.createElement("button");b1.className="icon-btn";b1.textContent="塗りに適用";b1.addEventListener("click",()=>applyRolandSpot(s.name,"fill"));
-  const b2=document.createElement("button");b2.className="icon-btn";b2.textContent="線に適用";b2.addEventListener("click",()=>applyRolandSpot(s.name,"stroke"));
-  d.appendChild(b1);d.appendChild(b2);w.appendChild(d);});}
+  /* J-02: ローランド特色は線専用のため「塗りに適用」ボタンは置かない */
+  const b2=document.createElement("button");b2.className="icon-btn";b2.textContent="線に適用";b2.title="ローランド特色は線専用です（塗りには適用できません）";b2.addEventListener("click",()=>applyRolandSpot(s.name,"stroke"));
+  d.appendChild(b2);w.appendChild(d);});}
 function spotByName(n){return (state.spotColors||[]).find(s=>s.name===n);}
 function spotAltHex(n){const s=spotByName(n);return s?cmykToHex(s.c,s.m,s.y,s.k):"#000000";}
 function effFillHex(o){if(o.spotFill)return spotAltHex(o.spotFill);return o.fill;}
@@ -16821,8 +16829,9 @@ function refreshPrintPanel(){const now=$("cmykNow");if(!now)return;const o=selOb
 function applyCmykToSel(){const v={c:+$("pcC").value||0,m:+$("pcM").value||0,y:+$("pcY").value||0,k:+$("pcK").value||0};if(!selObjs().length)return toast("まずオブジェクトを選んでください");selObjs().forEach(o=>{o.cmykFill=v;o.spotFill=null;o.fill=cmykToHex(v.c,v.m,v.y,v.k);o.gradient=null;});if(state.colorMode!=="cmyk"){state.colorMode="cmyk";$("colorModeSel").value="cmyk";}pushHistory();renderAll();toast("CMYK値を設定しました（PDFはこの値で出力されます）");}
 function registerSpot(){const name=$("spotName").value.trim();if(!name)return toast("特色の名前を入力してください");const v={name,c:+$("spotC").value||0,m:+$("spotM").value||0,y:+$("spotY").value||0,k:+$("spotK").value||0};const ex=spotByName(name);if(ex)Object.assign(ex,v);else state.spotColors.push(v);renderSpotList();saveDraftSoon();toast("特色「"+name+"」を登録しました");}
 function renderSpotList(){const w=$("spotList");if(!w)return;if(!state.spotColors.length){w.innerHTML="<p class='perf-note'>登録された特色はまだありません</p>";renderSpotAssignSel();return;}w.innerHTML="";state.spotColors.forEach((s,i)=>{const d=document.createElement("div");d.className="spot-item";d.innerHTML=`<span class="spot-chip" style="background:${cmykToHex(s.c,s.m,s.y,s.k)}"></span><b>${esc(s.name)}</b><span style="color:var(--mut)">代替CMYK ${s.c}/${s.m}/${s.y}/${s.k}</span><button class="icon-btn" style="margin-left:auto">削除</button>`;d.querySelector("button").addEventListener("click",()=>{state.spotColors.splice(i,1);renderSpotList();saveDraftSoon();});w.appendChild(d);});renderSpotAssignSel();renderRolandPreset();}
-function renderSpotAssignSel(){const sel=$("spotAssignSel");if(!sel)return;const cur=sel.value;sel.innerHTML=state.spotColors.length?state.spotColors.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join(""):"<option value=''>（特色が未登録です）</option>";if(cur&&state.spotColors.some(s=>s.name===cur))sel.value=cur;}
-function applySpot(which){const name=$("spotAssignSel").value;if(!selObjs().length)return toast("まずオブジェクトを選んでください");selObjs().forEach(o=>{if(which==="fill"){o.spotFill=name||null;if(name){o.gradient=null;o.fill=spotAltHex(name);}}else if(which==="stroke"){o.spotStroke=name||null;if(name){o.stroke=spotAltHex(name);if(!(o.strokeWidth>0))o.strokeWidth=1;}}else{o.spotFill=null;o.spotStroke=null;}});pushHistory();renderAll();refreshPrintPanel();toast(which?("特色「"+name+"」を適用しました"):"特色を解除しました");} /* FB9-H01: 適用時は表示色も代替色へ同期（applyRolandSpot と同じ。解除時は表示色は戻さない＝カットライン化の既存挙動と同じ） */
+function renderSpotAssignSel(){const sel=$("spotAssignSel");if(!sel)return;const cur=sel.value;sel.innerHTML=state.spotColors.length?state.spotColors.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join(""):"<option value=''>（特色が未登録です）</option>";if(cur&&state.spotColors.some(s=>s.name===cur))sel.value=cur;syncSpotFillBtn();}
+function syncSpotFillBtn(){const fb=$("spotFillBtn");if(!fb)return;const sel=$("spotAssignSel");const isR=!!(sel&&sel.value&&rolandSpot(sel.value));fb.disabled=isR;fb.title=isR?"ローランド特色は線専用です（塗りには適用できません）":"";} /* J-02: ローランド特色を選んだら「塗りに適用」を無効化する */
+function applySpot(which){const name=$("spotAssignSel").value;/* J-02: ローランド特色は線専用。塗り適用が選ばれても線に寄せる（ローランド以外の特色は従来どおり） */if(which==="fill"&&name&&rolandSpot(name)){which="stroke";toast("ローランド特色は線専用です。「"+name+"」を線に適用します");}if(!selObjs().length)return toast("まずオブジェクトを選んでください");selObjs().forEach(o=>{if(which==="fill"){o.spotFill=name||null;if(name){o.gradient=null;o.fill=spotAltHex(name);}}else if(which==="stroke"){o.spotStroke=name||null;if(name){o.stroke=spotAltHex(name);if(!(o.strokeWidth>0))o.strokeWidth=1;}}else{o.spotFill=null;o.spotStroke=null;}});pushHistory();renderAll();refreshPrintPanel();toast(which?("特色「"+name+"」を適用しました"):"特色を解除しました");} /* FB9-H01: 適用時は表示色も代替色へ同期（applyRolandSpot と同じ。解除時は表示色は戻さない＝カットライン化の既存挙動と同じ） */
 
 /* ============ PATHFINDER（Clipper実演算） / OFFSET（clipper） / SIMPLIFY ============ */
 function flattenSeg(sp){const a=sp.anchors;if(!a.length)return[];const pts=[[a[0].x,a[0].y]];const n=a.length;const lim=sp.closed?n:n-1;for(let i=1;i<=lim;i++){const p=a[i-1],c=a[i%n];if(p.hOut||c.hIn){for(let s=1;s<=10;s++){const q=cubicAt(p,c,s/10);pts.push([q.x,q.y]);}}else pts.push([c.x,c.y]);}if(sp.closed)pts.pop();return pts;}
@@ -17701,6 +17710,24 @@ try{
     },550);
   });
   ["pointerup","pointercancel","pointermove"].forEach(function(ev){document.addEventListener(ev,function(){if(_lpTimer){clearTimeout(_lpTimer);_lpTimer=null;}},true);});
+  /* J-03: 説明文の詳細（title）をタッチでも読めるようにする。title を持つ説明文を長押しすると全文を浮動パネルで表示（PCは標準ツールチップ） */
+  (function(){
+    var tip=document.createElement("div");tip.id="longTip";tip.setAttribute("role","note");
+    var close=document.createElement("button");close.className="lt-close";close.textContent="✕";close.setAttribute("aria-label","説明を閉じる");
+    var body=document.createElement("span");tip.appendChild(close);tip.appendChild(body);document.body.appendChild(tip);
+    var hideT=null;
+    function hide(){tip.classList.remove("show");if(hideT){clearTimeout(hideT);hideT=null;}}
+    close.addEventListener("click",hide);tip.addEventListener("pointerdown",function(e){e.stopPropagation();});
+    var nt=null;
+    document.addEventListener("pointerdown",function(e){
+      if(e.pointerType==="mouse")return;
+      var el=e.target&&e.target.closest?e.target.closest(".perf-note[title],.help[title],.hint[title],.pc-hint[title],.touch-hint-text[title]"):null;
+      if(!el||!el.getAttribute("title"))return;
+      nt=setTimeout(function(){nt=null;body.textContent=el.getAttribute("title");tip.classList.add("show");if(hideT)clearTimeout(hideT);hideT=setTimeout(hide,9000);},550);
+    },true);
+    ["pointerup","pointercancel","pointermove"].forEach(function(ev){document.addEventListener(ev,function(){if(nt){clearTimeout(nt);nt=null;}},true);});
+    document.addEventListener("pointerdown",function(e){if(tip.classList.contains("show")&&!tip.contains(e.target))hide();},true);
+  })();
   document.addEventListener("click",function(e){if(_lpSuppress&&e.target&&e.target.closest&&e.target.closest(".sw")){e.stopPropagation();e.preventDefault();_lpSuppress=false;}},true);
 
   var bar=$id("ctxBar"),grip=$id("ctxGrip"),chip=$id("ctxChip"),compactBtn=$id("ctxCompactBtn"),chipCount=$id("ctxChipCount"),ctxCount=$id("ctxCount");
