@@ -12911,7 +12911,7 @@ function _bigUnref(v){if(typeof v==="string"&&v.length>2&&v.charCodeAt(0)===0x27
 function snapshot(){return JSON.stringify({boards:state.boards,layers:state.layers,objects:state.objects,symbols:state.symbols,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,uid},(k,v)=>(typeof v==="string"&&v.length>4000&&(k==="href"||k==="svgInner"))?_bigRef(v):v);} /* laserAssist は表示設定なので履歴には含めない（Undoで表示が勝手に切り替わらないように）。保存は captureDocData 側で持つ */
 let _histLabels=[];
 function histLabelFor(prevSnap,newSnap){try{if(!prevSnap)return "作業の開始";const a=JSON.parse(prevSnap),b=JSON.parse(newSnap);const ao=(a.objects||[]),bo=(b.objects||[]);if(bo.length>ao.length){const aIds=new Set(ao.map(x=>x.id));const added=bo.filter(o=>!aIds.has(o.id));return (added.length?(added[added.length-1].name||added[added.length-1].type||"図形"):"図形")+"の追加";}if(bo.length<ao.length)return "削除";if((b.layers||[]).length!==(a.layers||[]).length)return "レイヤーの変更";if(JSON.stringify(b.boards)!==JSON.stringify(a.boards))return "アートボードの変更";const aById=new Map(ao.map(x=>[x.id,x]));const changed=bo.find(o=>{const x=aById.get(o.id);return x&&JSON.stringify(x)!==JSON.stringify(o);});if(changed)return (changed.name||changed.type||"図形")+"の編集";return "編集";}catch(e){return "編集";}} /* F-10: 追加・変更の照合は Set/Map で1走査にする（従来は some/find の入れ子で図形数の二乗に比例し、図形を1個確定するたびに重くなっていた） */
-function pushHistory(){_invalidateSnapCache();const snap=snapshot();if(state.history[state.hIndex]===snap){saveDraftSoon();return;}const _lbl=histLabelFor(state.history[state.hIndex],snap);state.history=state.history.slice(0,state.hIndex+1);_histLabels=_histLabels.slice(0,state.hIndex+1);state.history.push(snap);_histLabels.push(_lbl);if(state.history.length>120){state.history.shift();_histLabels.shift();}let _hb=0;state.history.forEach(s=>_hb+=s?s.length:0);while(_hb>6000000&&state.history.length>30){_hb-=state.history[0]?state.history[0].length:0;state.history.shift();_histLabels.shift();}state.hIndex=state.history.length-1;updateUndoBtns();saveDraftSoon();}
+function pushHistory(){_invalidateSnapCache();const snap=snapshot();if(state.history[state.hIndex]===snap){saveDraftSoon();return;}const _lbl=histLabelFor(state.history[state.hIndex],snap);state.history=state.history.slice(0,state.hIndex+1);_histLabels=_histLabels.slice(0,state.hIndex+1);state.history.push(snap);_histLabels.push(_lbl);const _maxN=snap.length>1500000?16:120;while(state.history.length>_maxN){state.history.shift();_histLabels.shift();} /* FB9-H02: スナップショット1枚が大きい文書（実測で1枚約920KB）では保持段数も絞り、履歴の蓄積でメモリが膨らまないようにする */let _hb=0;state.history.forEach(s=>_hb+=s?s.length:0);while(_hb>6000000&&state.history.length>30){_hb-=state.history[0]?state.history[0].length:0;state.history.shift();_histLabels.shift();}state.hIndex=state.history.length-1;updateUndoBtns();saveDraftSoon();}
 function restore(s){try{const d=JSON.parse(s,(k,v)=>_bigUnref(v));if(!d||!Array.isArray(d.boards)||!Array.isArray(d.layers)||!Array.isArray(d.objects))return;state.boards=d.boards;state.layers=d.layers;state.objects=d.objects;state.symbols=Array.isArray(d.symbols)?d.symbols:[];state.guides=Array.isArray(d.guides)?d.guides:[];state.guidesVisible=d.guidesVisible!==false;state.guidesLocked=!!d.guidesLocked;uid=d.uid||uid;state.selected=[];state.lassoAnchors=[];updateUndoBtns();renderAll();}catch(e){/* 壊れた履歴は無視して現在のデータを保持する */}}
 function updateUndoBtns(){const u=$("btnUndo"),r=$("btnRedo");if(u)u.disabled=state.hIndex<=0;if(r)r.disabled=state.hIndex>=state.history.length-1;const undoLbl=state.hIndex>0?(_histLabels[state.hIndex]||"編集"):null;const redoLbl=state.hIndex<state.history.length-1?(_histLabels[state.hIndex+1]||"編集"):null;document.querySelectorAll("[data-undobtn]").forEach(b=>{b.disabled=state.hIndex<=0;b.title=undoLbl?("元に戻す："+undoLbl+"（あと"+state.hIndex+"回）"):"元に戻す";b.setAttribute("aria-label",undoLbl?("元に戻す："+undoLbl):"元に戻す");});document.querySelectorAll("[data-redobtn]").forEach(b=>{b.disabled=state.hIndex>=state.history.length-1;b.title=redoLbl?("やり直し："+redoLbl):"やり直し";b.setAttribute("aria-label",redoLbl?("やり直し："+redoLbl):"やり直し");});if(u)u.title=undoLbl?("元に戻す："+undoLbl+"（あと"+state.hIndex+"回）"):"元に戻す";if(r)r.title=redoLbl?("やり直し："+redoLbl):"やり直し";const h=$("stHist");if(h)h.textContent=state.hIndex>0?("履歴：あと"+state.hIndex+"回戻せます"):"";const ul=$("stUndoLabel");if(ul){ul.textContent=undoLbl?("戻す："+undoLbl):(redoLbl?("進む："+redoLbl):"");ul.title=ul.textContent;}try{renderHistoryPanel();}catch(e){}} /* IMP-37: 履歴パネルも同じタイミングで同期する */
 function undo(){if(state.hIndex>0){state.hIndex--;restore(state.history[state.hIndex]);}}
@@ -13176,6 +13176,11 @@ function _flushLight(){_lightRaf=0;const q=_lightQ;_lightQ=null;if(!q||!q.size)r
   if(!ok){renderAll();return;}
   renderSelection();updateStatus();}
 function _cancelLight(){if(_lightRaf){cancelAnimationFrame(_lightRaf);_lightRaf=0;}_lightQ=null;}
+/* FB9-H02: 文字幅の実測（getComputedTextLength）は行ごとにレイアウトを強制し、renderAll の主因だった
+   （調査実測: renderAll 1回195ms、文字15個の有無で約90ms差）。内容と書式が変わらない間は前回の実測値を
+   再利用する。フォント読み込み完了時は世代を進めて実測し直す（読み込み前のフォントでの測定値を固定しない） */
+let _fontEpoch=0;try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{_fontEpoch++;});}catch(e){}
+const _twCache=new Map();
 function renderTextEl(o,g,common){
   const fs=o.fontSize||36,lh=fs*(o.leading||1.2);
   if(o.vertical){const lines=(o.text||"テキスト").split("\n");let maxLen=1;
@@ -13184,7 +13189,11 @@ function renderTextEl(o,g,common){
     if(o.ruby){const rfs=fs*0.5;const colX=o.x+lh*lines.length+fs*0.42;[...o.ruby].forEach((ch,ci)=>{const t=el("text",{x:colX,y:o.y+rfs+ci*(rfs*1.15),fill:o.fill==="none"?"#111":o.fill,"font-size":rfs,"font-family":o.fontFamily||"'Hiragino Kaku Gothic ProN',sans-serif","text-anchor":"middle"},g);t.textContent=ch;});}
     o._lines=lines.length;o.w=lh*lines.length;o.h=fs*maxLen;return;}
   const lines=(o.text||"テキスト").split("\n");let measured=0;
-  lines.forEach((ln,i)=>{const t=el("text",{x:o.x,y:o.y+fs+i*lh,fill:o.fill==="none"?"#111":(o.gradient?`url(#grad-${o.id})`:o.fill),"font-size":fs,"font-family":o.fontFamily||"'Hiragino Kaku Gothic ProN',sans-serif","font-weight":o.fontWeight||400,"letter-spacing":o.tracking||0,"text-anchor":o.align||"start","font-style":o.italic?"italic":"normal","text-decoration":o.underline?"underline":"none"},g);t.textContent=ln;try{const wdt=t.getComputedTextLength();if(wdt>measured)measured=wdt;}catch(e){}});
+  const _twSig=[o.text||"",fs,o.fontFamily||"",o.fontWeight||400,o.tracking||0,o.italic?1:0,o.leading||1.2,_fontEpoch].join("|");
+  const _twHit=_twCache.get(o.id);
+  const _twCached=(_twHit&&_twHit.sig===_twSig)?_twHit.w:-1;
+  lines.forEach((ln,i)=>{const t=el("text",{x:o.x,y:o.y+fs+i*lh,fill:o.fill==="none"?"#111":(o.gradient?`url(#grad-${o.id})`:o.fill),"font-size":fs,"font-family":o.fontFamily||"'Hiragino Kaku Gothic ProN',sans-serif","font-weight":o.fontWeight||400,"letter-spacing":o.tracking||0,"text-anchor":o.align||"start","font-style":o.italic?"italic":"normal","text-decoration":o.underline?"underline":"none"},g);t.textContent=ln;if(_twCached<0){try{const wdt=t.getComputedTextLength();if(wdt>measured)measured=wdt;}catch(e){}}});
+  if(_twCached>=0)measured=_twCached;else{if(_twCache.size>400)_twCache.clear();_twCache.set(o.id,{sig:_twSig,w:measured});}
   /* R1: 幅は「文字数×0.62em」の概算ではなく実測する。全角文字は約1em幅のため、概算だと選択枠が実表示より大幅に狭くなり「選択と描写のズレ」になっていた */
   o._lines=lines.length;o.w=measured>0?measured:Math.max(40,...lines.map(l=>l.length*fs*0.62));o.h=lh*lines.length;
   if(o.ruby){const rfs=fs*0.5;const widest=lines.reduce((a,l)=>l.length>a.length?l:l,"");const wpx=Math.max(20,widest.length*fs*0.62);const anchor=o.align||"start";const cx=anchor==="middle"?o.x:anchor==="end"?o.x-wpx/2:o.x+wpx/2;const t=el("text",{x:cx,y:o.y+fs*0.08,fill:o.fill==="none"?"#111":o.fill,"font-size":rfs,"font-family":o.fontFamily||"'Hiragino Kaku Gothic ProN',sans-serif","text-anchor":"middle"},g);if(o.ruby.length>1)t.setAttribute("textLength",Math.min(wpx,o.ruby.length*rfs*2.2));t.setAttribute("lengthAdjust","spacingAndGlyphs");t.textContent=o.ruby;}
@@ -13440,7 +13449,7 @@ vp.addEventListener("pointermove",e=>{
     if(shapeDraft.type==="polygon"){const m=Math.max(Math.abs(w),Math.abs(h));w=Math.sign(w||1)*m;h=Math.sign(h||1)*m;} // 正多角形：外接する正方形に内接させる（横長・縦長に潰れた多角形にしない）
     if(shapeDraft.type==="line"||shapeDraft.type==="arc"){shapeDraft.x2=s.x+w;shapeDraft.y2=s.y+h;}
     else{shapeDraft.x=Math.min(s.x,s.x+w);shapeDraft.y=Math.min(s.y,s.y+h);shapeDraft.w=Math.abs(w);shapeDraft.h=Math.abs(h);}lightRender([shapeDraft]);return;}
-  if(drag.kind==="erase"){const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];evs.forEach(ev=>{const q=toSVG(ev);const last=drag.pts[drag.pts.length-1];if(!last||Math.hypot(q.x-last.x,q.y-last.y)>Math.max(1.2,eraserRadius()/8))drag.pts.push(q);});eraseProcess(drag);drawEraserCursor(p0);return;}
+  if(drag.kind==="erase"){const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];evs.forEach(ev=>{const q=toSVG(ev);const last=drag.pts[drag.pts.length-1];if(!last||Math.hypot(q.x-last.x,q.y-last.y)>Math.max(1.2,eraserRadius()/8))drag.pts.push(q);});scheduleErase(drag);drawEraserCursor(p0);return;} /* FB9-H02: 幾何処理は rAF＋時間予算側へ回し、移動イベント自体は点の取り込みだけにする */
   if(drag.kind==="marquee"){drag.cur=p0;renderAll();drawMarquee(drag);return;}
   if(drag.kind==="lasso"){drag.cur=p0;if(!drag.pts)drag.pts=[drag.start];const lp=drag.pts[drag.pts.length-1];if(Math.hypot(p0.x-lp.x,p0.y-lp.y)>2.5/state.zoom)drag.pts.push({x:p0.x,y:p0.y});renderAll();drawMarquee(drag);return;}
   if(drag.kind==="anchor"){const o=state.objects.find(x=>x.id===drag.oid);const a=o.anchors[drag.idx];a.x=drag.orig.x+(p0.x-drag.start.x);a.y=drag.orig.y+(p0.y-drag.start.y);
@@ -13564,13 +13573,13 @@ vp.addEventListener("pointerup",e=>{
   if(drag.kind==="shape"&&shapeDraft){if((shapeDraft.w<3&&shapeDraft.h<3)&&(shapeDraft.type!=="line"&&shapeDraft.type!=="arc")){state.objects=state.objects.filter(o=>o.id!==shapeDraft.id);}else{pushHistory();const _sd=shapeDraft;setTimeout(()=>{if(state.objects.some(o=>o.id===_sd.id))toastAction("図形を作成しました。大きさを数値で指定することもできます","サイズを数値で指定",()=>{state.selected=[_sd.id];openTab("props");renderAll();const tw=$("tW");if(tw){tw.focus();tw.select();}});},60);}shapeDraft=null;}
   if(drag.kind==="duplicate"&&drag.altStack&&drag.altStack.length>1&&!drag.duplicated&&!drag.moved){ // E6: Alt+クリック（ドラッグしなかった）＝複製ではなく重なり循環選択
     const idx=drag.altStack.findIndex(x=>x.id===drag.altTopId);const next=drag.altStack[(idx+1)%drag.altStack.length];if(next){state.selected=[next.id];toast("重なっているオブジェクトを切り替えました（"+(idx+2>drag.altStack.length?1:idx+2)+"/"+drag.altStack.length+"）");}}
-  if(drag.kind==="erase"){if(drag.changed)pushHistory();state.selected=state.selected.filter(id=>state.objects.some(o=>o.id===id));} /* FB6-Q3: 消しゴムは1ドラッグを履歴に1回だけ記録（Undoで戻せる） */
+  if(drag.kind==="erase"){eraseFlush(drag);if(drag.changed)pushHistory();state.selected=state.selected.filter(id=>state.objects.some(o=>o.id===id));} /* FB6-Q3: 消しゴムは1ドラッグを履歴に1回だけ記録（Undoで戻せる）。FB9-H02: 先送り分の残処理を終えてから記録する */
   if(["move","resize","gresize","rotate","scale","shear","anchor","handle","anchorConvert","guide","bresize","bmove","lassoMove","meshpt","widthpt"].includes(drag.kind)&&drag.moved!==false)pushHistory();
   drag=null;LIGHT=false;renderAll();
 });
 /* モバイルではブラウザのジェスチャー割り込み等で pointerup ではなく pointercancel が来ることがある。
    ここでドラッグを確実に終了しないと、ドラッグ状態と LIGHT（描画間引き）が残って次のパンが効かなくなる */
-vp.addEventListener("pointercancel",e=>{if(_pinchCand&&e&&e.pointerId===_pinchCand.id2)return; /* FB7-F07: 候補中の2本目のキャンセルで1本目のドラッグを終わらせない */ if(drag){if(drag.kind==="erase"&&drag.changed)pushHistory();drag=null;LIGHT=false;renderAll();}});
+vp.addEventListener("pointercancel",e=>{if(_pinchCand&&e&&e.pointerId===_pinchCand.id2)return; /* FB7-F07: 候補中の2本目のキャンセルで1本目のドラッグを終わらせない */ if(drag){if(drag.kind==="erase"){eraseFlush(drag);if(drag.changed)pushHistory();}drag=null;LIGHT=false;renderAll();}});
 /* iOS系WebView向け保険：パン／ピンチ中はタッチ移動をページ側ジェスチャーに奪わせない */
 vp.addEventListener("touchmove",e=>{if(drag||_pinch)e.preventDefault();},{passive:false});
 vp.addEventListener("dblclick",e=>{const p=toSVG(e);
@@ -13698,15 +13707,30 @@ function cutRuns(pts,closed,segs,R){
 function cutObjectPaths(o,chunk){
   const segsAll=objSegments(o);if(!segsAll.length)return null;
   const R=chunk.r+((o.strokeWidth||0)/2);
-  const step=Math.max(1.2,Math.min(6,R/3));
+  const step0=Math.max(1.2,Math.min(6,R/3));
   const news=[];let touched=false;
   segsAll.forEach(sp=>{
+    /* FB9-H02: 再サンプリング間隔は「元の平均アンカー間隔」を下限にする。従来は一律で最大6ユニット
+       間隔でパス全体をサンプリングし直していたため、元の点間隔より細かくなった分だけアンカーが増殖し、
+       その点が文書に残り続けた（調査実測: 消しゴム1回の通過で総アンカー 5,400→39,996＝約7.4倍）。
+       上限は消しゴム半径 R（これより粗いと、なぞりがサンプル点の間をすり抜けて切り漏れるため）。
+       さらに残った各ランを Douglas-Peucker（許容0.8ユニット）で間引く。サンプリング点列からの
+       ずれは許容値以内に収まるため、切り口の形状は目に見えて変わらない */
+    let step=step0;
+    const a=sp.anchors;
+    if(a&&a.length>1){let L=0;const na=a.length,lim=sp.closed?na:na-1;
+      for(let i=0;i<lim;i++){const p=a[i],c=a[(i+1)%na];
+        if(p.hOut||c.hIn){let px=p.x,py=p.y;for(let s=1;s<=8;s++){const q=cubicAt(p,c,s/8);L+=Math.hypot(q.x-px,q.y-py);px=q.x;py=q.y;}}
+        else L+=Math.hypot(c.x-p.x,c.y-p.y);}
+      const avg=L/Math.max(1,na);if(avg>step)step=Math.min(avg,R);}
     const pts=sampleSubpathPts(sp,step);
     if(pts.length<2){news.push({orig:sp});return;}
     const runs=cutRuns(pts,sp.closed,chunk.segsDoc,R);
     if(runs===null){news.push({orig:sp});return;}
     touched=true;
-    runs.forEach(run=>{if(run.length>1)news.push({anchors:run});});
+    runs.forEach(run=>{if(run.length>1){let rr=run;
+      if(rr.length>2&&typeof simplify==="function"){try{const sm=simplify(rr.map(p=>({x:p.x,y:p.y})),0.8,true);if(sm&&sm.length>1)rr=sm;}catch(e){}}
+      news.push({anchors:rr});}});
   });
   if(!touched)return null;
   const out=[];
@@ -13741,15 +13765,41 @@ function eraseChunkFromPts(pts,r){
   let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
   capsulesDoc.forEach(poly=>poly.forEach(p=>{if(p.x<x1)x1=p.x;if(p.y<y1)y1=p.y;if(p.x>x2)x2=p.x;if(p.y>y2)y2=p.y;}));
   return{segsDoc,capsulesDoc,capsulesInt,bbox:{x1,y1,x2,y2},pts,r};}
+/* FB9-H02: 消しゴム処理の間引きと時間予算。従来は pointermove のたびに未処理の全区間を同期実行して
+   いたため、点の多いパスでは1回が秒単位になり、後続の入力イベントが詰まってブラウザ全体が無応答に
+   なった（調査実測: eraseProcess 1回 1.3〜18秒、実マウス再現で240秒無応答）。
+   対策: 処理は requestAnimationFrame に集約し（1フレーム最大1回）、1回の処理には約8msの時間予算を
+   設けて、超えたら残りを次のフレームへ回す。区間は最大24点ずつのチャンクに分けて順に適用するが、
+   消しゴムのカプセル集合の和集合は変わらないため、切り口の結果・見た目は従来と同一になる */
+let _eraseRaf=0;
+function scheduleErase(d){if(_eraseRaf)return;_eraseRaf=requestAnimationFrame(()=>{_eraseRaf=0;if(typeof drag!=="undefined"&&drag===d&&d.kind==="erase")eraseProcess(d);});}
 function eraseProcess(drag){
+  const BUDGET=8;const t0=performance.now();
+  const r=eraserRadius();drag.r=r;
+  let did=false;
+  while(drag.lastDone<drag.pts.length){
+    const from=drag.lastDone>0?drag.lastDone-1:0;
+    const take=Math.min(drag.pts.length-from,24);
+    if(take<1)break;
+    const fresh=drag.pts.slice(from,from+take);
+    drag.lastDone=from+take;
+    const chunk=eraseChunkFromPts(fresh,r);
+    [...state.objects].forEach(o=>{if(eraseApplyToObject(o,chunk))drag.changed=true;});
+    did=true;
+    if(drag.lastDone<drag.pts.length&&performance.now()-t0>=BUDGET){scheduleErase(drag);break;}
+  }
+  if(did)renderAll();}
+/* ドラッグ終了時は、予算で先送りした残りをその場で処理し切ってから履歴に記録する（結果は従来と同一） */
+function eraseFlush(drag){
+  if(_eraseRaf){cancelAnimationFrame(_eraseRaf);_eraseRaf=0;}
+  if(!drag||drag.kind!=="erase")return;
   const r=eraserRadius();drag.r=r;
   const from=drag.lastDone>0?drag.lastDone-1:0;
   const fresh=drag.pts.slice(from);
   if(fresh.length<1)return;
   drag.lastDone=drag.pts.length;
   const chunk=eraseChunkFromPts(fresh,r);
-  [...state.objects].forEach(o=>{if(eraseApplyToObject(o,chunk))drag.changed=true;});
-  renderAll();}
+  [...state.objects].forEach(o=>{if(eraseApplyToObject(o,chunk))drag.changed=true;});}
 function drawEraserCursor(p){try{stage.querySelectorAll(".eraser-ui").forEach(e=>e.remove());const ui=el("g",{class:"eraser-ui"});el("circle",{cx:p.x,cy:p.y,r:eraserRadius(),fill:"rgba(239,68,68,0.07)",stroke:"#ef4444","stroke-width":1.2/state.zoom,"stroke-dasharray":(4/state.zoom)+" "+(3/state.zoom)},ui);}catch(e){}}
 function smoothPath(o){ // Catmull-Rom to bezier
   const a=o.anchors;if(a.length<3)return;const na=[{x:a[0].x,y:a[0].y}];
@@ -13941,7 +13991,7 @@ function cancelActiveDragForToolSwitch(nextTool){
     const keepPen=(nextTool==="pen"||nextTool==="curve")&&(d.kind==="pen"||d.kind==="penHandle");
     if(keepPen)return;
     if(d.kind==="free"||d.kind==="shape"||d.kind==="pen"||d.kind==="penHandle"){cancelGestureDrag();}
-    else{if(d.kind==="erase"&&d.changed)pushHistory();drag=null;}
+    else{if(d.kind==="erase"){eraseFlush(d);if(d.changed)pushHistory();}drag=null;}
     LIGHT=false;renderAll();
   }catch(e){try{drag=null;}catch(e2){}}
 }
@@ -14956,8 +15006,11 @@ function ensureSpotRegistered(def){const ex=spotByName(def.name);if(ex){ex.c=def
 function applyRolandSpot(name,which){const def=rolandSpot(name);if(!def)return;ensureSpotRegistered(def);renderSpotList();
   if(!selObjs().length){saveDraftSoon();toast("特色「"+name+"」（"+def.desc+"）を登録しました。オブジェクトを選んでからもう一度押すと適用できます");return;}
   const alt=cmykToHex(def.c,def.m,def.y,def.k);
-  selObjs().forEach(o=>{if(which==="stroke"){o.spotStroke=name;if(!o.stroke||o.stroke==="none")o.stroke=alt;if(!(o.strokeWidth>0))o.strokeWidth=1;}
-    else{o.spotFill=name;o.gradient=null;if(!o.fill||o.fill==="none")o.fill=alt;}});
+  /* FB9-H01: 特色を付けたら表示色（線=o.stroke／塗り=o.fill）も代替色へ同期する。従来は「色が無い場合
+     だけ」だったため、色付きの図形では画面だけ元の色のまま残り、書き出し（特色優先）と食い違っていた。
+     「カットラインを作成」「選んだ図形をカットラインにする」の既存挙動（表示色も代替色に揃える）に合わせる */
+  selObjs().forEach(o=>{if(which==="stroke"){o.spotStroke=name;o.stroke=alt;if(!(o.strokeWidth>0))o.strokeWidth=1;}
+    else{o.spotFill=name;o.gradient=null;o.fill=alt;}});
   pushHistory();renderAll();refreshPrintPanel();toast("特色「"+name+"」（"+def.desc+"）を"+(which==="stroke"?"線":"塗り")+"に適用しました（PDFではSeparationで出力されます）");}
 function renderRolandSwatches(){const w=$("rolandSwatches");if(!w)return;w.innerHTML="";ROLAND_SPOTS.forEach(s=>{const d=document.createElement("button");d.className="sw";d.title=s.name+"（"+s.desc+"）代替CMYK "+s.c+"/"+s.m+"/"+s.y+"/"+s.k+" ／ クリック=塗りに特色適用・Alt+クリック=線に適用";d.style.background=cmykToHex(s.c,s.m,s.y,s.k);
   d.addEventListener("click",e=>applyRolandSpot(s.name,e.altKey?"stroke":"fill"));w.appendChild(d);});}
@@ -15004,8 +15057,13 @@ function anchorsForShape(o){
   return pathAnchorsFromD(o);
 }
 /* transform-baked path segments for PDF/EPS export */
-function xformPt(o,x,y){const c=center(o);const dx=x-c.x,dy=y-c.y;let X=dx*(o.scaleX||1),Y=dy*(o.scaleY||1);X=X+Math.tan((o.shear||0)*Math.PI/180)*Y;const r=(o.rotation||0)*Math.PI/180,cos=Math.cos(r),sin=Math.sin(r);return{x:c.x+X*cos-Y*sin,y:c.y+X*sin+Y*cos};}
-function bakeAnchors(o,anchors){return anchors.map(a=>{const p=xformPt(o,a.x,a.y);const r={x:p.x,y:p.y};if(a.hIn){const q=xformPt(o,a.hIn.x,a.hIn.y);r.hIn={x:q.x,y:q.y};}if(a.hOut){const q=xformPt(o,a.hOut.x,a.hOut.y);r.hOut={x:q.x,y:q.y};}return r;});}
+function xformPt(o,x,y,c){c=c||center(o);const dx=x-c.x,dy=y-c.y;let X=dx*(o.scaleX||1),Y=dy*(o.scaleY||1);X=X+Math.tan((o.shear||0)*Math.PI/180)*Y;const r=(o.rotation||0)*Math.PI/180,cos=Math.cos(r),sin=Math.sin(r);return{x:c.x+X*cos-Y*sin,y:c.y+X*sin+Y*cos};}
+/* FB9-H02: 中心（center）はオブジェクトごとに1回だけ計算して使い回す。従来は xformPt が点ごとに
+   center(o)（＝全アンカーを走査する bbox 計算）を呼んでいたため、n点のパスで O(n^2) になっていた
+   （調査実測: 6,371点で objSegments 519ms）。変形のないオブジェクトは恒等変換なので座標をそのまま複製する */
+function bakeAnchors(o,anchors){
+  if(!(o.rotation||o.shear||(o.scaleX||1)!==1||(o.scaleY||1)!==1))return anchors.map(a=>{const r={x:a.x,y:a.y};if(a.hIn)r.hIn={x:a.hIn.x,y:a.hIn.y};if(a.hOut)r.hOut={x:a.hOut.x,y:a.hOut.y};return r;});
+  const c=center(o);return anchors.map(a=>{const p=xformPt(o,a.x,a.y,c);const r={x:p.x,y:p.y};if(a.hIn){const q=xformPt(o,a.hIn.x,a.hIn.y,c);r.hIn={x:q.x,y:q.y};}if(a.hOut){const q=xformPt(o,a.hOut.x,a.hOut.y,c);r.hOut={x:q.x,y:q.y};}return r;});}
 function arcSamplePts(o){const p1={x:o.x,y:o.y},p2={x:o.x2,y:o.y2};const r=Math.hypot(p2.x-p1.x,p2.y-p1.y);if(!r)return[p1,p2];
   const mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;const d=Math.hypot(p2.x-p1.x,p2.y-p1.y)/2;const h=Math.sqrt(Math.max(0,r*r-d*d));
   const ux=-(p2.y-p1.y)/(2*d||1),uy=(p2.x-p1.x)/(2*d||1);
@@ -16764,7 +16822,7 @@ function applyCmykToSel(){const v={c:+$("pcC").value||0,m:+$("pcM").value||0,y:+
 function registerSpot(){const name=$("spotName").value.trim();if(!name)return toast("特色の名前を入力してください");const v={name,c:+$("spotC").value||0,m:+$("spotM").value||0,y:+$("spotY").value||0,k:+$("spotK").value||0};const ex=spotByName(name);if(ex)Object.assign(ex,v);else state.spotColors.push(v);renderSpotList();saveDraftSoon();toast("特色「"+name+"」を登録しました");}
 function renderSpotList(){const w=$("spotList");if(!w)return;if(!state.spotColors.length){w.innerHTML="<p class='perf-note'>登録された特色はまだありません</p>";renderSpotAssignSel();return;}w.innerHTML="";state.spotColors.forEach((s,i)=>{const d=document.createElement("div");d.className="spot-item";d.innerHTML=`<span class="spot-chip" style="background:${cmykToHex(s.c,s.m,s.y,s.k)}"></span><b>${esc(s.name)}</b><span style="color:var(--mut)">代替CMYK ${s.c}/${s.m}/${s.y}/${s.k}</span><button class="icon-btn" style="margin-left:auto">削除</button>`;d.querySelector("button").addEventListener("click",()=>{state.spotColors.splice(i,1);renderSpotList();saveDraftSoon();});w.appendChild(d);});renderSpotAssignSel();renderRolandPreset();}
 function renderSpotAssignSel(){const sel=$("spotAssignSel");if(!sel)return;const cur=sel.value;sel.innerHTML=state.spotColors.length?state.spotColors.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join(""):"<option value=''>（特色が未登録です）</option>";if(cur&&state.spotColors.some(s=>s.name===cur))sel.value=cur;}
-function applySpot(which){const name=$("spotAssignSel").value;if(!selObjs().length)return toast("まずオブジェクトを選んでください");selObjs().forEach(o=>{if(which==="fill"){o.spotFill=name||null;if(name)o.gradient=null;}else if(which==="stroke"){o.spotStroke=name||null;}else{o.spotFill=null;o.spotStroke=null;}});pushHistory();renderAll();refreshPrintPanel();toast(which?("特色「"+name+"」を適用しました"):"特色を解除しました");}
+function applySpot(which){const name=$("spotAssignSel").value;if(!selObjs().length)return toast("まずオブジェクトを選んでください");selObjs().forEach(o=>{if(which==="fill"){o.spotFill=name||null;if(name){o.gradient=null;o.fill=spotAltHex(name);}}else if(which==="stroke"){o.spotStroke=name||null;if(name){o.stroke=spotAltHex(name);if(!(o.strokeWidth>0))o.strokeWidth=1;}}else{o.spotFill=null;o.spotStroke=null;}});pushHistory();renderAll();refreshPrintPanel();toast(which?("特色「"+name+"」を適用しました"):"特色を解除しました");} /* FB9-H01: 適用時は表示色も代替色へ同期（applyRolandSpot と同じ。解除時は表示色は戻さない＝カットライン化の既存挙動と同じ） */
 
 /* ============ PATHFINDER（Clipper実演算） / OFFSET（clipper） / SIMPLIFY ============ */
 function flattenSeg(sp){const a=sp.anchors;if(!a.length)return[];const pts=[[a[0].x,a[0].y]];const n=a.length;const lim=sp.closed?n:n-1;for(let i=1;i<=lim;i++){const p=a[i-1],c=a[i%n];if(p.hOut||c.hIn){for(let s=1;s<=10;s++){const q=cubicAt(p,c,s/10);pts.push([q.x,q.y]);}}else pts.push([c.x,c.y]);}if(sp.closed)pts.pop();return pts;}
@@ -17030,7 +17088,7 @@ function glyphOutlineObjects(o){
     glyphs.forEach((g,i)=>{if(i>0)penX+=font.getKerningValue(glyphs[i-1],g)*scale;const okEmit=emit(g,penX,baseY);if(!okEmit&&!/^\s$/.test(chars[i]))glyphFailed=true;penX+=g.advanceWidth*scale+tracking;});});}
   if(glyphFailed)return[];
   /* 元の文字に回転・シアー・拡縮がかかっていたら、アウトライン側にも同じ変形を焼き込み、位置と形を画面表示に一致させる */
-  if(o.rotation||o.shear||(o.scaleX||1)!==1||(o.scaleY||1)!==1){news.forEach(n=>{if(n.type==="compound")n.childrenD=n.childrenD.map(d=>xformD(d,(x,y)=>xformPt(o,x,y)));else n.anchors=bakeAnchors(o,n.anchors);});}
+  if(o.rotation||o.shear||(o.scaleX||1)!==1||(o.scaleY||1)!==1){const _xc=center(o);news.forEach(n=>{if(n.type==="compound")n.childrenD=n.childrenD.map(d=>xformD(d,(x,y)=>xformPt(o,x,y,_xc)));else n.anchors=bakeAnchors(o,n.anchors);});}
   return news;
 }
 function outlineTextWithFont(){if(!_userFont)return toast("先にフォントファイル（TTF/OTF）を読み込んでください");const sel=selObjs().filter(o=>o.type==="text");if(!sel.length)return toast("まず文字オブジェクトを選んでください");
@@ -17141,7 +17199,7 @@ function loopsToOutlineObjects(loops,o){
     if(!out.holes.length){const n=baseObj("path",{anchors:out.pts.map(p=>({x:r2(p.x),y:r2(p.y)})),closed:true,fill,stroke:"none",strokeWidth:0,name:"アウトライン（文字）"});n.layer=o.layer;n.board=o.board;n.gradient=o.gradient;news.push(n);}
     else{const subs=[{anchors:out.pts,closed:true},...out.holes.map(h=>({anchors:h.pts,closed:true}))];const n=baseObj("compound",{childrenD:subs.map(sp=>segmentsToD([sp])),fill,stroke:"none",strokeWidth:0,name:"アウトライン（文字）"});n.layer=o.layer;n.board=o.board;n.gradient=o.gradient;news.push(n);}
   });
-  if(o.rotation||o.shear||(o.scaleX||1)!==1||(o.scaleY||1)!==1)news.forEach(n=>{if(n.type==="compound")n.childrenD=n.childrenD.map(d=>xformD(d,(x,y)=>xformPt(o,x,y)));else n.anchors=bakeAnchors(o,n.anchors);});
+  if(o.rotation||o.shear||(o.scaleX||1)!==1||(o.scaleY||1)!==1){const _xc=center(o);news.forEach(n=>{if(n.type==="compound")n.childrenD=n.childrenD.map(d=>xformD(d,(x,y)=>xformPt(o,x,y,_xc)));else n.anchors=bakeAnchors(o,n.anchors);});}
   return news;
 }
 /* FB8-G01: アウトライン化で文字が消える問題の作り直し。
