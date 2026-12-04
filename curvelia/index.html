@@ -634,10 +634,17 @@ html[data-theme="dark"] .cutline-hub{background:#2a1530;border-color:#6b21a8}
 .board-chip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .board-chip.compact{font-size:10px;padding:1px 5px;gap:3px} /* FB8-G06: 低倍率時の小型ラベル */
 .board-chip.compact .board-pin{display:none} /* 低倍率では固定ピン留めボタンを畳み、ラベルがボードより大きくならないようにする（通常倍率では従来どおり使える） */
-.board-pin{background:transparent;border:0;font-size:11px;line-height:1;padding:2px;min-width:24px;min-height:24px;opacity:.4;filter:grayscale(1);cursor:pointer;flex:none}
+.board-pin{background:transparent;border:0;font-size:11px;line-height:1;padding:2px;width:24px;height:24px;min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;opacity:.4;filter:grayscale(1);cursor:pointer;flex:none} /* 修正4: 幅・高さを24pxに固定して中央寄せし、.on の丸背景が楕円に変形しないようにする */
 .board-pin.on{opacity:1;filter:none;background:#f59e0b;border-radius:50%;box-shadow:0 0 0 2px rgba(245,158,11,.35)}
 .board-chip.pinned{border-color:#f59e0b}
 .ctxbar.ctx-custom{position:fixed;transform:none;bottom:auto}
+/* 修正1: スマホでは body.is-phone .ctxbar{bottom:8px}（詳細度0,2,1）が .ctxbar.ctx-custom の bottom:auto（0,2,0）に勝ち、ドラッグで top が付くと top と bottom が両方効いてバーが全高に伸びる。詳細度で勝つこのルールで bottom/right を確実に無効化する */
+body.is-phone .ctxbar.ctx-custom{bottom:auto;right:auto}
+/* 修正2: ドロップダウンメニュー表示中は選択バーとアートボード座標パネルを隠し、メニューとの重なりを防ぐ（visibility のみ。レイアウトや表示状態は変えない） */
+body.menu-open .ctxbar,body.menu-open .board-ctx{visibility:hidden}
+/* 修正3: スマホではアートボード座標パネルをステージ左上に小型で固定配置する（下部は選択バー・ズーム・FABで混み合うため左上を選定） */
+body.is-phone .board-ctx{top:8px;left:8px;right:auto;transform:none;font-size:11px;padding:4px 6px;gap:5px}
+body.is-phone .board-ctx input{width:44px}
 .ctxbar .ctx-grip{cursor:grab;touch-action:none;font-size:14px;padding:5px 7px}
 .ctxbar .ctx-grip:active{cursor:grabbing}
 .ctxbar .ctx-chip{display:none}
@@ -13050,9 +13057,9 @@ function renderAll(){
    <pattern id="pat-cross" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M8 2 V14 M2 8 H14" stroke="#334155" stroke-width="2.5"/></pattern>
    <pattern id="pat-hearts" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 20 C4 14 3 8 7 6 C10 4 12 7 12 8 C12 7 14 4 17 6 C21 8 20 14 12 20Z" fill="#ec4899"/></pattern>
    <filter id="f-shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="4" dy="5" stdDeviation="4" flood-opacity="0.3"/></filter>`;
-  state.objects.forEach(o=>{if(o.gradient){const g=document.createElementNS(NS,o.gradient.type==="radial"?"radialGradient":"linearGradient");g.id="grad-"+o.id;
+  state.objects.forEach(o=>{if(o.gradient){try{const g=document.createElementNS(NS,o.gradient.type==="radial"?"radialGradient":"linearGradient");g.id="grad-"+o.id;
     if(o.gradient.type==="linear"){const a=(o.gradient.angle||0)*Math.PI/180;g.setAttribute("x1",50-50*Math.cos(a)+"%");g.setAttribute("y1",50+50*Math.sin(a)+"%");g.setAttribute("x2",50+50*Math.cos(a)+"%");g.setAttribute("y2",50-50*Math.sin(a)+"%");} /* BH-L1: 角度の定義を Illustrator と同じ向きに統一（90°＝下→上）。従来は Y 符号が逆で 90°が上→下になっていた */
-    o.gradient.stops.forEach(s=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",(s.offset*100)+"%");st.setAttribute("stop-color",s.color);g.appendChild(st);});defs.appendChild(g);}});
+    (Array.isArray(o.gradient.stops)?o.gradient.stops:[]).forEach(s=>{const st=document.createElementNS(NS,"stop");st.setAttribute("offset",(s.offset*100)+"%");st.setAttribute("stop-color",s.color);g.appendChild(st);});defs.appendChild(g);}catch(e){console.warn("グラデーション定義をスキップしました: "+(o&&o.id),e);}}}); /* 修正4: オブジェクト単位で例外を隔離し、1つの壊れたデータで全体の描画が止まらないようにする。stops が配列でない場合は空配列として扱う */
   // clip defs
   state.objects.filter(o=>o.clipOf).forEach(o=>{const cp=document.createElementNS(NS,"clipPath");cp.id="clip-"+o.id;defs.appendChild(cp);});
   try{buildProDefs(defs);}catch(e){} /* IMP-52/53/55: 不透明マスク・効果フィルタ・マスク図形やシンボル元のグラデーション定義 */
@@ -13068,7 +13075,7 @@ function renderAll(){
   const sorted=[...state.objects].sort((a,b)=>(layerOrder[a.layer]??0)-(layerOrder[b.layer]??0));
   const groups={};
   const laserMap=state.laserAssist?computeLaserOverlay():null; /* レーザー補助表示（ONのときだけ幾何判定する。OFF時は無コスト） */
-  sorted.forEach(o=>{
+  sorted.forEach(o=>{try{ /* 修正4: オブジェクト単位で例外を隔離する（1オブジェクトの描画例外で後続すべてが描画されなくなるのを防ぐ） */
     const layer=state.layers.find(l=>l.id===o.layer);if(layer&&!layer.visible)return;if(o.visible===false)return;
     const g=el("g",{"data-id":o.id});groups[o.id]=g;
     if(o._isClipSrc)g.style.display="none"; // クリップの型として使うだけのオブジェクトは画面に出さない
@@ -13104,12 +13111,12 @@ function renderAll(){
     else if(o.type==="mesh"){drawMeshPatches(o,g);} /* IMP-54: 格子パッチで補間描画 */
     else if(o.type==="symbolRef"){drawSymbolInstance(o,g);} /* IMP-55: 元オブジェクトをその場に描く（編集に追随） */
     if(laserMap){const LD=laserMap.get(o.id);if(LD)drawLaserOverlay(g,LD);} /* オブジェクトの g 内に描くので回転・拡縮・ドラッグにそのまま追従する。書き出しはデータから別途生成するため混入しない */
-  });
+    }catch(e){console.warn("オブジェクトの描画をスキップしました: "+(o&&o.id),e);}}); /* 修正4: 失敗したオブジェクトだけをスキップし、他は描き続ける */
   // clips: apply clip-path to clipped objects visually via attribute
-  state.objects.filter(o=>o.clipOf).forEach(o=>{const g=groups[o.id];if(g)g.setAttribute("clip-path",`url(#clip-${o.clipOf})`);
+  state.objects.filter(o=>o.clipOf).forEach(o=>{try{const g=groups[o.id];if(g)g.setAttribute("clip-path",`url(#clip-${o.clipOf})`);
     const cp=stage.querySelector("#clip-"+o.clipOf);const maskObj=state.objects.find(x=>x.id===o.clipOf);
     if(cp&&maskObj){const holder=document.createElementNS(NS,"g");holder.innerHTML="";cp.appendChild(holder);
-      const d=maskObj.type==="path"?pathD(maskObj):shapePathD(maskObj);const p=document.createElementNS(NS,"path");p.setAttribute("d",d);cp.appendChild(p);}});
+      const d=maskObj.type==="path"?pathD(maskObj):shapePathD(maskObj);const p=document.createElementNS(NS,"path");p.setAttribute("d",d);cp.appendChild(p);}}catch(e){console.warn("クリップ適用をスキップしました: "+(o&&o.id),e);}}); /* 修正4: クリップ適用もオブジェクト単位で例外を隔離する */
   // guides（書き出しには含まれない編集用オーバーレイ。非表示／ロック状態を反映する）
   if(state.guidesVisible!==false)state.guides.forEach((gd,i)=>{const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0];
     const cur=state.guidesLocked?"cursor:default":(gd.axis==="x"?"cursor:ew-resize":"cursor:ns-resize");
@@ -13211,7 +13218,22 @@ function renderSelection(){
   if(state.tool==="direct"||state.tool==="addAnchor"||state.tool==="delAnchor"||state.tool==="anchor"){
     const _hitA=(document.body.classList.contains("is-coarse")?44:38)/state.zoom; // C1: アンカー／ハンドルに画面上38〜44px相当（ズーム非連動）の透明ヒット領域
     selObjs().forEach(o=>{if(o.type==="mesh"){drawMeshHandles(o,ui);} /* IMP-54: メッシュの格子点 */
-    else if(o.anchors){o.anchors.forEach((a,i)=>{
+    else if(o.anchors){
+      /* 修正5: 巨大パス対策。従来はアンカー1個につき2〜5個のDOM要素を同期生成していたため、数万アンカーのパスで数秒ブロックしOSに終了されていた。
+         まず現在の可視範囲（pan/zoomから求めた矩形＋余白100px相当）内にあるアンカーだけをUI生成の対象にする（画面外アンカーはヒット判定も不要）。
+         それでも対象が4,000個を超える場合は、表示用アンカーをアンカーごとの rect ではなく1個の path 要素（各アンカー位置の小さい四角をサブパスとして結合）で描き、
+         ヒット用 rect は等間隔サンプリングで最大2,000個までに制限する。巨大パスではアンカー編集の精度より応答性を優先する。
+         通常サイズのパス（対象4,000個以下）では従来どおり全アンカーにUIを付ける（挙動不変） */
+      const _mg=100/state.zoom,_vx0=(-state.pan.x)/state.zoom-_mg,_vy0=(-state.pan.y)/state.zoom-_mg,_vx1=(vp.clientWidth-state.pan.x)/state.zoom+_mg,_vy1=(vp.clientHeight-state.pan.y)/state.zoom+_mg;
+      const _visA=[];o.anchors.forEach((a,i)=>{if(a.x>=_vx0&&a.x<=_vx1&&a.y>=_vy0&&a.y<=_vy1)_visA.push(i);});
+      if(_visA.length>4000){
+        const _as=10/state.zoom+4;let _ad="";
+        _visA.forEach(i=>{const a=o.anchors[i];_ad+="M"+(a.x-_as/2)+" "+(a.y-_as/2)+"h"+_as+"v"+_as+"h"+(-_as)+"Z";});
+        el("path",{d:_ad,class:"anchor"},ui);
+        const _step=Math.ceil(_visA.length/2000);
+        for(let _k=0;_k<_visA.length;_k+=_step){const i=_visA[_k],a=o.anchors[i];
+          el("rect",{x:a.x-_hitA/2,y:a.y-_hitA/2,width:_hitA,height:_hitA,fill:"transparent","data-anchor":i,"data-oid":o.id},ui);}
+      }else _visA.forEach(i=>{const a=o.anchors[i];
       if(a.hIn) {el("line",{x1:a.x,y1:a.y,x2:a.hIn.x,y2:a.hIn.y,class:"ctrl-line"},ui);el("circle",{cx:a.hIn.x,cy:a.hIn.y,r:_hitA/2,fill:"transparent","data-handle":"hin-"+i,"data-oid":o.id},ui);el("circle",{cx:a.hIn.x,cy:a.hIn.y,r:5/state.zoom+3,class:"handle","data-handle":"hin-"+i,"data-oid":o.id},ui);}
       if(a.hOut){el("line",{x1:a.x,y1:a.y,x2:a.hOut.x,y2:a.hOut.y,class:"ctrl-line"},ui);el("circle",{cx:a.hOut.x,cy:a.hOut.y,r:_hitA/2,fill:"transparent","data-handle":"hout-"+i,"data-oid":o.id},ui);el("circle",{cx:a.hOut.x,cy:a.hOut.y,r:5/state.zoom+3,class:"handle","data-handle":"hout-"+i,"data-oid":o.id},ui);}
       el("rect",{x:a.x-_hitA/2,y:a.y-_hitA/2,width:_hitA,height:_hitA,fill:"transparent","data-anchor":i,"data-oid":o.id},ui);
@@ -13904,6 +13926,7 @@ function updateBoardLabels(){const wrap=$("boardLabels");if(!wrap)return;const v
    updateBoardLabels（描画・パン・ズームのたびに呼ばれる）から追随させる */
 function positionBoardCtx(){
   const w=$("boardCtx");if(!w||!w.classList.contains("show"))return;
+  if(document.body.classList.contains("is-phone")){w.style.left="";w.style.top="";w.style.transform="";return;} /* 修正3: スマホではボードへの追随をやめ、インライン位置を消して CSS の左上固定配置に任せる（PC・タブレットは従来どおり追随） */
   const chip=document.querySelector('.board-chip[data-bid="'+state.activeBoard+'"]');
   const par=w.offsetParent;
   if(!chip||!par||chip.style.display==="none"||!chip.getBoundingClientRect().width){w.style.left="";w.style.top="";w.style.transform="";return;}
@@ -14010,7 +14033,8 @@ document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>set
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tabpage").forEach(p=>p.classList.remove("active"));$("tab-"+b.dataset.tab).classList.add("active");}));
 /* ドロップダウンを画面（visualViewport）内に必ず収める：右にはみ出す場合は内側へ寄せ、縦はCSSの max-height＋内部スクロールで最後まで辿れる */
 function placeDropdown(dd){try{dd.style.left="";dd.style.right="";const menu=dd.parentElement;if(!menu)return;const mr=menu.getBoundingClientRect();const r=dd.getBoundingClientRect();if(!r.width)return;const vv=window.visualViewport;const vw=vv?vv.width:window.innerWidth;const m=8;let want=r.left;if(r.right>vw-m)want=vw-m-r.width;if(want<m)want=m;if(Math.abs(want-r.left)>1){dd.style.right="auto";dd.style.left=Math.round(want-mr.left)+"px";}}catch(e){}}
-document.querySelectorAll("[data-menu]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const dd=$("dd-"+b.dataset.menu);const was=dd.classList.contains("open");document.querySelectorAll(".dropdown").forEach(d=>{d.classList.remove("open");d.style.left="";d.style.right="";});if(!was){dd.classList.add("open");placeDropdown(dd);}}));
+document.querySelectorAll("[data-menu]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const dd=$("dd-"+b.dataset.menu);const was=dd.classList.contains("open");document.querySelectorAll(".dropdown").forEach(d=>{d.classList.remove("open");d.style.left="";d.style.right="";});document.body.classList.remove("menu-open"); /* 修正2: メニューが開いている間だけ body.menu-open を付け、選択バー等を隠す */
+if(!was){dd.classList.add("open");document.body.classList.add("menu-open");placeDropdown(dd);}}));
 window.addEventListener("resize",()=>{document.querySelectorAll(".dropdown").forEach(d=>{d.style.left="";d.style.right="";});});
 /* メニュー内スクロールと項目タップの誤爆防止＋スクロールをメニュー内で完結させる（キャンバス側へ伝えない） */
 document.querySelectorAll(".dropdown").forEach(dd=>{let _sx=0,_sy=0,_scrolled=false;
@@ -14019,7 +14043,7 @@ document.querySelectorAll(".dropdown").forEach(dd=>{let _sx=0,_sy=0,_scrolled=fa
   dd.addEventListener("click",e=>{if(_scrolled){e.stopPropagation();e.preventDefault();_scrolled=false;}},true);
   dd.addEventListener("touchmove",e=>{e.stopPropagation();},{passive:true});
   dd.addEventListener("wheel",e=>{e.stopPropagation();},{passive:true});});
-document.addEventListener("click",()=>document.querySelectorAll(".dropdown").forEach(d=>d.classList.remove("open")));
+document.addEventListener("click",()=>{document.querySelectorAll(".dropdown").forEach(d=>d.classList.remove("open"));document.body.classList.remove("menu-open");}); /* 修正2: 全メニューを閉じたら menu-open も外し、選択バー等を戻す */
 /* タブレット横向きのドック開閉でキャンバス幅が変わるため、フィット表示中なら追従して再フィットする（手動で動かした表示はそのまま。ラベルとルーラーだけ追従させる） */
 function refitDockSoon(){try{if(!currentDevice||currentDevice.effective!=="tablet"||currentDevice.orientation!=="landscape")return;requestAnimationFrame(()=>{try{drawRulers();updateBoardLabels();layoutFab();if(!_viewMoved)zoomFit();}catch(e){}});}catch(e){}}
 function togglePanel(){$("panel").classList.toggle("open");document.body.classList.toggle("panel-open",$("panel").classList.contains("open"));syncFabLabel();refitDockSoon();}
@@ -14183,7 +14207,14 @@ function saveDraft(){if(!isLicensed())return false; /* 未登録の間は自動�
   if(el)el.textContent=(currentDevice&&currentDevice.effective==="phone")?"保存済み ✓":("保存済み ✓ "+tm);
   rotateEmergency(str);return true;
  }catch(e){if(el)el.textContent="自動保存: 利用できません";return false;}}
-function checkDraft(){if(!isLicensed())return; /* 未登録の間は復元バーも出さない（下書きの復元は登録後のみ） */ try{const raw=localStorage.getItem(DRAFT_KEY)||localStorage.getItem("vectorKobo.emg.0");if(!raw)return;const d=JSON.parse(raw);let has=false;
+function checkDraft(){if(!isLicensed())return; /* 未登録の間は復元バーも出さない（下書きの復元は登録後のみ） */
+  let raw=null;try{raw=localStorage.getItem(DRAFT_KEY)||localStorage.getItem("vectorKobo.emg.0");}catch(e){}
+  if(!raw)return;
+  let d=null;
+  try{d=JSON.parse(raw);}catch(e){ /* 修正5: 壊れた下書きで起動が止まらないようにする。文字列は消さずに退避キーへ写し、DRAFT_KEY はそのままでは使わず復元バーも出さない（通常起動できる） */
+    try{localStorage.setItem("vectorKobo.draft.corrupt."+Date.now(),raw);}catch(e2){}
+    return;}
+  try{let has=false;
   if(d&&Array.isArray(d.docs))has=d.docs.some(x=>x.data&&Array.isArray(x.data.objects)&&x.data.objects.length>0);
   else if(d&&d.data)has=Array.isArray(d.data.objects)&&d.data.objects.length>0;
   if(has){$("restoreWhen").textContent=new Date(d.savedAt||Date.now()).toLocaleString("ja-JP");$("restoreBar").hidden=false;}}catch(e){}}
@@ -14198,7 +14229,7 @@ function restoreDraft(){if(!isLicensed())return; /* 未登録の間は自動保�
   docs.forEach(x=>x.data.objects.forEach(o=>{if(o.svgInner)o.svgInner=sanitizeSvgInnerString(o.svgInner);}));
   const target=docs.find(x=>x.id===act)||docs[docs.length-1];
   activeDocId=target.id;applyDocData(target.data);
-  $("restoreBar").hidden=true;renderDocTabs();fitIfMobile();toast(docs.length+"件のドキュメントを復元しました");maybeShowLicenseBar();}catch(e){toast("下書きを復元できませんでした");}}
+  $("restoreBar").hidden=true;renderDocTabs();fitIfMobile();toast(docs.length+"件のドキュメントを復元しました");maybeShowLicenseBar();}catch(e){toast("下書きを復元できませんでした。この下書きを破棄して起動するには、復元バーの『破棄する』を使ってください");}} /* 修正5: 復元に失敗したときの逃げ道（破棄して起動する手順）を明示する */
 function discardDraft(){ // B2: 破棄には確認を挟み、緊急バックアップは即座に上書きしない
   askConfirm("前回の作業（下書き）を破棄しますか？破棄すると、この下書きからは復元できなくなります。",()=>{try{localStorage.removeItem(DRAFT_KEY);}catch(e){}_emgHoldUntil=Date.now()+10*60000;$("restoreBar").hidden=true;saveDraftSoon();maybeShowLicenseBar();toast("下書きを破棄しました");});}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")saveDraft();});
@@ -17734,13 +17765,17 @@ try{
   var POS_KEY="vectorKobo.ctxbarPos",CMP_KEY="vectorKobo.ctxbarCompact";
   function clampPos(x,y){
     var w=bar.offsetWidth||280,h=bar.offsetHeight||52;
+    if(h>window.innerHeight*0.5)h=52; /* 修正1: 異常に伸びた状態の高さで位置計算すると画面外に出るため、画面高の50%を超える場合は通常の高さ52として計算する */
+    if(w>window.innerWidth)w=280; /* 修正1: 幅も同様に、画面幅を超える異常値の場合は通常の幅280として計算する */
     var maxX=Math.max(4,window.innerWidth-w-4),maxY=Math.max(4,window.innerHeight-h-4);
     return {x:Math.min(Math.max(4,x),maxX),y:Math.min(Math.max(4,y),maxY)};
   }
   function applyCtxPos(){
     if(!bar)return;var raw=null;try{raw=JSON.parse(localStorage.getItem(POS_KEY)||"null");}catch(e){}
     if(!raw||typeof raw.x!=="number")return;
-    bar.classList.add("ctx-custom");
+    /* フリーズ修正: classList.add は「ctx-custom」が付与済みでも class 属性への書き込み（ミューテーション）が発生し、class監視オブザーバ（下記 MutationObserver）が自分自身を再発火させ続けるマイクロタスク無限ループになる。付いていない場合だけ add するようガードし、属性書き込み自体を断つ */
+    if(!bar.classList.contains("ctx-custom"))bar.classList.add("ctx-custom");
+    bar.style.bottom="auto"; /* 修正1: CSS側の対策と二重に、インラインでも bottom を無効化して全高化を防ぐ */
     var p=clampPos(raw.x,raw.y);bar.style.left=p.x+"px";bar.style.top=p.y+"px";
   }
   function applyCtxCompact(){
@@ -17753,7 +17788,9 @@ try{
     grip.addEventListener("pointerdown",function(e){
       e.preventDefault();e.stopPropagation();
       var r=bar.getBoundingClientRect();
-      bar.classList.add("ctx-custom");bar.style.left=r.left+"px";bar.style.top=r.top+"px";
+      /* フリーズ修正: ここも上記 applyCtxPos と同じ理由（付与済みでも classList.add が属性書き込みを起こし、class監視オブザーバが再発火して無限ループになる）で、付いていない場合だけ add する */
+      if(!bar.classList.contains("ctx-custom"))bar.classList.add("ctx-custom");
+      bar.style.bottom="auto";bar.style.left=r.left+"px";bar.style.top=r.top+"px"; /* 修正1: ドラッグ開始時にも bottom をインラインで無効化する（二重防御） */
       dragCtx={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};
       try{grip.setPointerCapture(e.pointerId);}catch(err){}
     });
@@ -17782,7 +17819,14 @@ try{
       syncChip();
       new MutationObserver(syncChip).observe(ctxCount,{childList:true,characterData:true,subtree:true});
     }
-    new MutationObserver(function(){if(bar.classList.contains("show"))applyCtxPos();}).observe(bar,{attributes:true,attributeFilter:["class"]});
+    /* フリーズ修正（防御）: この class 監視オブザーバのコールバックが applyCtxPos を呼び、その処理中の class 属性書き込みでオブザーバが再発火すると無限ループになるため、実行中フラグで再入を抑止する。フラグは処理終了時に必ず解除する */
+    var _ctxPosRunning=false;
+    new MutationObserver(function(){
+      if(_ctxPosRunning)return;
+      _ctxPosRunning=true;
+      try{if(bar.classList.contains("show"))applyCtxPos();}
+      finally{_ctxPosRunning=false;}
+    }).observe(bar,{attributes:true,attributeFilter:["class"]});
     window.addEventListener("resize",function(){if(bar.classList.contains("ctx-custom"))applyCtxPos();});
   }
 
