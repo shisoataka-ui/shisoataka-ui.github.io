@@ -657,6 +657,17 @@ body.is-phone .board-ctx #bcUnit{flex:1 1 42%;min-width:0}
 .ctxbar.ctx-compact>*{display:none!important}
 .ctxbar.ctx-compact .ctx-chip{display:inline-flex!important;align-items:center;gap:5px}
 .ctxbar.ctx-compact .ctx-grip{display:inline-flex!important}
+/* N-07: 整列ポップアップ（#ctxBar の「整列」ボタン用。ctxBar と同系のダークUI・ボタンは44px以上のタッチサイズ） */
+.align-pop{position:fixed;z-index:90;display:none;width:min(324px,calc(100vw - 16px));background:#111827;color:#fff;border:1px solid #374151;border-radius:14px;padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.align-pop.show{display:block}
+.align-pop-row{display:flex;gap:6px;margin-bottom:6px}
+.align-pop-row:last-child{margin-bottom:0}
+.align-pop-row[hidden]{display:none}
+.align-pop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.align-pop button{background:#1f2937;color:#fff;border:1px solid #374151;border-radius:10px;padding:6px;font-size:12px;font-weight:700;min-height:44px;flex:1;white-space:nowrap}
+.align-pop-grid button{flex:none}
+.align-pop button:hover{background:#2563eb}
+.align-pop button.on{background:#2563eb;border-color:#93c5fd}
 .sb-hist{font-size:11px;color:var(--mut);white-space:nowrap}
 body.is-phone .sb-hist{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .undo-btn{font-size:16px;min-width:44px}
@@ -688,6 +699,38 @@ body.tb-h .toolbar{order:2;width:100%;height:auto;flex-direction:row;overflow-x:
 body.tb-h .toolbar .tool{width:auto;min-width:58px;flex-direction:column;justify-content:center;gap:1px;padding:5px 4px}
 body.tb-h .toolbar .tgroup{writing-mode:horizontal-tmp}
 body.tb-h .toolbar .tgroup{display:none}
+/* ===== UI点検 U系列（U-01〜U-08）：レイアウト・表示のみの修正（機能の挙動は変えない） ===== */
+/* U-01: 「位置と大きさ・変形」等のグリッドをパネル幅に追随させる。列は minmax(0,1fr) で縮み、入力欄は min-width:0 で列幅に収まり、ラベルは割れない */
+.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid2>*,.grid3>*{min-width:0}
+.grid2 label.small,.grid3 label.small{white-space:nowrap;min-width:0}
+.grid2 label input,.grid3 label input{flex:1 1 auto;min-width:0;width:100%}
+/* U-02: パネルタブバーは横スクロール可能にし（スクロールバーは出さない）、タブの左右余白を詰める。選択中タブの表示範囲への追随は JS 側（scrollIntoView）で行う */
+.tabs{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;padding-left:7px;padding-right:7px}
+body.is-phone .tabs button{padding-left:8px;padding-right:8px}
+/* U-03: ステータスバーの項目は折り返して1文字縦積みにしない。幅が足りない帯域では低優先項目（端末・座標・オブジェクト数・履歴ラベル）を隠して1行に収める */
+.statusbar span,.statusbar .btn{white-space:nowrap}
+@media(max-width:1320px){
+  .statusbar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .statusbar::-webkit-scrollbar{display:none}
+  .statusbar>*{flex-shrink:0}
+  .statusbar .sb-low{display:none!important}
+}
+/* U-05: トースト本文に✕ボタン分の右余白を確保し、本文が✕の下に回り込まないようにする */
+#toastMsg{padding-right:36px}
+body.is-coarse #toastMsg{padding-right:44px}
+/* U-07: 選択バー（ctxBar）の初期位置をステータスバーの上側へ（ステータスバーと重ねない）。ドラッグで保存した位置（.ctx-custom＋インライン top/left）があれば従来どおりそちらが優先される */
+.ctxbar{bottom:104px}
+body.is-tablet .ctxbar{bottom:88px}
+body.is-phone .ctxbar{bottom:60px;max-width:calc(100% - 140px)} /* 右下の「パネル」ボタン（FAB）と同じ高さ帯になるため、横方向はFABの手前で止める（バー内は横スクロールで全項目に届く） */
+/* U-08: スマホでは「保存済み」をステータスバーの先頭に寄せて初期表示で必ず見えるようにし、スライダー等の幅配分も見直す（横スクロール自体は残す） */
+body.is-phone .statusbar{gap:6px}
+body.is-phone #stSave{order:-1}
+body.is-phone .statusbar .sb-hist{max-width:84px}
+body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
 </style>
 <script>try{var _tm0=localStorage.getItem("vectorKobo.theme")||"system";var _dk0=_tm0==="dark"||(_tm0==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dk0?"dark":"light";document.documentElement.dataset.themeMode=_tm0;}catch(e){document.documentElement.dataset.theme="light";}</script>
 </head>
@@ -712,7 +755,7 @@ body.tb-h .toolbar .tgroup{display:none}
       <button onclick="closeActiveDoc()">このドキュメントを閉じる</button>
       <button onclick="cycleDoc(1)">次のドキュメントへ切替</button>
       <button onclick="cycleDoc(-1)">前のドキュメントへ切替</button>
-      <button onclick="runExport('project')">プロジェクトを保存（JSON）</button>
+      <button onclick="runExport('project')">プロジェクトを保存（JSON） <kbd>Ctrl+Shift+S</kbd></button>
       <button onclick="document.getElementById('loadProj').click()">プロジェクトを開く</button>
       <button onclick="document.getElementById('importSvgEdit').click()">SVGを開く（編集できる形で取り込む）</button>
       <button onclick="runExport('svg')">SVGで書き出し</button>
@@ -745,10 +788,10 @@ body.tb-h .toolbar .tgroup{display:none}
     <div class="menu"><button data-menu="obj">オブジェクト</button><div class="dropdown" id="dd-obj">
       <button onclick="groupSel()">グループ化 <kbd>Ctrl+G</kbd></button>
       <button onclick="ungroupSel()">グループ解除 <kbd>Ctrl+Shift+G</kbd></button>
-      <button onclick="makeClip()">クリッピングマスクを作成</button>
-      <button onclick="releaseClip()">クリッピングマスクを解除</button>
+      <button onclick="makeClip()">クリッピングマスクを作成 <kbd>Ctrl+7</kbd></button>
+      <button onclick="releaseClip()">クリッピングマスクを解除 <kbd>Alt+Ctrl+7</kbd></button>
       <button onclick="makeCompound()">複合パスを作成</button>
-      <button onclick="outlineSel()">アウトライン化（図形・文字→パス）</button>
+      <button onclick="outlineSel()">アウトライン化（図形・文字→パス） <kbd>Ctrl+Shift+O</kbd></button>
       <button onclick="bringToFront()">最前面へ <kbd>Ctrl+Shift+]</kbd></button>
       <button onclick="sendToBack()">最背面へ <kbd>Ctrl+Shift+[</kbd></button>
       <button onclick="stepForward()">1つ前面へ <kbd>Ctrl+]</kbd></button>
@@ -844,7 +887,7 @@ body.tb-h .toolbar .tgroup{display:none}
       <button class="tool" data-tool="eyedropper" title="スポイトツール（I）— オブジェクトをクリックして色を拾い、選択中に適用"><span class="ic">💧</span><span class="lbl">スポイト</span></button>
       <button class="tool" data-adv="1" data-tool="blend" title="ブレンドツール（W）— 2つのオブジェクトを順にクリックして中間形を作ります"><span class="ic">◐</span><span class="lbl">ブレンド</span></button>
       <button class="tool" data-badv="1" data-tool="shapebuilder" title="シェイプ形成ツール（Shift+M）— 図形をなぞると合体、Alt+なぞりで削除"><span class="ic">⬢</span><span class="lbl">シェイプ形成</span></button>
-      <button class="tool" data-adv="1" data-tool="livepaint" title="ライブペイントツール — 交差する図形で区切られた面（領域）をクリックして塗ります"><span class="ic">🪣</span><span class="lbl">ライブペイント</span></button>
+      <button class="tool" data-adv="1" data-tool="livepaint" title="ライブペイントツール（K）— 交差する図形で区切られた面（領域）をクリックして塗ります"><span class="ic">🪣</span><span class="lbl">ライブペイント</span></button>
       <div class="tgroup">変形・表示</div>
       <button class="tool" data-badv="1" data-tool="rotate" title="回転ツール（R）— クリックで中心を置き、ドラッグで回転"><span class="ic">⟳</span><span class="lbl">回転</span></button>
       <button class="tool" data-badv="1" data-tool="scale" title="拡大縮小ツール（S）— ドラッグで拡縮"><span class="ic">⤢</span><span class="lbl">拡大縮小</span></button>
@@ -858,7 +901,32 @@ body.tb-h .toolbar .tgroup{display:none}
     <section class="stage-wrap">
       <div class="touch-hint" id="touchHint"><span id="touchHintText">タッチ操作：1本指で描画・移動 ／ 2本指タップで「元に戻す」・3本指タップで「やり直し」 ／ ツールは下のバー（スマホ）または左バー（タブレット）から選べます。右下の「パネル」から色やレイヤーを変更できます。</span><button class="touch-hint-x" onclick="dismissTouchHint()" aria-label="ヒントを閉じる" title="ヒントを閉じる（「表示」メニューから再表示できます）">✕</button></div>
       <button class="fs-exit" id="fsExit" onclick="toggleFullscreenMode()" aria-label="全画面モードを終了">✕ 全画面を終了</button>
-      <div class="ctxbar" id="ctxBar"><button type="button" class="ctx-grip" id="ctxGrip" aria-label="選択中アクションバーを移動（ドラッグで移動）" title="ドラッグで移動">⠿</button><button type="button" class="ctx-mini-btn" id="ctxCompactBtn" aria-label="選択中アクションバーを小さくする" title="小さくする">－</button><span id="ctxCount">選択中</span><button onclick="duplicateSel()">複製</button><button onclick="bringToFront()">最前面</button><button onclick="sendToBack()">最背面</button><button onclick="stepForward()">1つ前へ</button><button onclick="stepBackward()">1つ後ろへ</button><button onclick="groupSel()">グループ化</button><button onclick="transformSel('flipH')">左右反転</button><button onclick="transformSel('flipV')">上下反転</button><button onclick="toggleLockSel()">ロック</button><button onclick="deleteSel()">削除</button><button onclick="openCtxMore()" aria-label="その他の操作（レイヤーパネルを開く）">…</button><button type="button" class="ctx-chip" id="ctxChip" aria-label="選択中アクションバーを元の大きさに戻す" title="タップで元の大きさに戻す">⠿ <span id="ctxChipCount">選択中</span> ↩↪</button></div>
+      <div class="ctxbar" id="ctxBar"><button type="button" class="ctx-grip" id="ctxGrip" aria-label="選択中アクションバーを移動（ドラッグで移動）" title="ドラッグで移動">⠿</button><button type="button" class="ctx-mini-btn" id="ctxCompactBtn" aria-label="選択中アクションバーを小さくする" title="小さくする">－</button><span id="ctxCount">選択中</span><button onclick="duplicateSel()">複製</button><button onclick="bringToFront()">最前面</button><button onclick="sendToBack()">最背面</button><button onclick="stepForward()">1つ前へ</button><button onclick="stepBackward()">1つ後ろへ</button><button onclick="groupSel()">グループ化</button><button onclick="transformSel('flipH')">左右反転</button><button onclick="transformSel('flipV')">上下反転</button><button onclick="toggleLockSel()">ロック</button><button onclick="deleteSel()">削除</button><button type="button" id="ctxAlignBtn" onclick="toggleAlignPop(event)">整列</button><button onclick="openCtxMore()" aria-label="その他の操作（レイヤーパネルを開く）">…</button><button type="button" class="ctx-chip" id="ctxChip" aria-label="選択中アクションバーを元の大きさに戻す" title="タップで元の大きさに戻す">⠿ <span id="ctxChipCount">選択中</span> ↩↪</button></div>
+      <div class="align-pop" id="alignPop" role="group" aria-label="整列">
+        <div class="align-pop-row">
+          <button type="button" data-basis="selection" onclick="alignPopSetBasis('selection')">選択範囲</button>
+          <button type="button" data-basis="board" onclick="alignPopSetBasis('board')">アートボード</button>
+          <button type="button" data-basis="key" onclick="alignPopSetBasis('key')">基準の図形</button>
+        </div>
+        <div class="align-pop-grid">
+          <button type="button" onclick="alignPopAlign('left')">左揃え</button>
+          <button type="button" onclick="alignPopAlign('hcenter')">左右中央</button>
+          <button type="button" onclick="alignPopAlign('right')">右揃え</button>
+          <button type="button" onclick="alignPopAlign('top')">上揃え</button>
+          <button type="button" onclick="alignPopAlign('vcenter')">上下中央</button>
+          <button type="button" onclick="alignPopAlign('bottom')">下揃え</button>
+        </div>
+        <div class="align-pop-row">
+          <button type="button" onclick="alignPopDistribute('h')">横に等間隔</button>
+          <button type="button" onclick="alignPopDistribute('v')">縦に等間隔</button>
+        </div>
+        <div class="align-pop-row">
+          <button type="button" onclick="alignPopOverlap()">基準に重ねる（中央を一致）</button>
+        </div>
+        <div class="align-pop-row" id="alignPopKeyRow" hidden>
+          <button type="button" onclick="clearKeyObj()">基準を解除</button>
+        </div>
+      </div>
             <div class="board-ctx" id="boardCtx" role="group" aria-label="アートボードの数値入力（アートボードツール選択時に表示）"><span class="bc-title">アートボード</span><label>X <input type="text" data-num inputmode="decimal" id="bcX" aria-label="アートボードのX位置（近くの入力欄）"></label><label>Y <input type="text" data-num inputmode="decimal" id="bcY" aria-label="アートボードのY位置（近くの入力欄）"></label><label>幅 <input type="text" data-num inputmode="decimal" id="bcW" aria-label="アートボードの幅（近くの入力欄）"></label><label>高さ <input type="text" data-num inputmode="decimal" id="bcH" aria-label="アートボードの高さ（近くの入力欄）"></label><select id="bcUnit" aria-label="アートボード数値の単位"><option value="mm">mm（実寸）</option><option value="px">px</option></select></div>
 <div class="ruler-top" id="rulerTop" title="ここから下にドラッグすると横ガイドを作れます"></div>
       <div class="canvas-row">
@@ -871,7 +939,7 @@ body.tb-h .toolbar .tgroup{display:none}
       <div class="statusbar">
         <span class="sb-opt">ツール: <b id="stTool">選択</b></span>
         <span class="sb-opt">選択中: <b id="stSel">なし</b></span>
-        <span class="hide-phone">座標: <b id="stPos">—</b></span>
+        <span class="hide-phone sb-low">座標: <b id="stPos">—</b></span>
         <button class="btn sb-undo" data-undobtn onclick="undo()" aria-label="元に戻す" title="元に戻す">↩</button>
         <button class="btn sb-undo" data-redobtn onclick="redo()" aria-label="やり直し" title="やり直し">↪</button><span class="sb-hist" id="stUndoLabel" title="次の「元に戻す」で戻る操作／次の「やり直し」で進む操作"></span>
         <button class="btn" onclick="openTab('history')" title="操作履歴パネルを開く（任意の時点へ移動できます）">履歴</button>
@@ -879,10 +947,10 @@ body.tb-h .toolbar .tgroup{display:none}
         <button class="btn sb-zbtn" id="zoomOutBtn" aria-label="縮小（長押しで連続）">−</button>
         <input type="range" id="zoomRange" min="0" max="1000" value="500" style="width:90px" aria-label="ズーム倍率（対数スライダー）">
         <button class="btn sb-zbtn" id="zoomInBtn" aria-label="拡大（長押しで連続）">＋</button>
-        <span class="hide-phone">オブジェクト: <b id="stCount">0</b>個</span>
+        <span class="hide-phone sb-low">オブジェクト: <b id="stCount">0</b>個</span>
         <span class="hide-phone" id="stSave">自動保存: —</span>
-        <span class="hide-phone" id="stHist"></span>
-        <span class="hide-phone" id="stDeviceWrap">端末: <b id="stDevice">—</b></span>
+        <span class="hide-phone sb-low" id="stHist"></span>
+        <span class="hide-phone sb-low" id="stDeviceWrap">端末: <b id="stDevice">—</b></span>
         <span style="margin-left:auto"></span>
         <button class="btn" onclick="document.getElementById('helpDlg').showModal()" title="使い方・ショートカット（ヘルプ）を開く">？ ヘルプ</button>
         <button class="btn" onclick="openBugReport()" title="不具合報告（バージョン情報を含む報告文を作ります）">不具合報告</button>
@@ -1130,7 +1198,7 @@ body.tb-h .toolbar .tgroup{display:none}
       <!-- ARRANGE -->
       <div class="tabpage" id="tab-arrange">
         <h3>↔ 整列（2つ以上選択で有効）</h3>
-        <div class="row"><label class="small">整列の基準 <select id="alignBasis"><option value="selection">選択範囲（全体の外枠）</option><option value="board">アートボード</option><option value="key">キーオブジェクト（最後に選んだもの）</option></select></label></div>
+        <div class="row"><label class="small">整列の基準 <select id="alignBasis"><option value="selection">選択範囲（全体の外枠）</option><option value="board">アートボード</option><option value="key">基準の図形（キーオブジェクト）</option></select></label></div>
         <div class="grid3">
           <button onclick="alignSel('left')">左揃え</button><button onclick="alignSel('hcenter')">左右中央</button><button onclick="alignSel('right')">右揃え</button>
           <button onclick="alignSel('top')">上揃え</button><button onclick="alignSel('vcenter')">上下中央</button><button onclick="alignSel('bottom')">下揃え</button>
@@ -1166,6 +1234,13 @@ body.tb-h .toolbar .tgroup{display:none}
           <button onclick="averageAnchors('both')">アンカー平均化（両方）</button>
         </div>
         <div class="hint">アンカーの平均化：なげなわ等で複数のアンカーを選んでから押すと、選んだアンカーの座標を平均値にそろえます（「両方」は1点に集約）。ハンドルもアンカーと一緒に動きます。</div>
+        <h3>アンカーの整列（なげなわ等でアンカーを複数選択したとき）</h3>
+        <div class="grid3">
+          <button onclick="alignAnchors('left')">左揃え</button><button onclick="alignAnchors('hcenter')">左右中央</button><button onclick="alignAnchors('right')">右揃え</button>
+          <button onclick="alignAnchors('top')">上揃え</button><button onclick="alignAnchors('vcenter')">上下中央</button><button onclick="alignAnchors('bottom')">下揃え</button>
+        </div>
+        <div class="grid2"><button onclick="distributeAnchors('x')">横に等間隔</button><button onclick="distributeAnchors('y')">縦に等間隔</button></div>
+        <div class="hint">平均化＝選んだアンカーの平均値にそろえる／整列＝選んだアンカー全体の端・中央にそろえる／分布＝端のアンカーは固定で間を等間隔にする</div>
         <h3>🔁 リピート（複製を並べる）</h3>
         <div class="hint">選択したオブジェクトを、円形・格子状・鏡像に自動で複製します。元の図形を中心に広がる花びら模様や、タイル状の配置がすぐ作れます。</div>
         <div class="grid3">
@@ -1744,6 +1819,8 @@ body.tb-h .toolbar .tgroup{display:none}
         <tr><td>S</td><td>拡大縮小</td><td>O</td><td>反転</td></tr>
         <tr><td>H</td><td>手のひら</td><td>Q</td><td>なげなわ</td></tr>
         <tr><td>Shift+O</td><td>アートボード</td><td>= / -</td><td>アンカー追加 / 削除</td></tr>
+        <tr><td>K</td><td>ライブペイント</td><td>\</td><td>直線</td></tr>
+        <tr><td>Z</td><td>ズーム</td><td>Shift+E</td><td>消しゴム</td></tr>
         <tr><td>G</td><td>グラデーション欄へ移動</td><td>D</td><td>塗り・線を初期値に戻す</td></tr>
       </table>
       <p style="margin:8px 0 2px"><b>操作のショートカット</b></p>
@@ -1755,7 +1832,11 @@ body.tb-h .toolbar .tgroup{display:none}
         <tr><td>Ctrl+G</td><td>グループ化</td><td>Ctrl+Shift+G</td><td>グループ解除</td></tr>
         <tr><td>Ctrl+A</td><td>すべて選択</td><td>Ctrl+N</td><td>新規ドキュメント</td></tr>
         <tr><td>Ctrl+S</td><td>下書きを保存（ファイル保存は「プロジェクトを保存」）</td><td>Delete</td><td>削除</td></tr>
+        <tr><td>Ctrl+Shift+S</td><td>プロジェクトを保存（別名で保存）</td><td>Ctrl+2</td><td>ロック切替</td></tr>
+        <tr><td>Ctrl+3</td><td>隠す（表示切替）</td><td>Ctrl+7</td><td>クリッピングマスク作成</td></tr>
+        <tr><td>Ctrl+Alt+7</td><td>クリッピングマスク解除</td><td>Ctrl+Shift+O</td><td>テキストのアウトライン化</td></tr>
         <tr><td>Ctrl+0</td><td>全体表示</td><td>Ctrl+1</td><td>100%表示</td></tr>
+        <tr><td>Ctrl+＋ / Ctrl+－</td><td>ズームイン / ズームアウト</td><td>Ctrl+U</td><td>スナップ（スマートガイド）の有効・無効</td></tr>
         <tr><td>矢印キー</td><td>微移動（Shiftで10px）</td><td>Space+ドラッグ</td><td>画面移動</td></tr>
         <tr><td>Alt+ドラッグ</td><td>複製しながら移動</td><td></td><td></td></tr>
       </table>
@@ -1765,6 +1846,12 @@ body.tb-h .toolbar .tgroup{display:none}
     <p><b>なげなわの部分選択：</b>なげなわで囲むと、オブジェクト選択に加えて、囲んだ範囲内のアンカーポイントだけを点単位で選べます。選んだ点はそのままドラッグでまとめて動かせます（アンカー編集ツールでも同じ点が選ばれた状態になります）。</p>
   </div>
   <button class="btn primary" onclick="document.getElementById('helpDlg').close()" style="margin-top:12px">閉じる</button>
+</dialog>
+<dialog id="updateDlg">
+  <h2 style="margin-top:0">アップデートのお知らせ</h2>
+  <p style="font-size:13px;margin:4px 0 8px">カーヴェリアが <b>バージョン <span id="updateVer"></span></b> になりました。</p>
+  <ul id="updateNotes" style="font-size:13px;line-height:1.9;margin:0;padding-left:20px"></ul>
+  <button class="btn primary" onclick="closeUpdateNotice()" style="margin-top:12px">閉じる</button>
 </dialog>
 <dialog id="renderDlg">
   <h2 style="margin-top:0">描画設定</h2>
@@ -12914,7 +13001,7 @@ let state={
   activeBoard:"b1",
   layers:[{id:"l1",name:"レイヤー 1",visible:true,locked:false}],
   activeLayer:"l1",
-  objects:[], selected:[], guides:[], guidesVisible:true, guidesLocked:false, laserAssist:false, lassoAnchors:[], // lassoAnchors: なげなわで点単位に選んだ [{oid,idx}]（部分選択）／laserAssist: レーザー補助表示（切り抜き部分の色付け。表示だけの補助で書き出しには含めない）
+  objects:[], selected:[], keyObjId:null, /* N-08: 基準オブジェクト：明示指定した整列基準の図形ID（未指定は null） */ guides:[], guidesVisible:true, guidesLocked:false, laserAssist:false, lassoAnchors:[], // lassoAnchors: なげなわで点単位に選んだ [{oid,idx}]（部分選択）／laserAssist: レーザー補助表示（切り抜き部分の色付け。表示だけの補助で書き出しには含めない）
 
   zoom:1, pan:{x:0,y:0}, grid:false, outline:false, snap:true,
   gradStops:[{offset:0,color:"#3b82f6"},{offset:1,color:"#a855f7"}],
@@ -12954,9 +13041,24 @@ function _bigRef(v){let h=0;for(let i=0;i<v.length;i+=97)h=(Math.imul(h,31)+v.ch
 function _bigUnref(v){if(typeof v==="string"&&v.length>2&&v.charCodeAt(0)===0x27E6&&v.charCodeAt(v.length-1)===0x27E7){const r=_bigStrCache.get(v.slice(1,-1));if(r!==undefined)return r;}return v;}
 function snapshot(){return JSON.stringify({boards:state.boards,layers:state.layers,objects:state.objects,symbols:state.symbols,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,uid},(k,v)=>(typeof v==="string"&&v.length>4000&&(k==="href"||k==="svgInner"))?_bigRef(v):v);} /* laserAssist は表示設定なので履歴には含めない（Undoで表示が勝手に切り替わらないように）。保存は captureDocData 側で持つ */
 let _histLabels=[];
+let _histUnits=[]; /* N-09: ツール連動のUndo単位：_histLabels と並行する単位タグ配列（"anchor"=アンカー単位 / "object"=オブジェクト単位） */
+let _penHistStart=-1; /* N-09: ツール連動のUndo単位：描画中の下書きが anchor エントリを積み始める直前の hIndex（-1=描画中でない） */
 function histLabelFor(prevSnap,newSnap){try{if(!prevSnap)return "作業の開始";const a=JSON.parse(prevSnap),b=JSON.parse(newSnap);const ao=(a.objects||[]),bo=(b.objects||[]);if(bo.length>ao.length){const aIds=new Set(ao.map(x=>x.id));const added=bo.filter(o=>!aIds.has(o.id));return (added.length?(added[added.length-1].name||added[added.length-1].type||"図形"):"図形")+"の追加";}if(bo.length<ao.length)return "削除";if((b.layers||[]).length!==(a.layers||[]).length)return "レイヤーの変更";if(JSON.stringify(b.boards)!==JSON.stringify(a.boards))return "アートボードの変更";const aById=new Map(ao.map(x=>[x.id,x]));const changed=bo.find(o=>{const x=aById.get(o.id);return x&&JSON.stringify(x)!==JSON.stringify(o);});if(changed)return (changed.name||changed.type||"図形")+"の編集";return "編集";}catch(e){return "編集";}} /* F-10: 追加・変更の照合は Set/Map で1走査にする（従来は some/find の入れ子で図形数の二乗に比例し、図形を1個確定するたびに重くなっていた） */
-function pushHistory(){_invalidateSnapCache();const snap=snapshot();if(state.history[state.hIndex]===snap){saveDraftSoon();return;}const _lbl=histLabelFor(state.history[state.hIndex],snap);state.history=state.history.slice(0,state.hIndex+1);_histLabels=_histLabels.slice(0,state.hIndex+1);state.history.push(snap);_histLabels.push(_lbl);const _maxN=snap.length>1500000?16:120;while(state.history.length>_maxN){state.history.shift();_histLabels.shift();} /* FB9-H02: スナップショット1枚が大きい文書（実測で1枚約920KB）では保持段数も絞り、履歴の蓄積でメモリが膨らまないようにする */let _hb=0;state.history.forEach(s=>_hb+=s?s.length:0);while(_hb>6000000&&state.history.length>10){_hb-=state.history[0]?state.history[0].length:0;state.history.shift();_histLabels.shift();}state.hIndex=state.history.length-1;updateUndoBtns();saveDraftSoon();}
-function restore(s){try{const d=JSON.parse(s,(k,v)=>_bigUnref(v));if(!d||!Array.isArray(d.boards)||!Array.isArray(d.layers)||!Array.isArray(d.objects))return;state.boards=d.boards;state.layers=d.layers;state.objects=d.objects;state.symbols=Array.isArray(d.symbols)?d.symbols:[];state.guides=Array.isArray(d.guides)?d.guides:[];state.guidesVisible=d.guidesVisible!==false;state.guidesLocked=!!d.guidesLocked;uid=d.uid||uid;state.selected=[];state.lassoAnchors=[];updateUndoBtns();renderAll();}catch(e){/* 壊れた履歴は無視して現在のデータを保持する */}}
+function pushHistory(unit){_invalidateSnapCache();const snap=snapshot();if(state.history[state.hIndex]===snap){saveDraftSoon();return;}const _lbl=histLabelFor(state.history[state.hIndex],snap);state.history=state.history.slice(0,state.hIndex+1);_histLabels=_histLabels.slice(0,state.hIndex+1);_histUnits=_histUnits.slice(0,state.hIndex+1);state.history.push(snap);_histLabels.push(_lbl);_histUnits.push(unit==="anchor"?"anchor":"object"); /* N-09: ツール連動のUndo単位：エントリに単位タグを持たせる（既定は object） */ const _maxN=snap.length>1500000?16:120;while(state.history.length>_maxN){state.history.shift();_histLabels.shift();_histUnits.shift();} /* FB9-H02: スナップショット1枚が大きい文書（実測で1枚約920KB）では保持段数も絞り、履歴の蓄積でメモリが膨らまないようにする */let _hb=0;state.history.forEach(s=>_hb+=s?s.length:0);while(_hb>6000000&&state.history.length>10){_hb-=state.history[0]?state.history[0].length:0;state.history.shift();_histLabels.shift();_histUnits.shift();}state.hIndex=state.history.length-1;updateUndoBtns();saveDraftSoon();}
+/* N-09: ツール連動のUndo単位：描画の確定時、この描画で積んだ連続 anchor エントリを最終状態の1エントリへ統合する（確定後の Undo はパス全体を1回で戻す） */
+function finalizePenHistory(){if(_penHistStart<0)return;const start0=_penHistStart;_penHistStart=-1;let removed=0;
+  for(let i=state.hIndex-1;i>start0;i--){if(_histUnits[i]==="anchor"){state.history.splice(i,1);_histLabels.splice(i,1);_histUnits.splice(i,1);removed++;}}
+  if(removed)state.hIndex-=removed;
+  if(_histUnits[state.hIndex]==="anchor")_histUnits[state.hIndex]="object";
+  if(removed){updateUndoBtns();saveDraftSoon();}}
+/* N-09: ツール連動のUndo単位：描画の破棄時、この描画で積んだ anchor エントリを取り除く（破棄した下書きが Undo で復活しないようにする） */
+function discardPenHistory(){if(_penHistStart<0)return;const from=_penHistStart+1;_penHistStart=-1;
+  for(let i=state.history.length-1;i>=from;i--){if(_histUnits[i]==="anchor"){state.history.splice(i,1);_histLabels.splice(i,1);_histUnits.splice(i,1);if(i<=state.hIndex)state.hIndex--;}}
+  updateUndoBtns();saveDraftSoon();}
+function restore(s){try{const d=JSON.parse(s,(k,v)=>_bigUnref(v));if(!d||!Array.isArray(d.boards)||!Array.isArray(d.layers)||!Array.isArray(d.objects))return;state.boards=d.boards;state.layers=d.layers;state.objects=d.objects;state.symbols=Array.isArray(d.symbols)?d.symbols:[];state.guides=Array.isArray(d.guides)?d.guides:[];state.guidesVisible=d.guidesVisible!==false;state.guidesLocked=!!d.guidesLocked;uid=d.uid||uid;state.selected=[];state.lassoAnchors=[];
+  /* N-09: ツール連動のUndo単位：復元後は penDraft を復元後の同 id オブジェクトへ張り替える。存在しなければ描画キャンセルとして penDraft=null にし、境界も畳む（選択・lassoAnchors は上の既存処理で掃除済み） */
+  if(typeof penDraft!=="undefined"&&penDraft){const _pd=state.objects.find(o=>o.id===penDraft.id);penDraft=_pd||null;if(!penDraft)_penHistStart=-1;}
+  updateUndoBtns();renderAll();}catch(e){/* 壊れた履歴は無視して現在のデータを保持する */}}
 function updateUndoBtns(){const u=$("btnUndo"),r=$("btnRedo");if(u)u.disabled=state.hIndex<=0;if(r)r.disabled=state.hIndex>=state.history.length-1;const undoLbl=state.hIndex>0?(_histLabels[state.hIndex]||"編集"):null;const redoLbl=state.hIndex<state.history.length-1?(_histLabels[state.hIndex+1]||"編集"):null;document.querySelectorAll("[data-undobtn]").forEach(b=>{b.disabled=state.hIndex<=0;b.title=undoLbl?("元に戻す："+undoLbl+"（あと"+state.hIndex+"回）"):"元に戻す";b.setAttribute("aria-label",undoLbl?("元に戻す："+undoLbl):"元に戻す");});document.querySelectorAll("[data-redobtn]").forEach(b=>{b.disabled=state.hIndex>=state.history.length-1;b.title=redoLbl?("やり直し："+redoLbl):"やり直し";b.setAttribute("aria-label",redoLbl?("やり直し："+redoLbl):"やり直し");});if(u)u.title=undoLbl?("元に戻す："+undoLbl+"（あと"+state.hIndex+"回）"):"元に戻す";if(r)r.title=redoLbl?("やり直し："+redoLbl):"やり直し";const h=$("stHist");if(h)h.textContent=state.hIndex>0?("履歴：あと"+state.hIndex+"回戻せます"):"";const ul=$("stUndoLabel");if(ul){ul.textContent=undoLbl?("戻す："+undoLbl):(redoLbl?("進む："+redoLbl):"");ul.title=ul.textContent;}try{renderHistoryPanel();}catch(e){}} /* IMP-37: 履歴パネルも同じタイミングで同期する */
 function undo(){if(state.hIndex>0){state.hIndex--;restore(state.history[state.hIndex]);}}
 function redo(){if(state.hIndex<state.history.length-1){state.hIndex++;restore(state.history[state.hIndex]);}}
@@ -13183,9 +13285,33 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.0"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う） */
+const APP_VERSION="5.1"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr21）は配布リビジョンであり、製品バージョンとは別管理 */
+/* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する） */
+const RELEASE_NOTES={
+  "5.1":[
+    "頂点をドラッグすると、他の頂点と縦・横が揃う位置でピタッと止まる「整列スナップ」を追加",
+    "選択した図形をワンタップで整列できるボタン（左揃え・中央・右揃えなど）を追加。基準は「選択範囲」と「アートボード」から選べます",
+    "「基準の図形」を決めて、他の図形を一発で合わせられるようにしました（重ね合わせもできます）",
+    "アンカーを扱うツールでは、「戻す」がアンカー1つ分ずつ効くようになりました",
+    "PCではキーボードショートカットが使えるようになりました（Illustratorと同じ割り当てです）",
+    "アップデートのお知らせを、更新があったときだけ表示するようにしました",
+    "パネルやステータスバーの表示の細かい改善"
+  ]
+};
 const PROJECT_FORMAT_VERSION=1; /* R-3: プロジェクトファイル形式の版。形式を変えるときはここを上げ、読み込み側は旧版を normalizeDocData の既定値補完で受け続ける */
 document.querySelectorAll(".app-ver").forEach(e=>e.textContent=APP_VERSION);
+/* N-10: 更新お知らせ：端末に保存した最終表示バージョンと APP_VERSION を比べ、変わったときだけ1回出す。新規インストール（保存値なし）では出さず、現在値を保存するだけにする。表示は初回フロー完了後の postBootNotices 経由でのみ呼ぶ（フロー表示中は出さない） */
+let _updateNoticeShown=false;
+function maybeShowUpdateNotice(){if(_updateNoticeShown)return;let seen=null;try{seen=localStorage.getItem("vectorKobo.lastSeenVersion");}catch(e){}
+  if(!seen){try{localStorage.setItem("vectorKobo.lastSeenVersion",APP_VERSION);}catch(e){}return;}
+  if(seen===APP_VERSION)return;
+  const notes=RELEASE_NOTES[APP_VERSION];const d=$("updateDlg");if(!d||!notes||!notes.length){try{localStorage.setItem("vectorKobo.lastSeenVersion",APP_VERSION);}catch(e){}return;}
+  _updateNoticeShown=true;
+  const v=$("updateVer");if(v)v.textContent=APP_VERSION;
+  const ul=$("updateNotes");if(ul){ul.innerHTML="";notes.forEach(n=>{const li=document.createElement("li");li.textContent=n;ul.appendChild(li);});}
+  try{d.showModal();}catch(e){}}
+function closeUpdateNotice(){try{localStorage.setItem("vectorKobo.lastSeenVersion",APP_VERSION);}catch(e){}const d=$("updateDlg");if(d&&d.open)d.close();} /* N-10: 閉じたら現在値を保存し、同じ版では二度と出さない */
+{const _ud=$("updateDlg");if(_ud)_ud.addEventListener("close",()=>{try{localStorage.setItem("vectorKobo.lastSeenVersion",APP_VERSION);}catch(e){}});} /* N-10: Esc や外側クリックで閉じた場合も同じく保存する */
 /* ============ 描画設定（PC・タブレット向け。既定は全て「標準」＝従来動作） ============
    3項目はいずれも実際の描画処理に効くものだけを選んでいる：
    ① drag（操作中の描画品質）… ドラッグ中の再描画方式。軽量=ラベル実測の更新間隔を広げる／標準=従来どおり／高品質=ドラッグ中も全体再描画（ただし1フレーム1回までに間引き、ピンチの軽量プレビューには触れない）
@@ -13247,6 +13373,11 @@ function renderSelection(){
   const ui=el("g",{class:"sel-ui"});
   /* SG: スマートガイド（マゼンタ系の細線・キャンバス全体に渡す）。ドラッグ中に吸着している間だけ _smartGuides が入る */
   if(_smartGuides){_smartGuides.xs.forEach(x=>el("line",{x1:x,y1:-4000,x2:x,y2:8000,stroke:"#e6007e","stroke-width":1/state.zoom,class:"smart-guide"},ui));_smartGuides.ys.forEach(y=>el("line",{x1:-4000,y1:y,x2:8000,y2:y,stroke:"#e6007e","stroke-width":1/state.zoom,class:"smart-guide"},ui));}
+  /* N-08: 基準オブジェクト：基準の図形は太めの破線枠＋「基準」ラベルで示す（スマートガイドのマゼンタ／M-05 のオレンジリング／選択枠の青と混同しないティール色） */
+  if(state.keyObjId){const ko=state.objects.find(o=>o.id===state.keyObjId);if(ko&&ko.visible!==false){const kb=bbox(ko);if(kb.w||kb.h){el("rect",{x:kb.x-7,y:kb.y-7,width:kb.w+14,height:kb.h+14,fill:"none",stroke:"#0d9488","stroke-width":2.6/state.zoom,"stroke-dasharray":(10/state.zoom)+" "+(6/state.zoom)},ui);
+    const _lw=36/state.zoom+12,_lh=17/state.zoom+7,_lx=kb.x-7,_ly=kb.y-7-_lh-3/state.zoom,_fs=11/state.zoom+3;
+    el("rect",{x:_lx,y:_ly,width:_lw,height:_lh,fill:"#0d9488"},ui);
+    const _tx=el("text",{x:_lx+_lw/2,y:_ly+_lh/2+_fs*0.36,fill:"#ffffff","font-size":_fs,"font-weight":700,"text-anchor":"middle"},ui);_tx.textContent="基準";}}}
   if(state.tool==="artboard"){renderBoardUI(ui);return;}
   if(state.tool==="direct"||state.tool==="addAnchor"||state.tool==="delAnchor"||state.tool==="anchor"){
     const _hitA=(document.body.classList.contains("is-coarse")?44:38)/state.zoom; // C1: アンカー／ハンドルに画面上38〜44px相当（ズーム非連動）の透明ヒット領域
@@ -13325,8 +13456,8 @@ function renderSelection(){
 function pathAnchorsFromD(o){const b=bbox(o);return[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h}];}
 function drawRulers(){
   const top=$("rulerTop"),left=$("rulerLeft");top.innerHTML="";left.innerHTML="";
-  for(let x=0;x<vp.clientWidth;x+=50){const wx=(x-state.pan.x)/state.zoom;const d=document.createElement("div");d.style.cssText=`position:absolute;left:${x}px;top:2px;font-size:11px;color:#94a3b8;border-left:1px solid #cbd5e1;padding-left:2px;height:18px`;d.textContent=Math.round(wx);top.appendChild(d);}
-  for(let y=0;y<vp.clientHeight;y+=50){const wy=(y-state.pan.y)/state.zoom;const d=document.createElement("div");d.style.cssText=`position:absolute;top:${y}px;left:2px;font-size:11px;color:#94a3b8;border-top:1px solid #cbd5e1;padding-top:1px;width:20px`;d.textContent=Math.round(wy);left.appendChild(d);}
+  for(let x=0;x<vp.clientWidth;x+=50){const wx=(x-state.pan.x)/state.zoom;const d=document.createElement("div");d.style.cssText=`position:absolute;left:${x}px;top:2px;font-size:11px;color:#64748b;border-left:1px solid #cbd5e1;padding-left:2px;height:18px`;d.textContent=Math.round(wx);top.appendChild(d);} /* U-06: 定規の目盛り数字のコントラストを上げる（#94a3b8→#64748b） */
+  for(let y=0;y<vp.clientHeight;y+=50){const wy=(y-state.pan.y)/state.zoom;const d=document.createElement("div");d.style.cssText=`position:absolute;top:${y}px;left:2px;font-size:11px;color:#64748b;border-top:1px solid #cbd5e1;padding-top:1px;width:20px`;d.textContent=Math.round(wy);left.appendChild(d);}
 }
 
 /* ============ SELECTION HELPERS ============ */
@@ -13436,6 +13567,11 @@ vp.addEventListener("pointerdown",e=>{
   const _rb=$("restoreBar");if(_rb&&!_rb.hidden){_rb.hidden=true;try{maybeShowLicenseBar();}catch(e){}}
   toggleZoomMenu(false);
   const p0=toSVG(e);const p=snapPt(p0);
+  /* N-08: 基準オブジェクト：基準指定モード中のタップは基準の指定だけに使い、通常の選択・ドラッグ処理には入らない（空き地タップで解除） */
+  if(_keyPickMode){_keyPickMode=false;const ko=hitObject(p0);
+    if(ko){state.keyObjId=ko.id;if(!state.selected.includes(ko.id))state.selected=[...state.selected,ko.id];const _bs=$("alignBasis");if(_bs)_bs.value="key";toast("「"+(ko.name||"図形")+"」を基準にしました");renderAll();}
+    else toast("基準の指定をやめました");
+    return;}
   const guideEl=e.target.closest&&e.target.getAttribute&&e.target.getAttribute("data-guide");
   if(guideEl!==null&&guideEl!==undefined&&!state.guidesLocked){drag={kind:"guide",idx:+guideEl,start:p};vp.setPointerCapture(e.pointerId);return;}
   const t=state.tool;
@@ -13467,23 +13603,23 @@ vp.addEventListener("pointerdown",e=>{
   if(wp!==null&&wp!==undefined){const o=state.objects.find(x=>x.id===e.target.getAttribute("data-oid"));if(o&&o.widthPts&&o.widthPts[+wp]){if(e.detail>=2){o.widthPts.splice(+wp,1);if(o.widthPts.length<2)o.widthPts=null;pushHistory();renderAll();toast("幅のポイントを削除しました");return;}drag={kind:"widthpt",oid:o.id,idx:+wp,start:p0,origW:o.widthPts[+wp].w,moved:false};vp.setPointerCapture(e.pointerId);}return;} /* IMP-56 */
   if(an!==null&&an!==undefined&&(t==="direct"||t==="anchor"||t==="delAnchor"||t==="addAnchor")){
     const o=state.objects.find(x=>x.id===e.target.getAttribute("data-oid"));anchorEditPrepare(o);
-    if(t==="delAnchor"){o.anchors.splice(+an,1);pushHistory();renderAll();return;}
+    if(t==="delAnchor"){o.anchors.splice(+an,1);pushHistory("anchor");renderAll();return;} /* N-09: アンカー削除は anchor エントリ */
     drag={kind:"anchor",oid:o.id,idx:+an,start:p0,orig:{x:o.anchors[+an].x,y:o.anchors[+an].y}};vp.setPointerCapture(e.pointerId);return;}
   if(t==="artboard"){const b=boardAt(p0);if(b){state.activeBoard=b.id;if(!b.pin){drag={kind:"bmove",bid:b.id,start:p0,orig:{x:b.x,y:b.y}};vp.setPointerCapture(e.pointerId);}}renderAll();return;} /* ピン固定中はドラッグ移動だけを止める */
   if(t==="hand"||spaceDown){drag={kind:"pan",sx:e.clientX,sy:e.clientY,px:state.pan.x,py:state.pan.y};vp.setPointerCapture(e.pointerId);return;}
   if(t==="pen"||t==="curve"){
-    if(!penDraft){penDraft=baseObj("path",{anchors:[{x:p.x,y:p.y}],closed:false,fill:"none",name:t==="curve"?"曲線パス":"ペンパス"});state.objects.push(penDraft);state.selected=[penDraft.id];drag={kind:"penHandle",idx:0};_draftMark={pid:e.pointerId,kind:"pen",created:true,anchorsBefore:0};} /* M-04: 新規作成を記録（この指がピンチの構成指だった場合は巻き戻す） */
+    if(!penDraft){penDraft=baseObj("path",{anchors:[{x:p.x,y:p.y}],closed:false,fill:"none",name:t==="curve"?"曲線パス":"ペンパス"});state.objects.push(penDraft);state.selected=[penDraft.id];drag={kind:"penHandle",idx:0};_draftMark={pid:e.pointerId,kind:"pen",created:true,anchorsBefore:0};_penHistStart=state.hIndex;pushHistory("anchor");} /* M-04: 新規作成を記録（この指がピンチの構成指だった場合は巻き戻す）。N-09: ツール連動のUndo単位：最初の1個も anchor エントリとして積み、描画境界を記録する */
     else{
       const first=penDraft.anchors[0];
-      if(Math.hypot(first.x-p.x,first.y-p.y)<10/state.zoom+4&&penDraft.anchors.length>2){penDraft.closed=true;penDraft.fill=curStyle().fill;if(t==="curve")smoothCurveDraft();penDraft=null;pushHistory();renderAll();return;}
-      _draftMark={pid:e.pointerId,kind:"pen",created:false,anchorsBefore:penDraft.anchors.length}; /* M-04: アンカー追加前の本数を記録 */ penDraft.anchors.push({x:p.x,y:p.y});drag={kind:"penHandle",idx:penDraft.anchors.length-1};if(t==="curve")smoothCurveDraft();}
+      if(Math.hypot(first.x-p.x,first.y-p.y)<10/state.zoom+4&&penDraft.anchors.length>2){penDraft.closed=true;penDraft.fill=curStyle().fill;if(t==="curve")smoothCurveDraft();penDraft=null;pushHistory();finalizePenHistory();renderAll();return;} /* N-09: 閉じて確定したら anchor エントリ群を1つの object エントリに統合する */
+      _draftMark={pid:e.pointerId,kind:"pen",created:false,anchorsBefore:penDraft.anchors.length}; /* M-04: アンカー追加前の本数を記録 */ penDraft.anchors.push({x:p.x,y:p.y});drag={kind:"penHandle",idx:penDraft.anchors.length-1};if(t==="curve")smoothCurveDraft();pushHistory("anchor");} /* N-09: アンカーを置くたびに anchor エントリを1つ積む（Undo 1回で1アンカー分戻る） */
     vp.setPointerCapture(e.pointerId);renderAll();return;}
   if(t==="wand"){const o=hitObject(p);if(o){const key=normColorKey(o);const add=e.shiftKey?state.selected:[];state.selected=[...new Set([...add,...state.objects.filter(x=>normColorKey(x)===key).map(x=>x.id)])];toast("同じ塗りのオブジェクトを "+state.selected.length+" 個選択しました");renderAll();}return;}
   if(t==="scissors"){scissorsAt(p);return;}
   if(t==="shapebuilder"){drag={kind:"shapebuilder",pts:[p0],alt:e.altKey};vp.setPointerCapture(e.pointerId);return;}
   if(t==="measure"){drag={kind:"measure",start:p0,cur:p0};vp.setPointerCapture(e.pointerId);return;}
-  if(t==="addAnchor"){const o=hitObject(p);if(o&&o.anchors){anchorEditPrepare(o);let bi=0,bd=1e9;o.anchors.forEach((a,i)=>{const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;bi=i;}});o.anchors.splice(bi+1,0,{x:p.x,y:p.y});state.selected=[o.id];pushHistory();renderAll();}return;}
-  if(t==="delAnchor"){const o=hitObject(p);if(o&&o.anchors){anchorEditPrepare(o);let bi=-1,bd=18/state.zoom+8;o.anchors.forEach((a,i)=>{const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;bi=i;}});if(bi>=0)o.anchors.splice(bi,1);pushHistory();renderAll();}return;}
+  if(t==="addAnchor"){const o=hitObject(p);if(o&&o.anchors){anchorEditPrepare(o);let bi=0,bd=1e9;o.anchors.forEach((a,i)=>{const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;bi=i;}});o.anchors.splice(bi+1,0,{x:p.x,y:p.y});state.selected=[o.id];pushHistory("anchor");renderAll();}return;} /* N-09: ツール連動のUndo単位：アンカー追加は anchor エントリ */
+  if(t==="delAnchor"){const o=hitObject(p);if(o&&o.anchors){anchorEditPrepare(o);let bi=-1,bd=18/state.zoom+8;o.anchors.forEach((a,i)=>{const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;bi=i;}});if(bi>=0)o.anchors.splice(bi,1);pushHistory("anchor");renderAll();}return;} /* N-09: アンカー削除は anchor エントリ */
   if(t==="anchor"){const o=hitObject(p);if(o){state.selected=[o.id];if(!o.anchors){const wl=o.type==="line";o.anchors=anchorsForShape(o);o.customD=null;o.type="path";o.closed=!wl;}anchorEditPrepare(o);drag={kind:"anchorConvert",oid:o.id,start:p0};vp.setPointerCapture(e.pointerId);renderAll();}return;} /* K3 */
   if(t==="pencil"||t==="brush"){ // フリーハンドはスナップした点ではなく生の座標を使う（スナップの軸ごとの吸着が斜め線を階段状にしていた）
     freeDraft=baseObj(t,{anchors:[{x:p0.x,y:p0.y,p:(typeof e.pressure==="number"&&e.pressure>0)?e.pressure:undefined}],closed:false,fill:"none",strokeWidth:t==="brush"?parseFloat($("brushSize").value)||10:parseFloat($("pStrokeW").value)||2,name:t==="brush"?"ブラシ":"鉛筆"});
@@ -13575,10 +13711,20 @@ vp.addEventListener("pointermove",e=>{
     let nx=drag.orig.x+(p0.x-drag.start.x),ny=drag.orig.y+(p0.y-drag.start.y);
     /* M-05: アンカー同士の吸着（スナップ）。このドラッグ経路では従来から snapPt（グリッド等）を使っていないため、アンカー同士の吸着が唯一の吸着として働く。しきい値は画面12px相当（ズーム非連動） */
     _anchorSnapHi=null;
+    let _m05hit=false;
     if(state.snap){const th=12/state.zoom;let bd=th;
       for(const oo of state.objects){if(oo.visible===false||oo._isClipSrc)continue;const ans=(oo===o)?(o.anchors||[]):effAnchors(oo);if(!ans)continue;
         for(let i=0;i<ans.length;i++){if(oo===o&&i===drag.idx)continue;const q=ans[i];const d=Math.hypot(q.x-nx,q.y-ny);if(d<bd){bd=d;nx=q.x;ny=q.y;}}}
-      if(bd<th)_anchorSnapHi={x:nx,y:ny};}
+      if(bd<th){_anchorSnapHi={x:nx,y:ny};_m05hit=true;}}
+    /* N-06: 頂点同士の整列スナップ：M-05 の点吸着が成立しなかった場合のみ働く（優先順位 M-05 ＞ N-06 ＞ N-04スマートガイド）。候補は M-05 と同じ走査範囲。軸ごとに独立判定し、しきい値は画面7px相当（ズーム非連動）。揃ったラインは _smartGuides（マゼンタ線）で示す */
+    _smartGuides=null;
+    if(state.snap&&!_m05hit){const thA=7/state.zoom;let bx=null,bxd=thA,by=null,byd=thA;
+      for(const oo of state.objects){if(oo.visible===false||oo._isClipSrc)continue;const ans=(oo===o)?(o.anchors||[]):effAnchors(oo);if(!ans)continue;
+        for(let i=0;i<ans.length;i++){if(oo===o&&i===drag.idx)continue;const q=ans[i];const dxa=Math.abs(q.x-nx);if(dxa<bxd){bxd=dxa;bx=q.x;}const dya=Math.abs(q.y-ny);if(dya<byd){byd=dya;by=q.y;}}}
+      const gxs=[],gys=[];
+      if(bx!==null){nx=bx;gxs.push(bx);}
+      if(by!==null){ny=by;gys.push(by);}
+      if(gxs.length||gys.length)_smartGuides={xs:gxs,ys:gys};}
     const mdx=nx-a.x,mdy=ny-a.y; /* M-05: ハンドルはポインタ増分ではなく、アンカーの実際の移動量（吸着後の新位置−旧位置）だけ平行移動する */
     a.x=nx;a.y=ny;
     if(a.hIn){a.hIn.x+=mdx;a.hIn.y+=mdy;}if(a.hOut){a.hOut.x+=mdx;a.hOut.y+=mdy;}drag.px=p0.x;drag.py=p0.y;lightRender([o]);return;}
@@ -13727,7 +13873,7 @@ vp.addEventListener("pointerup",e=>{
     const idx=drag.altStack.findIndex(x=>x.id===drag.altTopId);const next=drag.altStack[(idx+1)%drag.altStack.length];if(next){state.selected=[next.id];toast("重なっているオブジェクトを切り替えました（"+(idx+2>drag.altStack.length?1:idx+2)+"/"+drag.altStack.length+"）");}}
   if(drag.kind==="erase"){eraseFlush(drag);if(drag.changed)pushHistory();state.selected=state.selected.filter(id=>state.objects.some(o=>o.id===id));} /* FB6-Q3: 消しゴムは1ドラッグを履歴に1回だけ記録（Undoで戻せる）。FB9-H02: 先送り分の残処理を終えてから記録する */
   if(["move","duplicate","resize","gresize","rotate","scale","shear"].includes(drag.kind))recordDragTransform(drag); /* 変形の繰り返し（Ctrl+D）用にドラッグ変形を記録 */
-  if(["move","resize","gresize","rotate","scale","shear","anchor","handle","anchorConvert","guide","bresize","bmove","lassoMove","meshpt","widthpt"].includes(drag.kind)&&drag.moved!==false)pushHistory();
+  if(["move","resize","gresize","rotate","scale","shear","anchor","handle","anchorConvert","guide","bresize","bmove","lassoMove","meshpt","widthpt"].includes(drag.kind)&&drag.moved!==false)pushHistory((drag.kind==="anchor"||drag.kind==="handle"||drag.kind==="anchorConvert")?"anchor":undefined); /* N-09: ツール連動のUndo単位：単一アンカードラッグとハンドル編集は anchor エントリ、それ以外は従来どおり object */
   _anchorSnapHi=null; /* M-05: ドラッグ終了で吸着表示を消す */
   _smartGuides=null; /* SG: ドラッグ終了でスマートガイドを消す */
   drag=null;LIGHT=false;renderAll();
@@ -14128,6 +14274,12 @@ function computeFit(){const b=state.boards.find(x=>x.id===state.activeBoard)||st
   try{const vr=vp.getBoundingClientRect();["touchHint","ctxBar","fsExit"].forEach(id=>{const e=document.getElementById(id);if(!e)return;const cs=getComputedStyle(e);if(cs.display==="none"||cs.visibility==="hidden")return;const r=e.getBoundingClientRect();if(r.height>0&&r.top<vr.top&&r.bottom>vr.top)padT=Math.max(padT,Math.ceil(r.bottom-vr.top)+10);});}catch(e){}
   if(eff==="phone"){ /* D5: 上下バーの占有に比率キャップ（固定px余白が画面を圧迫しないように） */
     padT=Math.min(padT,Math.round(vh*0.20));padB=Math.min(padB,Math.round(vh*0.30));}
+  if(vh<560){ /* U-04: 低い画面（スマホ横向き等）では上下余白の合計に上限（ビューポート高の55%）を設け、フィット倍率が約25%を下回る場合は余白を最小8pxまで詰める。FAB回避の実測（padB）自体は従来どおり先に効かせ、縦向き・タブレット・PC（vhが大きい）には影響しない */
+    const capTot=Math.round(vh*0.55);
+    if(padT+padB>capTot){const r=capTot/(padT+padB);padT=Math.max(8,Math.floor(padT*r));padB=Math.max(8,capTot-padT);}
+    const needAh=b.h*0.26;let deficit=needAh-(vh-padT-padB);
+    if(deficit>0){const cutB=Math.min(deficit,Math.max(0,padB-8));padB-=cutB;deficit-=cutB;if(deficit>0)padT=Math.max(8,padT-deficit);}
+  }
   const aw=Math.max(40,vw-padL-padR),ah=Math.max(40,vh-padT-padB);
   const z=clampZoom(Math.min(aw/b.w,ah/b.h)*0.98);
   return{zoom:z,pan:{x:padL+(aw-b.w*z)/2-b.x*z,y:padT+(ah-b.h*z)/2-b.y*z},board:b};}
@@ -14153,13 +14305,13 @@ function cancelActiveDragForToolSwitch(nextTool){
     LIGHT=false;renderAll();
   }catch(e){try{drag=null;}catch(e2){}}
 }
-function setTool(t){_anchorSnapHi=null;_smartGuides=null; /* M-05/SG: ツール切替で吸着表示を消す */ const prev=state.tool;if(t!==prev)cancelActiveDragForToolSwitch(t);state.tool=t;document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));$("stTool").textContent=TOOLNAMES[t]||t;$("toolHelp").innerHTML=TOOLHELP[t]||(" <b>"+TOOLNAMES[t]+"</b>");let discarded=false;if(t!=="pen"&&t!=="curve"&&penDraft){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;discarded=true;}
+function setTool(t){_anchorSnapHi=null;_smartGuides=null; /* M-05/SG: ツール切替で吸着表示を消す */ closeAlignPop();_keyPickMode=false; /* N-07/N-08: ツール切替で整列ポップアップと基準指定モードを閉じる */ const prev=state.tool;if(t!==prev)cancelActiveDragForToolSwitch(t);state.tool=t;document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===t));$("stTool").textContent=TOOLNAMES[t]||t;$("toolHelp").innerHTML=TOOLHELP[t]||(" <b>"+TOOLNAMES[t]+"</b>");let discarded=false;if(t!=="pen"&&t!=="curve"&&penDraft){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;discardPenHistory();discarded=true;} /* N-09: ツール連動のUndo単位：ツール切替で破棄した下書きの anchor エントリも取り除く */
   /* A4: 末尾の無条件 renderAll をやめ、下書き破棄・選択UIが変わるツール間の切替・選択中オブジェクトがある場合だけ再描画する（ツール切替の体感遅延をなくす） */
   const uiTools=["direct","anchor","addAnchor","delAnchor","artboard","lasso","rotate","scale","shear","reflect"];
   if(discarded||state.selected.length||(state.lassoAnchors&&state.lassoAnchors.length)||uiTools.includes(t)||uiTools.includes(prev))renderAll();
   try{updateBoardCtx();}catch(e){} /* IMP-26: アートボードツールへ切り替えたら近くの数値バーを出す */}
 document.querySelectorAll(".tool").forEach(b=>b.addEventListener("click",()=>setTool(b.dataset.tool)));
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tabpage").forEach(p=>p.classList.remove("active"));$("tab-"+b.dataset.tab).classList.add("active");}));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".tabpage").forEach(p=>p.classList.remove("active"));$("tab-"+b.dataset.tab).classList.add("active");if(b.scrollIntoView)b.scrollIntoView({block:"nearest",inline:"nearest"});})); /* U-02: 選択したタブを常にタブバーの表示範囲内に入れる */
 /* ドロップダウンを画面（visualViewport）内に必ず収める：右にはみ出す場合は内側へ寄せ、縦はCSSの max-height＋内部スクロールで最後まで辿れる */
 function placeDropdown(dd){try{dd.style.left="";dd.style.right="";const menu=dd.parentElement;if(!menu)return;const mr=menu.getBoundingClientRect();const r=dd.getBoundingClientRect();if(!r.width)return;const vv=window.visualViewport;const vw=vv?vv.width:window.innerWidth;const m=8;let want=r.left;if(r.right>vw-m)want=vw-m-r.width;if(want<m)want=m;if(Math.abs(want-r.left)>1){dd.style.right="auto";dd.style.left=Math.round(want-mr.left)+"px";}}catch(e){}}
 document.querySelectorAll("[data-menu]").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();const dd=$("dd-"+b.dataset.menu);const was=dd.classList.contains("open");document.querySelectorAll(".dropdown").forEach(d=>{d.classList.remove("open");d.style.left="";d.style.right="";});document.body.classList.remove("menu-open"); /* 修正2: メニューが開いている間だけ body.menu-open を付け、選択バー等を隠す */
@@ -14317,8 +14469,11 @@ function toastAction(m,label,fn,ms){const t=$("toast");if(!t)return;if(document.
   const tc=$("toastClose");if(tc)tc.addEventListener("click",()=>hideToast());
   const tt=$("toast");if(tt)tt.addEventListener("pointerdown",e=>{if(e.target===tt||e.target.id==="toastMsg")hideToast();});})();
 function askConfirm(m,cb){const d=document.createElement("dialog");d.innerHTML=`<p style="line-height:1.7">${esc(m)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="no">キャンセル</button><button class="btn primary" data-a="ok">OK</button></div>`;document.body.appendChild(d);d.querySelector('[data-a="no"]').addEventListener("click",()=>d.close());d.querySelector('[data-a="ok"]').addEventListener("click",()=>{d.close();if(cb)cb();});d.addEventListener("close",()=>d.remove());d.showModal();}
-function clearSelection(){state.selected=[];renderAll();}
-function updateCtxBar(){const bar=$("ctxBar");if(!bar)return;const wasShown=bar.classList.contains("show");bar.classList.toggle("show",state.selected.length>0);if(!wasShown&&state.selected.length>0)bar.scrollLeft=0; /* BH-M5: 表示開始時はスクロール位置を先頭に戻す */const c=$("ctxCount");if(c){const _so2=selObjs();const _g2=(_so2.length>=2&&_so2[0].group&&_so2.every(o=>o.group===_so2[0].group));c.textContent=_g2?("グループ（"+_so2.length+"個）選択中"):(state.selected.length+"個 選択中");}document.body.classList.toggle("sel-active",state.selected.length>0);document.body.classList.toggle("dragging",typeof drag!=="undefined"&&!!drag);}
+function clearSelection(){state.selected=[];state.keyObjId=null; /* N-08: 基準オブジェクト：選択を全解除したら基準も解除する */ renderAll();}
+function updateCtxBar(){const bar=$("ctxBar");if(!bar)return;const wasShown=bar.classList.contains("show");bar.classList.toggle("show",state.selected.length>0);if(!wasShown&&state.selected.length>0)bar.scrollLeft=0; /* BH-M5: 表示開始時はスクロール位置を先頭に戻す */const c=$("ctxCount");if(c){const _so2=selObjs();const _g2=(_so2.length>=2&&_so2[0].group&&_so2.every(o=>o.group===_so2[0].group));c.textContent=_g2?("グループ（"+_so2.length+"個）選択中"):(state.selected.length+"個 選択中");}document.body.classList.toggle("sel-active",state.selected.length>0);document.body.classList.toggle("dragging",typeof drag!=="undefined"&&!!drag);
+  /* N-08: 基準オブジェクト：基準が選択から外れた／削除された場合は自動で解除する */
+  if(state.keyObjId&&(!state.selected.includes(state.keyObjId)||!state.objects.some(o=>o.id===state.keyObjId))){state.keyObjId=null;const _kp=$("alignPop");if(_kp&&_kp.classList.contains("show"))syncAlignPop();}
+  if(!state.selected.length)closeAlignPop(); /* N-07: 選択が0になったら整列ポップアップを閉じる */}
 function openCtxMore(){openTab("layers");document.body.classList.toggle("panel-open",$("panel").classList.contains("open"));syncFabLabel();}
 /* ===== AUTOSAVE（下書きはこの端末のブラウザ内にのみ保存） ===== */
 const DRAFT_KEY="vectorKobo.draft.v1";let _draftTimer=null,_draftDefer=0;
@@ -14383,7 +14538,7 @@ function blankDocData(){return{boards:[{id:"b1",name:"アートボード 1",x:80
   out.activeBoard=(out.boards.find(b=>b.id===out.activeBoard)||out.boards[0]).id;
   out.activeLayer=(out.layers.find(l=>l.id===out.activeLayer)||out.layers[0]).id;
   return out;}
-function captureDocData(){const c=JSON.parse(JSON.stringify({boards:state.boards,activeBoard:state.activeBoard,layers:state.layers,activeLayer:state.activeLayer,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,laserAssist:state.laserAssist,zoom:state.zoom,pan:state.pan,grid:state.grid,outline:state.outline,snap:state.snap,gradStops:state.gradStops,colorMode:state.colorMode,spotColors:state.spotColors,bleedMm:state.bleedMm,cropMarks:state.cropMarks,styles:state.styles,symbols:state.symbols}));c.history=state.history.slice();c.hIndex=state.hIndex;c.histLabels=_histLabels.slice();return c;} /* IMP-37: 履歴ラベルもドキュメントごとに保持する（パネルの表示名をドキュメント切替で取り違えないため）。F-10: 履歴は不変な文字列の配列なので浅いコピーで足りる。従来は自動保存・タブ切替のたびに履歴スナップショット（最大で数MB分）を JSON 往復で丸ごと複製しており、図形が増えるほど保存処理が重くなっていた。pushHistory は常に新しい配列へ差し替えてから変更するので、コピー済みの配列が後から書き換わることはない */
+function captureDocData(){const c=JSON.parse(JSON.stringify({boards:state.boards,activeBoard:state.activeBoard,layers:state.layers,activeLayer:state.activeLayer,objects:state.objects,guides:state.guides,guidesVisible:state.guidesVisible,guidesLocked:state.guidesLocked,laserAssist:state.laserAssist,zoom:state.zoom,pan:state.pan,grid:state.grid,outline:state.outline,snap:state.snap,gradStops:state.gradStops,colorMode:state.colorMode,spotColors:state.spotColors,bleedMm:state.bleedMm,cropMarks:state.cropMarks,styles:state.styles,symbols:state.symbols}));c.history=state.history.slice();c.hIndex=state.hIndex;c.histLabels=_histLabels.slice();c.histUnits=_histUnits.slice();return c;} /* N-09: 単位タグもドキュメントごとに保持する */ /* IMP-37: 履歴ラベルもドキュメントごとに保持する（パネルの表示名をドキュメント切替で取り違えないため）。F-10: 履歴は不変な文字列の配列なので浅いコピーで足りる。従来は自動保存・タブ切替のたびに履歴スナップショット（最大で数MB分）を JSON 往復で丸ごと複製しており、図形が増えるほど保存処理が重くなっていた。pushHistory は常に新しい配列へ差し替えてから変更するので、コピー済みの配列が後から書き換わることはない */
 function bumpUid(objs){(objs||[]).forEach(o=>{const m=/^o(\d+)$/.exec((o&&o.id)||"");if(m)uid=Math.max(uid,parseInt(m[1],10)+1);});}
 function applyDocData(raw){const d=normalizeDocData(raw);if(d._removed)setTimeout(()=>toast("壊れたデータ "+d._removed+" 件を除いて開きました"),50);
   state.boards=d.boards;state.activeBoard=d.activeBoard;state.layers=d.layers;state.activeLayer=d.activeLayer;state.objects=d.objects;state.guides=d.guides;
@@ -14391,11 +14546,12 @@ function applyDocData(raw){const d=normalizeDocData(raw);if(d._removed)setTimeou
   state.zoom=d.zoom||1;state.pan=d.pan;state.grid=!!d.grid;state.outline=!!d.outline;state.snap=d.snap!==false;
   if(Array.isArray(d.gradStops)&&d.gradStops.length)state.gradStops=d.gradStops;
   state.history=d.history;state.hIndex=d.hIndex;_histLabels=Array.isArray(d.histLabels)?d.histLabels.slice():[]; /* IMP-37: ラベルもドキュメント単位で復元（無い旧データでは空にして汎用名で表示） */
+  _histUnits=(Array.isArray(d.histUnits)&&d.histUnits.length===state.history.length)?d.histUnits.slice():state.history.map(()=>"object"); /* N-09: ツール連動のUndo単位：単位タグもドキュメント単位で復元（無い旧データは全て object として扱う） */
   state.colorMode=d.colorMode==="cmyk"?"cmyk":"rgb";state.spotColors=Array.isArray(d.spotColors)?d.spotColors:[];state.bleedMm=(typeof d.bleedMm==="number")?d.bleedMm:3;state.cropMarks=d.cropMarks!==false;state.styles=Array.isArray(d.styles)?d.styles:[];state.symbols=Array.isArray(d.symbols)?d.symbols:[]; /* IMP-55 */
   try{renderSymbolList();}catch(e){}
   const _cm=$("colorModeSel");if(_cm)_cm.value=state.colorMode;const _bm=$("bleedMm");if(_bm)_bm.value=state.bleedMm;const _ck=$("cropMarksChk");if(_ck)_ck.checked=state.cropMarks;
   if(typeof renderSpotList==="function")renderSpotList();if(typeof renderStyleList==="function")renderStyleList();
-  state.selected=[];state.blendFirst=null;penDraft=null;freeDraft=null;shapeDraft=null;drag=null;
+  state.selected=[];state.blendFirst=null;penDraft=null;freeDraft=null;shapeDraft=null;drag=null;_penHistStart=-1; /* N-09: ドキュメント切替では描画境界も畳む */
   bumpUid(state.objects);
   renderGradEditor();updateUndoBtns();renderAll();
   if(!state.history.length)pushHistory();}
@@ -14532,7 +14688,7 @@ function alignSel(mode){const s=selObjs();if(!s.length)return;const basis=($("al
   /* E5: 整列の基準（選択範囲／アートボード／キーオブジェクト＝最後に選んだもの） */
   let X1,X2,Y1,Y2;
   if(basis==="board"){const b=state.boards.find(x=>x.id===state.activeBoard)||state.boards[0];X1=b.x;X2=b.x+b.w;Y1=b.y;Y2=b.y+b.h;}
-  else if(basis==="key"){const key=state.objects.find(o=>o.id===state.selected[state.selected.length-1])||s[s.length-1];const kb=bbox(key);X1=kb.x;X2=kb.x+kb.w;Y1=kb.y;Y2=kb.y+kb.h;}
+  else if(basis==="key"){const key=((state.keyObjId&&state.selected.includes(state.keyObjId))?state.objects.find(o=>o.id===state.keyObjId):null)||state.objects.find(o=>o.id===state.selected[state.selected.length-1])||s[s.length-1];const kb=bbox(key);X1=kb.x;X2=kb.x+kb.w;Y1=kb.y;Y2=kb.y+kb.h;} /* N-08: 基準オブジェクト：明示指定（keyObjId）が選択中に含まれればそれを基準にし、無ければ従来どおり最後に選んだもの。基準自身は自らの外枠への整列になるため動かない */
   else{X1=Math.min(...boxes.map(b=>b.x));X2=Math.max(...boxes.map(b=>b.x+b.w));Y1=Math.min(...boxes.map(b=>b.y));Y2=Math.max(...boxes.map(b=>b.y+b.h));}
   s.forEach((o,i)=>{const b=boxes[i];let tx=b.x,ty=b.y;
     if(mode==="left")tx=X1;if(mode==="right")tx=X2-b.w;if(mode==="hcenter")tx=(X1+X2)/2-b.w/2;
@@ -14541,6 +14697,28 @@ function alignSel(mode){const s=selObjs();if(!s.length)return;const basis=($("al
 function distributeSel(axis){const s=selObjs();if(s.length<3)return;const items=s.map(o=>({o,b:bbox(o)})).sort((a,b)=>axis==="h"?a.b.x-b.b.x:a.b.y-b.b.y);
   const first=items[0].b,last=items[items.length-1].b;const total=axis==="h"?(last.x+last.w-first.x):(last.y+last.h-first.y);const sum=items.reduce((a,i)=>a+(axis==="h"?i.b.w:i.b.h),0);const gap=(total-sum)/(items.length-1);
   let cur=axis==="h"?first.x:first.y;items.forEach(({o,b})=>{const t=axis==="h"?{dx:cur-b.x,dy:0}:{dx:0,dy:cur-b.y};moveObjTo(o,JSON.parse(JSON.stringify(o)),t.dx,t.dy);cur+=(axis==="h"?b.w:b.h)+gap;});pushHistory();renderAll();}
+
+/* N-07: 整列ポップアップ（#ctxBar の「整列」ボタンから開くワンタップ整列）。実処理は従来どおり alignSel／distributeSel が担い、基準の正本は #alignBasis のままにする */
+let _keyPickMode=false; /* N-08: 基準オブジェクト：基準にする図形のタップ待ちモード中は true */
+function closeAlignPop(){const p=$("alignPop");if(p)p.classList.remove("show");}
+function syncAlignPop(){const pop=$("alignPop");if(!pop)return;const basis=($("alignBasis")||{}).value||"selection";pop.querySelectorAll("[data-basis]").forEach(b=>b.classList.toggle("on",b.dataset.basis===basis));const kr=$("alignPopKeyRow");if(kr)kr.hidden=!state.keyObjId;}
+function positionAlignPop(){const p=$("alignPop"),bar=$("ctxBar");if(!p||!bar)return;const r=bar.getBoundingClientRect();const pw=p.offsetWidth,ph=p.offsetHeight;let left=Math.max(8,Math.min(r.left+r.width/2-pw/2,window.innerWidth-pw-8));let top=r.top-ph-8;if(top<8)top=r.bottom+8;p.style.left=left+"px";p.style.top=top+"px";}
+function toggleAlignPop(ev){if(ev)ev.stopPropagation();const p=$("alignPop");if(!p)return;if(p.classList.contains("show")){closeAlignPop();return;}syncAlignPop();p.classList.add("show");positionAlignPop();}
+function alignPopSetBasis(v){const sel=$("alignBasis");if(sel)sel.value=v;
+  /* N-08: 基準オブジェクト：「基準の図形」を選んで基準が未指定なら、キャンバスで図形をタップして選ぶモードに入る */
+  if(v==="key"&&!(state.keyObjId&&state.selected.includes(state.keyObjId))){_keyPickMode=true;closeAlignPop();toast("基準にする図形をタップしてください");return;}
+  syncAlignPop();}
+function alignPopAlign(mode){alignSel(mode);closeAlignPop();}
+function alignPopDistribute(axis){if(selObjs().length<3){toast("分布は3つ以上選択で有効です");return;}distributeSel(axis);closeAlignPop();}
+/* N-08: 基準オブジェクト：基準の図形の中央へ、他の選択オブジェクトを一括で重ねる（pushHistory は1回だけ） */
+function alignPopOverlap(){const s=selObjs();const key=((state.keyObjId&&state.selected.includes(state.keyObjId))?s.find(o=>o.id===state.keyObjId):null)||s[s.length-1];
+  if(!key||s.length<2){toast("基準に重ねるには、図形を2つ以上選択してください");return;}
+  const kb=bbox(key),kcx=kb.x+kb.w/2,kcy=kb.y+kb.h/2;
+  s.forEach(o=>{if(o.id===key.id)return;const b=bbox(o);moveObjTo(o,JSON.parse(JSON.stringify(o)),kcx-(b.x+b.w/2),kcy-(b.y+b.h/2));});
+  pushHistory();renderAll();closeAlignPop();toast("基準の図形の中央に重ねました");}
+/* N-08: 基準オブジェクト：基準の解除（ポップアップ内の「基準を解除」） */
+function clearKeyObj(){if(!state.keyObjId)return;state.keyObjId=null;syncAlignPop();renderAll();toast("基準を解除しました");}
+document.addEventListener("pointerdown",e=>{const p=$("alignPop");if(p&&p.classList.contains("show")&&!(e.target.closest&&e.target.closest("#alignPop"))&&!(e.target.closest&&e.target.closest("#ctxAlignBtn")))closeAlignPop();},true); /* N-07: ポップアップの外側タップで閉じる */
 
 /* pathfinder — visual boolean via compound/mask representation */
 /* N2: 複合パスの子パスは、元のオブジェクトの回転・拡縮・シアーを焼き込んだ絶対座標で作る（従来は未変形の座標で作るため、回した図形を複合化すると形が戻ってしまっていた） */
@@ -14639,6 +14817,29 @@ function averageAnchors(mode){ /* mode: "x"=X座標の平均化 / "y"=Y座標の
     const dx=nx-a.x,dy=ny-a.y;a.x=nx;a.y=ny;
     if(a.hIn){a.hIn.x+=dx;a.hIn.y+=dy;}if(a.hOut){a.hOut.x+=dx;a.hOut.y+=dy;}});
   pushHistory();renderAll();toast("アンカーを平均化しました（"+(mode==="x"?"X座標":mode==="y"?"Y座標":"両方・1点に集約")+"／"+la.length+" 点）");}
+/* N-07: アンカーの整列・分布 */
+function alignAnchors(mode){ /* 選択アンカー自体の外枠を基準に整列する。移動は averageAnchors と同様に anchorEditPrepare を経て、ハンドルはアンカーの移動量だけ追随する */
+  const la=(state.lassoAnchors||[]).filter(en=>{const o=state.objects.find(x=>x.id===en.oid);return o&&o.anchors&&o.anchors[en.idx];});
+  if(la.length<2){toast("整列するには、なげなわ等で2つ以上のアンカーを選択してください");return;}
+  const pts=la.map(en=>state.objects.find(x=>x.id===en.oid).anchors[en.idx]);
+  const minX=Math.min(...pts.map(a=>a.x)),maxX=Math.max(...pts.map(a=>a.x)),minY=Math.min(...pts.map(a=>a.y)),maxY=Math.max(...pts.map(a=>a.y));
+  const txv=mode==="left"?minX:mode==="right"?maxX:mode==="hcenter"?(minX+maxX)/2:null;
+  const tyv=mode==="top"?minY:mode==="bottom"?maxY:mode==="vcenter"?(minY+maxY)/2:null;
+  la.forEach(en=>{const o=state.objects.find(x=>x.id===en.oid);anchorEditPrepare(o);const a=o.anchors[en.idx];
+    const nx=txv===null?a.x:txv,ny=tyv===null?a.y:tyv;const dx=nx-a.x,dy=ny-a.y;a.x=nx;a.y=ny;
+    if(a.hIn){a.hIn.x+=dx;a.hIn.y+=dy;}if(a.hOut){a.hOut.x+=dx;a.hOut.y+=dy;}});
+  pushHistory();renderAll();
+  toast("アンカーを整列しました（"+({left:"左揃え",hcenter:"左右中央",right:"右揃え",top:"上揃え",vcenter:"上下中央",bottom:"下揃え"})[mode]+"／"+la.length+" 点）");}
+function distributeAnchors(axis){ /* axis: "x"=横に等間隔 / "y"=縦に等間隔。端のアンカーは固定し、間だけを等間隔に並べ替える（他方の軸は変えない） */
+  const la=(state.lassoAnchors||[]).filter(en=>{const o=state.objects.find(x=>x.id===en.oid);return o&&o.anchors&&o.anchors[en.idx];});
+  if(la.length<3){toast("分布するには、なげなわ等で3つ以上のアンカーを選択してください");return;}
+  const items=la.map(en=>{const o=state.objects.find(x=>x.id===en.oid);return{en,o,a:o.anchors[en.idx]};}).sort((p,q)=>axis==="x"?p.a.x-q.a.x:p.a.y-q.a.y);
+  const first=axis==="x"?items[0].a.x:items[0].a.y,last=axis==="x"?items[items.length-1].a.x:items[items.length-1].a.y;
+  const step=(last-first)/(items.length-1);
+  items.forEach((it,i)=>{if(i===0||i===items.length-1)return;anchorEditPrepare(it.o);const a=it.a;const target=first+step*i;
+    if(axis==="x"){const dx=target-a.x;a.x=target;if(a.hIn)a.hIn.x+=dx;if(a.hOut)a.hOut.x+=dx;}
+    else{const dy=target-a.y;a.y=target;if(a.hIn)a.hIn.y+=dy;if(a.hOut)a.hOut.y+=dy;}});
+  pushHistory();renderAll();toast("アンカーを"+(axis==="x"?"横":"縦")+"に等間隔に分布しました（"+la.length+" 点）");}
 /* ============ スパイラル／グリッド生成ツール ============ */
 function spiralTurnsVal(){const elx=$("spiralTurns");return Math.min(20,Math.max(2,parseInt(elx&&elx.value)||5));}
 function spiralCcwVal(){const elx=$("spiralDir");return !!elx&&elx.value==="ccw";}
@@ -14985,13 +15186,41 @@ function loadStarter(){
 
 /* ============ KEYBOARD ============ */
 let _arrowBurst=0;
+/* N-11: ショートカットキー：割り当ての正本（Illustrator 既定＝教本 Lesson 11 のショートカット一覧に準拠）。この表を差し替えれば割り当てが変わる。
+   tools/commands は単独キー（修飾なし。shift+ 表記は Shift 同時押し）、mods は Ctrl/Cmd 同時押しの追加分。
+   既存の修飾キー分岐（Ctrl+S 保存／Ctrl+Z・Y／C・X・V／]・[／D／A／G／0／1 等）と特殊処理（矢印の連打統合、ペンの Enter/Escape、ライセンス未登録ガード）は従来分岐が正本で、表とはキーが重ならない。
+   割り当てていないもの：Ctrl+W（閉じる）・Ctrl+Q（終了）はブラウザが奪う／アプリ概念がないため割当なし。前面・背面ペースト、全アートボードへペースト、書式なしペースト、コピーを保存、配置、ドキュメント設定、設定、制御文字、すべてのロック解除、隠したすべてを表示、全アートボード全体表示、定規・ガイドの表示切替は、対応する単独機能が無いため今回割当なし。
+   Ctrl+Y は教本ではプレビュー/アウトライン切替だが、対応機能が無いため従来どおり redo のまま（上の従来分岐） */
+const KEYMAP={
+  tools:{v:"select",a:"direct",y:"wand",q:"lasso",p:"pen",b:"brush",n:"pencil",t:"text",m:"rect",l:"ellipse",i:"eyedropper",w:"blend",r:"rotate",s:"scale",o:"reflect",h:"hand",c:"scissors",k:"livepaint",z:"zoom","\\":"line","¥":"line","=":"addAnchor","-":"delAnchor","~":"curve",
+    "shift+m":"shapebuilder","shift+o":"artboard","shift+c":"anchor","shift+e":"eraser"},
+  commands:{d:"defaultColors",g:"gradientType","shift+x":"swapFillStroke"},
+  mods:{"shift+s":"saveProject","2":"lockToggle","3":"hideToggle","7":"makeClip","alt+7":"releaseClip","shift+o":"outlineSel","u":"snapToggle","=":"zoomIn","+":"zoomIn","shift++":"zoomIn","-":"zoomOut","shift+-":"zoomOut","shift+_":"zoomOut"}
+};
+function runKeyCommand(name){ /* N-11: ショートカットキー：KEYMAP.commands の dispatch */
+  if(name==="defaultColors")defaultColors();
+  else if(name==="gradientType"){openTab("props");const gt=$("gType");if(gt){gt.focus();gt.scrollIntoView({block:"center"});}}
+  else if(name==="swapFillStroke")swapFillStroke();}
+function runModCommand(name){ /* N-11: ショートカットキー：KEYMAP.mods の dispatch（教本一覧の追加分） */
+  if(name==="saveProject")saveProject(); /* 別名で保存＝プロジェクトを保存 */
+  else if(name==="lockToggle")toggleLockSel();
+  else if(name==="hideToggle")toggleHideSel();
+  else if(name==="makeClip")makeClip();
+  else if(name==="releaseClip")releaseClip();
+  else if(name==="outlineSel")outlineSel();
+  else if(name==="snapToggle")toggleSnap(); /* スマートガイド有効・無効＝スナップ切替（設定UIの「スナップ 切替」と同じ関数） */
+  else if(name==="zoomIn")zoomStep(1);
+  else if(name==="zoomOut")zoomStep(-1);}
 window.addEventListener("keydown",e=>{
   if(!isLicensed()){const gt=e.target;if(!(gt&&gt.closest&&gt.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#exportBlockDlg")))e.preventDefault();return;} /* 未登録の間は本編のショートカット（保存・書き出し・編集系）を一切動かさない。登録画面内の入力だけを通す */
-  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||!!(document.activeElement&&document.activeElement.isContentEditable); /* N-11: contenteditable 内で入力中も単独キーを発火させない */
+  if(document.querySelector("dialog[open]"))return; /* swr21監査修正: モーダル表示中は本編ショートカット（ツール切替・削除・Undo・保存等）を一切発火させない。Esc のダイアログ閉鎖はブラウザ既定動作に委ねる（preventDefault しない） */
   if(e.key===" "&&!typing){spaceDown=true;e.preventDefault();}
   if(typing)return;
   const mod=e.ctrlKey||e.metaKey;
   if(mod&&e.key.toLowerCase()==="p"&&!isLicensed()){e.preventDefault();requireLicense("印刷");return;}
+  /* N-11: ショートカットキー：KEYMAP.mods の dispatch（従来分岐とキーが重ならない追加分のみ。Ctrl+S より前に置き、Ctrl+Shift+S を別名で保存へ振り分ける） */
+  if(mod){const mk=(e.altKey?"alt+":"")+(e.shiftKey?"shift+":"")+e.key.toLowerCase();const mc=KEYMAP.mods[mk];if(mc){e.preventDefault();runModCommand(mc);return;}}
   if(mod&&e.key.toLowerCase()==="s"){e.preventDefault();const _sv=saveDraft();toast(_sv?("保存しました ✓ "+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+"（下書き。ファイルとして残す場合は「ファイル」メニューの「プロジェクトを保存」）"):"保存できませんでした。ステータスバーの自動保存表示を確認してください");return;} /* E2: Ctrl+S は下書き保存のみ。ファイルのダウンロードは明示的なメニュー操作に分離。IMP-31: 表示は saveDraft の実結果に連動させる（保存できていないのに「保存しました」と言わない） */
   if(mod&&e.key.toLowerCase()==="n"){e.preventDefault();newDoc();return;}
   if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo();return;}
@@ -15007,8 +15236,8 @@ window.addEventListener("keydown",e=>{
   if(mod&&e.key==="0"){e.preventDefault();zoomFit();return;}
   if(mod&&e.key==="1"){e.preventDefault();zoom100();return;}
   if(e.key==="Delete"||e.key==="Backspace"){deleteSel();return;}
-  if(e.key==="Enter"&&penDraft){if(state.tool==="curve")smoothCurveDraft();penDraft.fill=curStyle().fill;penDraft=null;pushHistory();renderAll();return;}
-  if(e.key==="Escape"){if(penDraft){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;renderAll();}state.selected=[];renderAll();return;}
+  if(e.key==="Enter"&&penDraft){if(state.tool==="curve")smoothCurveDraft();penDraft.fill=curStyle().fill;penDraft=null;pushHistory();finalizePenHistory();renderAll();return;} /* N-09: ツール連動のUndo単位：確定したら anchor エントリ群を1つの object エントリに統合する */
+  if(e.key==="Escape"){if(penDraft){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;discardPenHistory();renderAll();}state.selected=[];renderAll();return;} /* N-09: 破棄した下書きの anchor エントリは取り除き、Undo で復活させない */
   if(e.key.startsWith("Arrow")){e.preventDefault();const st=e.shiftKey?10:1;const dx=e.key==="ArrowLeft"?-st:e.key==="ArrowRight"?st:0,dy=e.key==="ArrowUp"?-st:e.key==="ArrowDown"?st:0;if(!selObjs().length)return;selObjs().forEach(o=>{const c=JSON.parse(JSON.stringify(o));moveObjTo(o,c,dx,dy);});recordTransform({dx,dy,label:"移動"}); /* 変形の繰り返し（Ctrl+D）用 */
     /* E1: 矢印キーの微調整も Undo 履歴に記録する。連続入力（900ms以内の連打）は1回分にまとめる */
     const nowA=Date.now();
@@ -15016,16 +15245,16 @@ window.addEventListener("keydown",e=>{
     else pushHistory();
     _arrowBurst=nowA;renderAll();return;}
   const k=e.key.toLowerCase();
-  if(!mod&&e.shiftKey&&k==="m"){setTool("shapebuilder");return;}
-  if(!mod&&e.shiftKey&&k==="o"){setTool("artboard");return;}
-  if(!mod&&e.shiftKey&&k==="c"){setTool("anchor");return;}
-  if(!mod&&(e.key==="~"||e.key==="|"||(e.shiftKey&&e.key==="`"))){setTool("curve");return;}
-  if(!mod&&k==="d"){defaultColors();return;}
-  if(!mod&&k==="g"){openTab("props");const gt=$("gType");if(gt){gt.focus();gt.scrollIntoView({block:"center"});}return;}
-  if(!mod&&e.shiftKey&&k==="x"){swapFillStroke();return;}
-  const map={v:"select",a:"direct",p:"pen",b:"brush",n:"pencil",t:"text",m:"rect",l:"ellipse",i:"eyedropper",w:"blend",r:"rotate",s:"scale",o:"reflect",h:"hand",q:"lasso",y:"wand",c:"scissors"};
-  if(map[k]&&!mod&&!e.shiftKey)setTool(map[k]);
-  if(e.key==="="&&state.tool!=="pen")setTool("addAnchor");if(e.key==="-")setTool("delAnchor");
+  /* N-11: ショートカットキー：単独キー（ツール／操作）は KEYMAP を引いて dispatch する（二重発火しないよう、従来の個別分岐はここに統合した） */
+  if(!mod){
+    if(e.key==="~"||e.key==="|"||(e.shiftKey&&e.key==="`")){setTool(KEYMAP.tools["~"]);return;}
+    const tk=(e.shiftKey?"shift+":"")+k;
+    if(KEYMAP.tools[tk]&&!(e.key==="="&&state.tool==="pen")){setTool(KEYMAP.tools[tk]);return;} /* ペン使用中の = は従来どおりツール切替しない（描画を中断させない） */
+    const ck=KEYMAP.commands[tk]||KEYMAP.commands[k];
+    if(ck){runKeyCommand(ck);return;}
+    if(e.key==="="&&state.tool!=="pen"){setTool(KEYMAP.tools["="]);return;}
+    if(e.key==="-"){setTool(KEYMAP.tools["-"]);return;}
+  }
 });
 window.addEventListener("keyup",e=>{if(e.key===" ")spaceDown=false;});
 /* ============ DEVICE-ADAPTIVE UI ============ */
@@ -15186,7 +15415,7 @@ function _startPinch(){ /* M-01: 開始直前のゴースト防御。片方の�
   _pinch={d:Math.max(10,Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)),zoom:state.zoom,wx:(mx-state.pan.x)/state.zoom,wy:(my-state.pan.y)/state.zoom,rx:r.left,ry:r.top,t:Date.now(),tapOk:false};
   _gestureLock=true;LIGHT=true;}
 let _penSeen=false;const _palmIds=new Set();
-function cancelGestureDrag(){_smartGuides=null;if(shapeDraft){state.objects=state.objects.filter(o=>o.id!==shapeDraft.id);shapeDraft=null;}if(freeDraft){state.objects=state.objects.filter(o=>o.id!==freeDraft.id);freeDraft=null;}if(penDraft){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;}drag=null;}
+function cancelGestureDrag(){_smartGuides=null;if(shapeDraft){state.objects=state.objects.filter(o=>o.id!==shapeDraft.id);shapeDraft=null;}if(freeDraft){state.objects=state.objects.filter(o=>o.id!==freeDraft.id);freeDraft=null;}if(penDraft){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;discardPenHistory();}drag=null;} /* N-09: ジェスチャー取消で破棄した下書きの anchor エントリも取り除く */
 /* C3/G1: 2本指・3本指ジェスチャーが始まっても、描きかけの下書きは即削除せず「保留」にする。
    タップと確定した時だけ破棄し、ピンチ等だった場合は下書きを確定（ペンは継続）して残す */
 let _heldDraft=null;
@@ -15202,7 +15431,7 @@ function commitHeldDraft(){if(!_heldDraft)return;const h=_heldDraft;_heldDraft=n
   renderAll();}
 function discardHeldDraft(){if(!_heldDraft)return;const h=_heldDraft;_heldDraft=null;
   state.objects=state.objects.filter(o=>o.id!==h.obj.id);
-  if(freeDraft===h.obj)freeDraft=null;if(shapeDraft===h.obj)shapeDraft=null;if(penDraft===h.obj)penDraft=null;
+  if(freeDraft===h.obj)freeDraft=null;if(shapeDraft===h.obj)shapeDraft=null;if(penDraft===h.obj){penDraft=null;discardPenHistory();} /* N-09: 破棄した下書きの anchor エントリも取り除く */
   renderAll();}
 /* M-04: ピンチ開始タッチで置かれた下書きの巻き戻し。ペン等は pointerdown の瞬間にアンカー／下書きを作るため、その指がピンチの構成指だった場合はピンチ開始時点で「置かれなかった」状態へ戻す */
 function _rollbackGestureDraft(cand){
@@ -15212,7 +15441,7 @@ function _rollbackGestureDraft(cand){
   else target=[..._pointers.keys()].includes(m.pid); /* M-04: cand が無い経路（3本指タップ候補）では、その指が現在のポインタ記録に含まれていれば対象とする */
   if(!target)return;
   if(m.kind==="pen"&&penDraft){
-    if(m.created){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;}
+    if(m.created){state.objects=state.objects.filter(o=>o.id!==penDraft.id);penDraft=null;discardPenHistory();} /* N-09: 巻き戻しで消えた下書きの anchor エントリも取り除く（M-04 の巻き戻し自体は従来どおり） */
     else if(penDraft.anchors.length>m.anchorsBefore)penDraft.anchors.length=m.anchorsBefore;
   }else if(m.kind==="free"&&freeDraft){
     const rec=_pointers.get(m.pid);
@@ -16732,7 +16961,7 @@ $("importPdfResave").addEventListener("change",async e=>{const f=e.target.files[
   }catch(err){toast("PDFを読み込めませんでした："+(err&&err.message||err));}});
 
 /* ============ UI HELPERS / PANEL TABS ============ */
-function openTab(name){document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));document.querySelectorAll(".tabpage").forEach(p=>p.classList.remove("active"));const pg=$("tab-"+name);if(pg)pg.classList.add("active");const panel=$("panel");if(panel&&!panel.classList.contains("open")){panel.classList.add("open");document.body.classList.toggle("panel-open",true);syncFabLabel();refitDockSoon();}}
+function openTab(name){document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x.dataset.tab===name));document.querySelectorAll(".tabpage").forEach(p=>p.classList.remove("active"));const pg=$("tab-"+name);if(pg)pg.classList.add("active");const _atb=document.querySelector(".tabs button.active");if(_atb&&_atb.scrollIntoView)_atb.scrollIntoView({block:"nearest",inline:"nearest"}); /* U-02: プログラムから開いた場合も選択中タブを表示範囲内に入れる */ const panel=$("panel");if(panel&&!panel.classList.contains("open")){panel.classList.add("open");document.body.classList.toggle("panel-open",true);syncFabLabel();refitDockSoon();}}
 function inputDialog(title,fields,cb){const d=document.createElement("dialog");d.innerHTML=`<h3 style="margin-top:0">${esc(title)}</h3><div class="dlg-form">${fields.map(f=>`<label>${esc(f.label)} <input type="${f.type||"number"}" data-k="${f.key}" value="${f.def??""}" ${f.min!==undefined?`min="${f.min}"`:""} ${f.max!==undefined?`max="${f.max}"`:""} step="${f.step||1}"></label>`).join("")}</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-a="no">キャンセル</button><button class="btn primary" data-a="ok">実行</button></div>`;document.body.appendChild(d);
   d.querySelector('[data-a="no"]').addEventListener("click",()=>d.close());
   d.querySelector('[data-a="ok"]').addEventListener("click",()=>{const out={};d.querySelectorAll("input[data-k]").forEach(inp=>{out[inp.dataset.k]=inp.type==="number"?parseFloat(inp.value):inp.value;});d.close();cb(out);});
@@ -17791,6 +18020,7 @@ function initCompat(){
   $("cropMarksChk").addEventListener("change",e=>{state.cropMarks=e.target.checked;saveDraftSoon();});
   $("opOverprint").addEventListener("change",e=>{selObjs().forEach(o=>o.overprint=e.target.checked);pushHistory();renderAll();refreshPrintPanel();});
   window._postBoot=function(){ /* 起動フロー（同意書→ライセンス選択→ロック）完了後に表示する通常の案内 */
+    try{maybeShowUpdateNotice();}catch(e){} /* N-10: 更新お知らせ：フローが終わって本編に入ったタイミングでのみ出す */
     if(!isLicensed()&&!asked){ // 初回案内は一本化：復元バー優先、タッチヒント表示中はライセンス案内を後回し（どちらかを閉じたら出す）。登録状態は起動時点の値でなく実行時に判定する（初回フローで登録した直後でも誤表示しない）
       const rb=$("restoreBar");const th=$("touchHint");const hintOn=th&&th.style.display!=="none";
       if(!licBarClosed&&(!rb||rb.hidden)&&!hintOn)$("licenseBar").hidden=false;}
