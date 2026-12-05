@@ -13295,9 +13295,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.4"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr22）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.5"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr22）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.5":[
+    "画面上部のお知らせを、画面のほかの場所をタップしても閉じられるようにしました"
+  ],
   "5.4":[
     "ライセンス登録の前に、アプリ化についてのご注意を表示するようにしました"
   ],
@@ -14495,8 +14498,8 @@ function toastAction(m,label,fn,ms){const t=$("toast");if(!t)return;if(document.
   const tc=$("toastClose");if(tc)tc.hidden=false;
   t.classList.add("show");clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>hideToast(),ms||5000);}
 (function(){const sh=$("toastShade");if(sh)sh.addEventListener("pointerdown",e=>{e.preventDefault();hideToast();});
-  /* BH-H1: アクション付きヒント表示中にトースト外を操作したら、ヒントを閉じるだけでイベントは止めない（連続描画で1回おきに無反応になる問題の修正） */
-  document.addEventListener("pointerdown",e=>{const t=$("toast"),s2=$("toastShade");if(t&&s2&&!s2.hidden&&t.classList.contains("show")&&!(e.target&&e.target.closest&&e.target.closest("#toast")))hideToast();},true);
+  /* BH-H1: トースト表示中にトースト外を操作したら、トーストを閉じるだけでイベントは止めない（連続描画で1回おきに無反応になる問題の修正）。通常トースト・アクション付きヒントの両方を対象とし、シェードの表示状態には依存しない。トーストを表示する操作の pointerdown では、キャプチャ相のこの時点でまだトーストが出ていないため即閉じにはならない */
+  document.addEventListener("pointerdown",e=>{const t=$("toast");if(t&&t.classList.contains("show")&&!(e.target&&e.target.closest&&e.target.closest("#toast")))hideToast();},true);
   const tc=$("toastClose");if(tc)tc.addEventListener("click",()=>hideToast());
   const tt=$("toast");if(tt)tt.addEventListener("pointerdown",e=>{if(e.target===tt||e.target.id==="toastMsg")hideToast();});})();
 function askConfirm(m,cb){const d=document.createElement("dialog");d.innerHTML=`<p style="line-height:1.7">${esc(m)}</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="no">キャンセル</button><button class="btn primary" data-a="ok">OK</button></div>`;document.body.appendChild(d);d.querySelector('[data-a="no"]').addEventListener("click",()=>d.close());d.querySelector('[data-a="ok"]').addEventListener("click",()=>{d.close();if(cb)cb();});d.addEventListener("close",()=>d.remove());d.showModal();}
