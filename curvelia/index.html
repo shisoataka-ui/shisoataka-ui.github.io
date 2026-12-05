@@ -1507,6 +1507,7 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
 <dialog id="licenseDlg">
   <h3 style="margin-top:0" id="licDlgTitle">ライセンス登録</h3>
   <p id="licIntro" style="font-size:12.5px;line-height:1.7;margin:4px 0 8px">購入時にお渡しした<b>ライセンスコード</b>を入力してください。登録情報はこの端末のブラウザ内にだけ保存されます。</p>
+  <div class="hint" id="licInstallNote"><b>登録の前にご確認ください：</b>アプリ化（ホーム画面に追加）をする予定がある場合は、<b>先にアプリ化してから登録</b>してください。アプリ化する前にブラウザで登録すると、アプリ化した後が別の端末として扱われ、登録枠（3台まで）をもう1台分使うことがあります。</div>
   <div class="dlg-form">
     <label>ライセンスコード <input type="text" id="licKey" placeholder="VK-XXXX-XXXX-XXXX-X（VK-FBxxでも可）" style="text-transform:uppercase" autocomplete="off"></label>
   </div>
@@ -1753,6 +1754,7 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
   </ul>
   <div id="installStepHow" style="font-size:13px;line-height:1.9"></div>
   <p id="installStepMsg" style="font-size:12.5px;line-height:1.8;min-height:18px"></p>
+  <div class="hint">ご注意：アプリ化する前にライセンス登録をすると、アプリ化した後が別の端末として扱われ、登録枠をもう1台分使うことがあります。アプリ化する予定がある場合は、先にアプリ化してから登録することをおすすめします。</div>
   <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end;flex-wrap:wrap">
     <button class="btn" id="installStepBtn">📱 アプリとしてインストール</button>
     <button class="btn primary" id="installStepSkip">このまま続ける</button>
@@ -13293,9 +13295,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.3"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr22）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.4"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr22）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.4":[
+    "ライセンス登録の前に、アプリ化についてのご注意を表示するようにしました"
+  ],
   "5.3":[
     "過去のアップデート内容をいつでも確認できる「パッチノート」を追加しました。「表示」メニューの「パッチノート」や製品情報から、過去分も含めてすべて読めます"
   ],
@@ -17271,6 +17276,7 @@ function openLicenseDialog(){const _db=$("licDevicesBtn");if(_db)_db.hidden=!isL
   const _ttl=$("licDlgTitle");if(_ttl)_ttl.textContent=_view?"ライセンス確認":"ライセンス登録";
   const _intro=$("licIntro");if(_intro)_intro.innerHTML=_view?"この端末に登録されている<b>ライセンスコード</b>の確認画面です。ここでは内容の確認だけができ、変更はできません。コードの変更・登録解除は「登録端末の管理」から行ってください。":"購入時にお渡しした<b>ライセンスコード</b>を入力してください。登録情報はこの端末のブラウザ内にだけ保存されます。";
   ["licKey","licName","licDevName"].forEach(id=>{const e=$(id);if(e){e.readOnly=_view;e.tabIndex=_view?-1:0;}});
+  const _instNote=$("licInstallNote");if(_instNote)_instNote.hidden=_view; /* アプリ化のご注意は登録前の人向けのため、登録済みの確認画面では出さない */
   const _sv=$("licSave");if(_sv)_sv.hidden=_view;const _cl=$("licCloseBtn");if(_cl)_cl.hidden=!_view;
   const _ds=document.querySelector("#licenseDlg .lic-details summary");if(_ds)_ds.textContent=_view?"登録内容の詳細（端末IDなど）":"詳しい説明・任意の入力（購入者名・端末名）";
   const locked=!isLicensed();d.dataset.lockClose=locked?"1":"0"; /* 未登録の間は✕ボタンでも閉じられない。登録済みの人が設定から開いた場合は従来どおり閉じられる */
