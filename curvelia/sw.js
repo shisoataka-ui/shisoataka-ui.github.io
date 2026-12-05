@@ -1,7 +1,7 @@
 /* CURVELIA Service Worker — cache-first + stale-while-revalidate.
    Repeat opens are served from the on-device cache (no transfer of the app body);
    a background fetch refreshes the cache so updates apply from the next open. */
-const CACHE = 'curvelia-20261205-swr25';
+const CACHE = 'curvelia-20261205-swr26';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {

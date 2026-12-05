@@ -29,7 +29,7 @@ button,select,input{font:inherit;min-height:36px}button{cursor:pointer}
 label.small{font-size:11px;color:var(--mut);display:flex;align-items:center;gap:4px}
 input[type=number]{width:64px;padding:4px 6px;border:1px solid var(--line);border-radius:7px}
 input[type=text],select{padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff}
-.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-weight:600}.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}.btn:hover{filter:brightness(.97)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-weight:600}.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}.btn:hover{filter:brightness(.97)}a.btn{display:inline-block;text-decoration:none;color:inherit;cursor:pointer}
 /* main */
 .main{flex:1;display:flex;min-height:0}
 /* toolbar */
@@ -1543,6 +1543,7 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
 <dialog id="deviceDlg">
   <h3 style="margin-top:0">登録端末の管理</h3>
   <p id="deviceLimitNote" style="font-size:12.5px;line-height:1.8">1ライセンスで登録できる端末は<b>3台まで</b>です。端末を買い替えたときは、古い端末の登録を解除すると枠が空きます。登録端末は月1回のオンライン確認を行います。</p>
+  <p style="font-size:12.5px;line-height:1.8">購入者専用Athena（別売り）は、本体をお持ちの方がBOOTHで追加購入できます。 <a class="btn" href="https://sousukelab.booth.pm/items/9308255" target="_blank" rel="noopener">BOOTHで購入者専用Athenaを追加購入</a></p>
   <div id="deviceList"></div>
   <p id="deviceCheckInfo" style="font-size:12.5px;line-height:1.8"></p>
   <p id="genSyncStatus" style="font-size:12px;color:var(--mut);line-height:1.7;margin:2px 0 6px"></p>
@@ -1626,7 +1627,7 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
     <p><b>ライセンス登録制：</b>購入者専用サポートとアップデートは正規購入者のみを対象とします。<b>1ライセンスで端末3台まで登録可</b>（登録端末は月1回のオンライン確認を行います）。<span id="licStatus">現在の登録状況：未登録</span> <button class="btn" onclick="document.getElementById('productDlg').close();openLicenseDialog()">ライセンス登録</button> <button class="btn" onclick="document.getElementById('productDlg').close();openDeviceManager()">登録端末の管理</button></p>
     <p style="font-size:12px;color:var(--mut)">書き出すSVGとプロジェクトファイルには、ライセンスコードがメタデータとして自動で記録されます（流出時の追跡用です）。カーヴェリアはライセンス登録後にのみ使えます。未登録の間は、編集・読み込み・書き出し・プロジェクト保存・印刷のいずれもできません。</p>
     <p><b>読み込み時の安全検査（Aegis）：</b>読み込むファイル（SVG／PDF／EPS／PSD／画像）は、取り込み時に <b>Aegis</b> が端末内で検査し、スクリプト・イベント属性・外部参照などの危険な要素を取り除いてから取り込みます。検査結果は必ず画面に表示します。これは端末内で完結する簡易検査であり、サーバー側のウイルススキャン（ClamAV等）ではありません。</p>
-    <p><b>購入者専用Athena（別売り予定）：</b>カーヴェリアの使い方に加え、レーザー加工・印刷入稿の相談に特化した専用Athenaを、購入者向け追加オプションとして提供予定です（本体の最終版完成後に提供）。</p>
+    <p><b>購入者専用Athena（別売り）：</b>カーヴェリアの使い方に答える購入者専用のサポートアプリです。本体だけをお持ちの方は、BOOTHで追加購入できます。 <a class="btn" href="https://sousukelab.booth.pm/items/9308255" target="_blank" rel="noopener">BOOTHで購入者専用Athenaを追加購入</a></p>
     <p><button class="btn" data-install-btn onclick="openInstall()">📱 アプリ化する（ホーム画面に追加／インストール）</button> <span style="font-size:12px;color:var(--mut)">ホーム画面に追加すると、ブラウザのバーのない単独アプリとして起動できます。</span></p>
     <p><button class="btn" onclick="document.getElementById('ossDlg').showModal()">オープンソースライセンス表記</button></p>
     <p><b>Illustratorとの互換（要点）：</b>SVG開く／保存 ◎（レイヤー名・ID保持）／PDFで保存 ◎（ベクター・CMYK・塗り足し・トンボ）／複数のアートボード ◎／.aiを開く ○（PDF互換で保存された.aiのみ）／PDFを開いて編集 ○／CMYKで作る ○／特色 ○（名前登録方式）／.epsで保存 ○／.epsを開く ○（簡易）／<b>.aiで保存 ○</b>（PDF互換形式で書き出し。Illustratorで開けますが、Illustrator専用の編集情報は含まれません）。詳しい互換表は右パネル「印刷・互換」にあります。</p>
@@ -1720,7 +1721,7 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
     <h4>第3条（ライセンスコード識別IDと追跡）</h4>
     <p>書き出すSVG・プロジェクトファイルには、ライセンスコードに紐づく識別IDがメタデータとして自動で埋め込まれます。不正な流出が確認された場合、この識別IDにより流出元を追跡することがあります。</p>
     <h4>第4条（サポートとアップデート）</h4>
-    <p>購入者専用サポート、アップデート、および購入者専用Athena（別売り予定）は、正規購入者のみを対象とします。</p>
+    <p>購入者専用サポート、アップデート、および購入者専用Athena（別売り）は、正規購入者のみを対象とします。</p>
     <h4>第5条（料金）</h4>
     <p>本ソフトウェアは買い切り型です。月額料金はかかりません。</p>
     <h4>第6条（データの取り扱い）</h4>
@@ -13295,9 +13296,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.5"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr22）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.6"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr26）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.6":[
+    "購入者専用Athena（別売り）を、製品情報と「登録端末の管理」からBOOTHで追加購入できるようにしました"
+  ],
   "5.5":[
     "画面上部のお知らせを、画面のほかの場所をタップしても閉じられるようにしました"
   ],
