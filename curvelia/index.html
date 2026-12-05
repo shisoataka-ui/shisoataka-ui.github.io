@@ -822,6 +822,7 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
       <button onclick="startTutorial()">チュートリアル（初回ガイド）</button>
       <button onclick="openTab('print')">印刷・互換パネルを開く</button>
       <button onclick="document.getElementById('productDlg').showModal()">製品情報</button>
+      <button onclick="openPatchNotes()">パッチノート（更新履歴）</button>
       <button onclick="openLicenseDialog()">🔑 ライセンス確認</button>
       <button onclick="openAgreement(false)">ライセンス条件（同意書）を表示</button>
       <button onclick="openLockSettings()">アプリロック設定（PIN／生体認証）</button>
@@ -1602,6 +1603,7 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
 <dialog id="productDlg">
   <h2 style="margin-top:0">カーヴェリア（CURVELIA）について</h2>
   <p style="margin:0 0 8px;font-size:14px"><b>バージョン <span class="app-ver">5.0</span></b> <span style="color:var(--mut);font-size:12px">（不具合のご報告の際は、この番号をお知らせください。下部ステータスバーの「不具合報告」から、番号入りの報告文を作れます）</span></p>
+  <p style="margin:0 0 10px"><button class="btn" onclick="document.getElementById('productDlg').close();openPatchNotes()">パッチノート（更新履歴）を見る</button> <span style="font-size:12px;color:var(--mut)">過去のアップデート内容を、古い分も含めてすべて確認できます。</span></p>
   <div class="feat">
     <p><span class="prod-badge">買い切り・サブスク不要</span></p>
     <p>カーヴェリア（CURVELIA）は、<b>一度買えばずっと使える買い切り型</b>のベクター編集ソフトです。名前は、ラテン語で曲線を意味する <i>curva</i> と <i>lia</i> を組み合わせた造語で、「曲線の世界」という意味を込めています。月額料金はかかりません。ブラウザで動き、端末に合わせてスマホ・タブレット・PCのUIに自動で切り替わります。</p>
@@ -1851,7 +1853,13 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
   <h2 style="margin-top:0">アップデートのお知らせ</h2>
   <p style="font-size:13px;margin:4px 0 8px">カーヴェリアが <b>バージョン <span id="updateVer"></span></b> になりました。</p>
   <ul id="updateNotes" style="font-size:13px;line-height:1.9;margin:0;padding-left:20px"></ul>
-  <button class="btn primary" onclick="closeUpdateNotice()" style="margin-top:12px">閉じる</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" onclick="closeUpdateNotice()">閉じる</button><button class="btn" onclick="showPatchNotesFromNotice()">過去のパッチノートも見る</button></div>
+</dialog>
+<dialog id="patchNotesDlg">
+  <h2 style="margin-top:0">パッチノート</h2>
+  <p style="font-size:12.5px;color:var(--mut);line-height:1.7;margin-top:0">これまでのアップデート内容を、新しい順にすべて掲載しています。</p>
+  <div id="patchNotesList"></div>
+  <button class="btn primary" onclick="document.getElementById('patchNotesDlg').close()" style="margin-top:14px">閉じる</button>
 </dialog>
 <dialog id="renderDlg">
   <h2 style="margin-top:0">描画設定</h2>
@@ -13285,9 +13293,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.2"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr22）は配布リビジョンであり、製品バージョンとは別管理 */
-/* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する） */
+const APP_VERSION="5.3"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr22）は配布リビジョンであり、製品バージョンとは別管理 */
+/* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.3":[
+    "過去のアップデート内容をいつでも確認できる「パッチノート」を追加しました。「表示」メニューの「パッチノート」や製品情報から、過去分も含めてすべて読めます"
+  ],
   "5.2":[
     "1つのライセンスコードで登録できる端末が、2台から3台までになりました。今お持ちのコードがそのまま使えます。"
   ],
@@ -13314,6 +13325,18 @@ function maybeShowUpdateNotice(){if(_updateNoticeShown)return;let seen=null;try{
   const ul=$("updateNotes");if(ul){ul.innerHTML="";notes.forEach(n=>{const li=document.createElement("li");li.textContent=n;ul.appendChild(li);});}
   try{d.showModal();}catch(e){}}
 function closeUpdateNotice(){try{localStorage.setItem("vectorKobo.lastSeenVersion",APP_VERSION);}catch(e){}const d=$("updateDlg");if(d&&d.open)d.close();} /* N-10: 閉じたら現在値を保存し、同じ版では二度と出さない */
+/* パッチノート：RELEASE_NOTES の全版分を新しい順に一覧表示する。ライセンス登録の有無にかかわらず開ける（表示メニュー／製品情報／更新お知らせ／機能検索から呼ばれる） */
+function openPatchNotes(){const d=$("patchNotesDlg");if(!d)return;const box=$("patchNotesList");
+  if(box){box.innerHTML="";const vers=Object.keys(RELEASE_NOTES).sort((a,b)=>{const pa=a.split(".").map(Number),pb=b.split(".").map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const dd=(pb[i]||0)-(pa[i]||0);if(dd)return dd;}return 0;});
+    vers.forEach(ver=>{const sec=document.createElement("section");sec.style.marginTop="16px";
+      const h=document.createElement("h3");h.style.cssText="margin:0 0 4px;font-size:14px";h.textContent="バージョン "+ver;
+      if(ver===APP_VERSION){const s=document.createElement("span");s.textContent="現在のバージョン";s.style.cssText="margin-left:8px;font-size:11px;font-weight:400;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 8px;vertical-align:2px";h.appendChild(s);}
+      sec.appendChild(h);
+      const ul=document.createElement("ul");ul.style.cssText="font-size:13px;line-height:1.9;margin:0;padding-left:20px";
+      (RELEASE_NOTES[ver]||[]).forEach(n=>{const li=document.createElement("li");li.textContent=n;ul.appendChild(li);});
+      sec.appendChild(ul);box.appendChild(sec);});}
+  try{d.showModal();}catch(e){}}
+function showPatchNotesFromNotice(){closeUpdateNotice();openPatchNotes();} /* 更新お知らせからパッチノートへ。お知らせ側は従来どおり閉じたら同じ版では再表示しない */
 {const _ud=$("updateDlg");if(_ud)_ud.addEventListener("close",()=>{try{localStorage.setItem("vectorKobo.lastSeenVersion",APP_VERSION);}catch(e){}});} /* N-10: Esc や外側クリックで閉じた場合も同じく保存する */
 /* ============ 描画設定（PC・タブレット向け。既定は全て「標準」＝従来動作） ============
    3項目はいずれも実際の描画処理に効くものだけを選んでいる：
@@ -17982,7 +18005,7 @@ function applyLevel(lv){document.body.classList.toggle("level-beginner",lv==="be
 const SEARCH_ACTIONS=[];
 function buildSearchActions(){SEARCH_ACTIONS.length=0;
   Object.keys(TOOLNAMES).forEach(t=>{SEARCH_ACTIONS.push({label:TOOLNAMES[t]+"ツール",sub:(TOOLHELP[t]||"").replace(/<[^>]+>/g,"").slice(0,64),run:()=>setTool(t)});});
-  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["ローランド（VersaWorks）用 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["ローランド（VersaWorks）用 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["DXFで書き出し（レーザー・カッティング用）",()=>exportDXF()],["DXFを開く",()=>$("importDxf").click()],["TIFFで書き出し",()=>exportFile("tiff")],["SVGZ（圧縮SVG）で書き出し",()=>exportSVGZ()],["一括書き出し",()=>openBatchExport()],["履歴パネルを開く",()=>openTab("history")],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["WebPで書き出し",()=>runExport("webp")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス確認",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["使い方・ショートカット",()=>$("helpDlg").showModal()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
+  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["ローランド（VersaWorks）用 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["ローランド（VersaWorks）用 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["DXFで書き出し（レーザー・カッティング用）",()=>exportDXF()],["DXFを開く",()=>$("importDxf").click()],["TIFFで書き出し",()=>exportFile("tiff")],["SVGZ（圧縮SVG）で書き出し",()=>exportSVGZ()],["一括書き出し",()=>openBatchExport()],["履歴パネルを開く",()=>openTab("history")],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["WebPで書き出し",()=>runExport("webp")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス確認",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["パッチノート（更新履歴）",()=>openPatchNotes()],["使い方・ショートカット",()=>$("helpDlg").showModal()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
 function initSearch(){const inp=$("toolSearch"),box=$("searchResults");if(!inp||!box)return;
   const render=q=>{const list=SEARCH_ACTIONS.filter(a=>!q||a.label.includes(q)||(a.sub||"").includes(q)).slice(0,9);
     box.innerHTML=list.length?list.map((a,i)=>`<button data-i="${i}"><b>${esc(a.label)}</b><span>${esc(a.sub||"")}</span></button>`).join(""):"<div class='sr-empty'>見つかりませんでした</div>";
