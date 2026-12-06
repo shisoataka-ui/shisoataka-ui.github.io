@@ -64,8 +64,8 @@ html[data-theme="light"] #consent,html[data-theme="light"] #installStep{backgrou
 .ios-how ol{margin:6px 0 2px 1.3em;padding:0}
 
 /* ---------- アプリ本体 ---------- */
-#app{display:none}
-.topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+#app{display:none;flex-direction:column}
+.topbar{position:relative;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .topbar-in{max-width:1060px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .topbar .owl{width:38px;height:38px}
 .topbar .t1{font-size:17px;font-weight:800}
@@ -111,7 +111,7 @@ html[data-theme="light"] #consent,html[data-theme="light"] #installStep{backgrou
 .welcome p{margin:6px 0;color:var(--ink2);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
 .chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;min-height:38px}
-.composer{position:sticky;bottom:0;background:var(--bg);padding:10px 0 4px;border-top:1px solid var(--line)}
+.composer{background:var(--bg);padding:10px 0 4px;border-top:1px solid var(--line);flex:none}
 .composer form{display:flex;gap:8px}
 .composer input{flex:1;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);min-height:48px}
 .composer input:focus{outline:none;border-color:var(--teal)}
@@ -232,8 +232,10 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
 .log-entry p{margin:3px 0;font-size:13.5px}
 .log-entry ul{margin:3px 0 6px 1.2em;padding:0;color:var(--ink2);font-size:13.5px}
 .log-nums{font-weight:600;color:var(--ink)}
-.pop-box{margin-top:12px}
-.pop-box .pt{font-weight:800;font-size:14px;margin-bottom:6px}
+.pop-box{flex:none;padding:8px 0 2px}
+.pop-box .pt{font-weight:800;font-size:13px;margin-bottom:5px}
+.pop-box .chips{flex-wrap:nowrap;overflow-x:auto;margin-top:0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.pop-box .chip{flex:none;white-space:nowrap}
 #printArea{display:none}
 #printArea.on{display:block;background:#ffffff;color:#17312c;border:1.5px solid var(--line);border-radius:14px;padding:18px;margin:14px auto;max-width:1060px;width:calc(100% - 28px);box-shadow:var(--shadow)}
 #printArea h1{font-size:19px;margin-bottom:6px}
@@ -241,9 +243,48 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
 @media print{ #gate,#app,.modal-bg,#consent,#installStep{display:none!important} #printArea{display:block!important;font-family:sans-serif;color:#000;padding:20px;box-shadow:none;border:none} #printArea .pv-bar{display:none} #printArea h1{font-size:20px} }
 /* 入力欄は16px以上に固定（iOSフォーカス時の自動ズーム回避） */
 .composer input,.list-tools input,.wish-form select,.wish-form input[type="text"],.wish-form textarea{font-size:16px}
-.msg-athena{scroll-margin-top:84px}
+.msg-athena{scroll-margin-top:12px}
 .privacy-note{font-size:12.5px;color:var(--warn);font-weight:600;margin:10px 0 0}
 @media (max-width:560px){ .msg-athena{max-width:96%} .gate-card{padding:22px 17px} }
+
+/* ---------- 固定レイアウト（アプリ表示中のみ有効：チャット履歴だけスクロール） ---------- */
+.fixed-zone{max-width:1060px;margin:0 auto;padding:0 14px;width:100%;flex:none}
+body.app-on{height:100vh;height:100dvh;overflow:hidden}
+body.app-on #app{height:100vh;height:100dvh}
+body.app-on .wrap{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+#panelChat.on{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#chatLog{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#panelChat .wish-notice{flex:none}
+#app[data-tab="Chat"] .footer-note{display:none}
+body.app-on #printArea.on{position:fixed;inset:0;z-index:60;overflow-y:auto;margin:0;width:100%;max-width:none;border-radius:0}
+/* ---------- 画面が低いときの圧縮（固定要素に履歴領域を圧迫させない） ---------- */
+/* 対象：横向きスマホ等の高さ560px以下、および小さい縦画面（幅480px以下・高さ660px以下）。
+   通常の縦向き・PCには当たらず、お知らせの文面・見た目は変わらない。 */
+@media (max-height:560px), (max-width:480px) and (max-height:660px){
+  .nav-chips{margin:6px 0 4px}
+  .nchip{min-height:30px;padding:4px 11px;font-size:12.5px}
+  .pop-box{padding:4px 0 0}
+  .pop-box .pt{display:none}
+  .pop-box .chips{padding-bottom:2px}
+  .pop-box .chip{min-height:32px;padding:5px 11px;font-size:13px}
+  .composer{padding:6px 0 2px}
+  .composer input{min-height:44px;padding-top:9px;padding-bottom:9px}
+  .composer .send{min-height:44px}
+  body.app-on .wrap{padding-bottom:8px}
+  .kb-banner,.kill-banner{margin-top:6px;padding:6px 10px;font-size:12.5px}
+  /* 意見箱お知らせ（ホーム）は細い1行バーにする：文言は1行に省略し、ボタンは横に置いて押しやすく保つ */
+  #wishNoticeHome.on{display:flex;align-items:center;gap:8px;margin-top:6px!important;padding:5px 8px 5px 12px;font-size:13px}
+  #wishNoticeHome br{display:none}
+  #wishNoticeHomeText{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wishNoticeHome .btn{margin-top:0;flex:none;min-height:36px}
+}
+/* 高さ560px以下ではトップバーも詰める（副題を隠し、アイコンとメニューボタンを小さく） */
+@media (max-height:560px){
+  .topbar{padding:4px 0}
+  .topbar .owl{width:30px;height:30px}
+  .topbar .t2{display:none}
+  .menu-btn{width:38px;height:38px;font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -332,7 +373,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
 </div>
 
 <!-- ================= アプリ本体 ================= -->
-<div id="app">
+<div id="app" data-tab="Chat">
   <div class="topbar">
     <div class="topbar-in">
       <span class="owl" id="owlHead"></span>
@@ -355,7 +396,7 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
     </div>
   </div>
 
-  <div class="wrap">
+  <div class="fixed-zone">
     <div class="kb-banner" id="kbBanner" role="status"></div>
     <div class="kill-banner" id="killBanner" role="alert">⚠ 現在、知識ベースの更新作業のため回答を停止しています。しばらくしてから再度お試しください。</div>
     <div class="nav-chips" role="tablist">
@@ -364,9 +405,12 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
       <button class="nchip" role="tab" id="tabFixed" aria-selected="false" type="button">📌 固定の質問</button>
       <button class="nchip" role="tab" id="tabShapes" aria-selected="false" type="button">🔷 形から探す</button>
     </div>
+  </div>
 
+  <div class="wrap">
     <!-- チャット -->
     <section class="panel on" id="panelChat">
+      <div class="wish-notice" id="wishNoticeHome" role="status" style="margin:10px 0 0"><span id="wishNoticeHomeText"></span><br><button class="btn btn-ghost btn-small" id="btnWishNoticeGoHome" type="button">意見箱を開く</button></div>
       <div class="chat-log" id="chatLog">
         <div class="welcome">
           <h2>こんにちは、Athenaです。</h2>
@@ -377,10 +421,9 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
             <button class="cta-fixed" id="ctaFixed" type="button"><span class="big">🤔 何を聞けばいいか分からない方へ</span><span class="small">目的から選ぶだけで質問できます（固定の質問）</span></button>
             <button class="cta-wish" id="ctaWish" type="button"><span class="big">✉ 改善要望を送る</span><span class="small">購入者専用Athenaの特典。意見箱から開発者へ届きます</span></button>
           </div>
-          <div class="wish-notice" id="wishNoticeHome" role="status" style="margin:10px 0 0"><span id="wishNoticeHomeText"></span><br><button class="btn btn-ghost btn-small" id="btnWishNoticeGoHome" type="button">意見箱を開く</button></div>
-          <div class="pop-box"><div class="pt">⭐ よくある質問</div><div class="chips" id="popularChips"></div></div>
         </div>
       </div>
+      <div class="pop-box"><div class="pt">⭐ よくある質問</div><div class="chips" id="popularChips"></div></div>
       <div class="composer">
         <div class="suggest" id="suggest" role="listbox" aria-label="質問の候補"></div>
         <form id="askForm">
@@ -427,6 +470,16 @@ html[data-theme="dark"] .kb-banner{background:#2c2410;color:#ffcf4d}
     <section class="panel" id="panelSettings">
       <div class="set-card"><h3>バージョン</h3><p id="verInfo"></p><p id="kbUpdateInfo">知識ベースの更新は、起動時に配布元へ小さなバージョンファイル（kb.json）を確認しに行きます。取得できない環境では内蔵の知識でそのまま動作します。</p></div>
       <div class="set-card"><h3>更新メモ（変更履歴）</h3>
+        <div class="log-entry">
+          <div class="log-head"><span class="log-ver">チャット画面の表示改善</span><span class="log-date">2026年12月6日</span></div>
+          <p>チャット画面のレイアウトを見直しました。質問と回答の履歴の部分だけがスクロールするようになり、画面の上下にある要素は常に表示されたままになります。</p>
+          <ul>
+            <li>入力欄が常に見えるようになり、長い会話の途中でも画面を戻さずにそのまま質問を続けられます</li>
+            <li>改善要望意見箱への入口（上部のボタン）と「要望を送る時期のお知らせ」も、履歴と一緒に流れてしまわず常に表示されます</li>
+            <li>よくある質問は入力欄のすぐ上に横並びで表示し、場所を取りすぎないようにしました</li>
+          </ul>
+          <p class="log-nums">知識の追加：0件（全276件を維持）／画面表示の改善です</p>
+        </div>
         <div class="log-entry">
           <div class="log-head"><span class="log-ver">KB 1.1.2</span><span class="log-date">2026年12月5日</span></div>
           <p>アプリ化（ホーム画面への追加）とライセンス登録の順序に関する注意を、知識ベースに追加しました。</p>
@@ -1033,19 +1086,20 @@ function esc(t){ return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repla
 function owlSpan(){ var s=document.createElement('span'); s.className='owl'; s.style.width='30px'; s.style.height='30px'; s.style.display='inline-block'; s.innerHTML=OWL_SVG; return s; }
 
 function showApp(){
-  $('gate').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='none'; $('app').style.display='block';
+  $('gate').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='none'; $('app').style.display='flex';
+  document.body.classList.add('app-on');
   $('menuLicState').textContent='認証済みです';
 }
-function showGate(){ $('app').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='none'; $('gate').style.display='flex'; }
+function showGate(){ $('app').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='none'; $('gate').style.display='flex'; document.body.classList.remove('app-on'); }
 
 /* ---------- 初回フロー：同意文 → アプリ化の促し → ライセンス認証 → 本編 ---------- */
 var TERMS_VER=1;
 function getTermsAgreed(){ var t=lsGet('cv_terms',null); return !!(t && t.v===TERMS_VER); }
 function isStandalone(){ try{ return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true); }catch(e){ return false; } }
 function installStepNeeded(){ return !lsGet('cv_install_step_done',false) && !isStandalone(); }
-function showConsent(){ $('app').style.display='none'; $('gate').style.display='none'; $('installStep').style.display='none'; $('consent').style.display='flex'; }
+function showConsent(){ $('app').style.display='none'; $('gate').style.display='none'; $('installStep').style.display='none'; $('consent').style.display='flex'; document.body.classList.remove('app-on'); }
 function showInstallStep(){
-  $('app').style.display='none'; $('gate').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='flex';
+  $('app').style.display='none'; $('gate').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='flex'; document.body.classList.remove('app-on');
   $('installHow').style.display='none';
 }
 function installHowHtml(){
@@ -1134,6 +1188,8 @@ $('menuPanel').addEventListener('click',function(ev){ var t=ev.target; while(t &
 /* タブ */
 function switchTab(name){
   ['Chat','Wish','Fixed','Shapes','List','Fav','Unknown','Settings'].forEach(function(n){ $('tab'+n).setAttribute('aria-selected', n===name?'true':'false'); $('panel'+n).classList.toggle('on', n===name); });
+  var ap=$('app'); if(ap) ap.setAttribute('data-tab',name);
+  var w=document.querySelector('#app .wrap'); if(w) w.scrollTop=0;
 }
 $('tabChat').addEventListener('click',function(){ switchTab('Chat'); });
 $('tabFixed').addEventListener('click',function(){ switchTab('Fixed'); });
@@ -1264,7 +1320,7 @@ function speakText(text, btn){
     window.speechSynthesis.speak(speakUtter);
   }catch(e){}
 }
-function scrollChat(){ setTimeout(function(){ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); },30); }
+function scrollChat(){ setTimeout(function(){ var log=$('chatLog'); if(!log) return; try{ log.scrollTo({top:log.scrollHeight,behavior:'smooth'}); }catch(e){ log.scrollTop=log.scrollHeight; } },30); }
 
 function askQuestion(q){
   q=(q||'').trim(); if(!q) return;
