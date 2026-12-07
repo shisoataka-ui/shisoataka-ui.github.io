@@ -13296,9 +13296,14 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.6"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr26）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.6.1"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr26）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.6.1":[
+    "小さいサイズで画像を書き出すときの確認画面が途中で消えて、書き出しが取り消されてしまう問題を直しました。確認は、選ぶまで消えない画面で出すようにしました",
+    "画像の書き出しに失敗したときは、理由を表示するようにしました",
+    "ライセンス登録のご案内バーのボタンが、押しても反応しない場合がある問題を直しました"
+  ],
   "5.6":[
     "購入者専用Athena（別売り）を、製品情報と「登録端末の管理」からBOOTHで追加購入できるようにしました"
   ],
@@ -15094,11 +15099,11 @@ function applyExportLockUI(){
   const n2=$("exportLockNotePrint");if(n2)n2.hidden=!locked;
 }
 /* ============ 未登録ガード（実行時チェック）: 登録が完了するまで、本編UIへのポインタ操作を capture 段階で遮断する ============ */
-function licGateAllows(t){return !!(t&&t.closest&&t.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#logoutConfirmDlg,#exportBlockDlg,#installStepDlg,#splash,.dlg-x"));} /* .dlg-x（固定✕）は body 直下に置かれるため個別に許可。ライセンス登録画面の✕はロック中は非表示＋ハンドラ側でも閉じないので、必須ゲートは弱まらない */
+function licGateAllows(t){return !!(t&&t.closest&&t.closest("#licenseDlg,#firstLicDlg,#agreeDlg,#deviceDlg,#logoutConfirmDlg,#exportBlockDlg,#installStepDlg,#splash,#licenseBar,.dlg-x"));} /* .dlg-x（固定✕）は body 直下に置かれるため個別に許可。ライセンス登録画面の✕はロック中は非表示＋ハンドラ側でも閉じないので、必須ゲートは弱まらない */
 function licPointerGuard(e){if(isLicensed())return;if(licGateAllows(e.target))return;e.preventDefault();e.stopPropagation();}
 ["pointerdown","mousedown","click","dblclick","contextmenu"].forEach(ev=>document.addEventListener(ev,licPointerGuard,true));
 window.addEventListener("beforeprint",()=>{if(!isLicensed()){try{document.documentElement.dataset.lic="trial";}catch(e){}}});
-function download(name,blob){if(!requireLicense("ファイルの保存"))return false;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true;}
+function download(name,blob){if(blob===null||blob===undefined){toast("ファイルを作成できませんでした（データの生成に失敗しました）");return false;}if(!requireLicense("ファイルの保存"))return false;const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return true;}
 /* ============ R-2: 書き出し／読み込みレジストリ ============
    形式ごとの処理をここに一覧化し、UI（書き出しドック・メニュー・検索）は runExport 経由で実行する。
    ライセンス未登録時の遮断は runExport の入口で一括チェックし、各処理側の requireLicense と download() の
@@ -15160,6 +15165,7 @@ function pngWithDpi(blob,dpi){return blob.arrayBuffer().then(buf=>{const src=new
   const ppm=Math.max(1,Math.round(dpi/0.0254));const data=new Uint8Array(9);const dv=new DataView(data.buffer);dv.setUint32(0,ppm);dv.setUint32(4,ppm);data[8]=1;
   const chunk=new Uint8Array(21);const cdv=new DataView(chunk.buffer);cdv.setUint32(0,9);chunk.set([0x70,0x48,0x59,0x73],4);chunk.set(data,8);cdv.setUint32(17,_crc32(chunk.subarray(4,17)));
   const out=new Uint8Array(src.length+21);out.set(src.subarray(0,33),0);out.set(chunk,33);out.set(src.subarray(33),54);return new Blob([out],{type:"image/png"});}).catch(()=>blob);}
+function confirmSmallExport(w,h,fn){const d=document.createElement("dialog");d.innerHTML=`<p style="line-height:1.7">書き出しサイズは <b>${w}×${h} px</b> です。短辺が小さいため、粗く見える場合があります。このまま書き出しますか？</p><p style="line-height:1.7">大きくしたい場合は「書き出し」タブの書き出し設定で、解像度や倍率を上げてください。</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-a="no">やめる</button><button class="btn primary" data-a="ok">このまま書き出す</button></div>`;document.body.appendChild(d);d.querySelector('[data-a="no"]').addEventListener("click",()=>d.close());d.querySelector('[data-a="ok"]').addEventListener("click",()=>{d.close();if(fn)fn();});d.addEventListener("close",()=>d.remove());try{d.showModal();}catch(e){d.remove();if(fn)fn();} /* ダイアログを開けない環境では、要求された書き出しを黙って落とさずそのまま実行する */}
 function exportBoardFile(kind,b,svg,quiet){if(!b)return;
   const sizeNote="実寸 約 "+(b.w*25.4/96).toFixed(1)+" × "+(b.h*25.4/96).toFixed(1)+" mm";
   if(kind==="svg"){download(expFileName("svg",b),new Blob([svg],{type:"image/svg+xml"}));if(!quiet){toast("SVGを書き出しました（"+sizeNote+"／ベクターのまま保存されます）");licenseExportNote();}return;}
@@ -15173,7 +15179,7 @@ function exportBoardFile(kind,b,svg,quiet){if(!b)return;
       if(kind==="tiff"){ /* IMP-48: TIFF（無圧縮RGBA。canvas.toBlob では作れないため ImageData から自前エンコードし、解像度タグに実効dpiを記録する） */
         try{const idata=ctx.getImageData(0,0,cv.width,cv.height);const tb=encodeTIFF(cv.width,cv.height,idata.data,Math.round(scale*96));download(expFileName("tiff",b),tb);if(!quiet){toast("TIFFを書き出しました（"+cv.width+"×"+cv.height+"px／"+sizeNote+"／無圧縮RGBA）");licenseExportNote();}}catch(err){if(!quiet)toast("TIFFの書き出しに失敗しました："+((err&&err.message)||err));}
         URL.revokeObjectURL(url);return;}
-      cv.toBlob(bl=>{const done=fb=>{download(expFileName(kind,b),fb);if(!quiet){toast(kind.toUpperCase()+"を書き出しました（"+cv.width+"×"+cv.height+"px／"+sizeNote+"）");licenseExportNote();}};
+      cv.toBlob(bl=>{if(!bl){if(!quiet)toast("書き出しに失敗しました（画像データを作れませんでした）。倍率や解像度を下げて、もう一度お試しください");return;}const done=fb=>{download(expFileName(kind,b),fb);if(!quiet){toast(kind.toUpperCase()+"を書き出しました（"+cv.width+"×"+cv.height+"px／"+sizeNote+"）");licenseExportNote();}};
       if(kind==="webp"){ /* IMP-46: Safari等は未対応でも黙ってPNGを返すことがあるため、blobのtypeを必ず検証する。WebPでなければ、中身違いのファイルを作らず正直に知らせて中止する */
         if(!bl||bl.type!=="image/webp"){if(!quiet)toast("WebPで書き出せませんでした。このブラウザはWebP書き出しに未対応で、代わりにPNG形式が返ってきたため中止しました（ファイルは作っていません）。PNGで書き出してください");return;}
         done(bl);return;}
@@ -15181,7 +15187,7 @@ function exportBoardFile(kind,b,svg,quiet){if(!b)return;
     img.onerror=()=>toast("書き出しに失敗しました（画像化できませんでした）");
     img.src=url;};
   /* B4: 短辺が極端に小さい場合は、書き出す前に px 数を示して確認する */
-  if(Math.min(outW,outH)<240&&!quiet){toastAction("書き出しサイズは "+outW+"×"+outH+" px です。短辺が小さいため、粗く見える場合があります","このまま書き出す",go);return;}
+  if(Math.min(outW,outH)<240&&!quiet){confirmSmallExport(outW,outH,go);return;}
   go();
 }
 function copySvgCode(){if(!requireLicense("SVGコードのコピー"))return;const bad=findNonFiniteObjects();if(bad.length){notify("コピーを中止しました。異常な数値（無限大・非数）を含むオブジェクトがあります："+bad.slice(0,5).join("、"));return;}navigator.clipboard&&navigator.clipboard.writeText(buildExportSVG()).then(()=>notify("SVGコードをコピーしました"));}
