@@ -13296,9 +13296,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.6.1"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr26）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.6.2"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261205-swr26）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.6.2":[
+    "ライセンスコードの種類（本体のみ用／Athena付きセット用／Athena専用）の判定を厳密にしました。Athena専用コードを本体に入力した場合は、その理由を表示します。これまでのコードはそのまま使えます"
+  ],
   "5.6.1":[
     "小さいサイズで画像を書き出すときの確認画面が途中で消えて、書き出しが取り消されてしまう問題を直しました。確認は、選ぶまで消えない画面で出すようにしました",
     "画像の書き出しに失敗したときは、理由を表示するようにしました",
@@ -17020,8 +17023,33 @@ const LIC_KEY="vectorKobo.license.v1";
    ================================================================ */
 function licenseChecksum(payload){const chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";let sum=0;const s="VK"+payload;for(let i=0;i<s.length;i++)sum+=s.charCodeAt(i)*(i+1);return chars[sum%36];}
 function validateLicenseKey(key){if(!window._licEggShown){window._licEggShown=1;try{console.log("残念、見つかっちゃった。");}catch(e){}}if(typeof key!=="string")return false; /* BH-L8: 文字列以外は例外でなく false を返す */ const k=key.trim().toUpperCase();
-  if(/^VK-FB(0[1-9]|1[0-9]|20)$/.test(k))return true; /* G9: フィードバック用コード（VK-FB01〜VK-FB20）でも登録できる */
-  const m=/^VK-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9])$/.exec(k);if(!m)return false;return licenseChecksum(m[1]+m[2]+m[3])===m[4];}
+  const kind=licenseCodeKind(k);return kind==="owner"||kind==="fb"||kind==="both"||kind==="body";}
+/* ---- ライセンスコードの種別判定（2026-12-07 新方式。購入者専用Athena・発行側と同一の定義） ----
+   コードには「本体のみ用」「セット用（本体＋Athena）」「Athena追加用」の種別がある。
+   種別は見た目では分からないよう、コード全体のハッシュに対する2つの独立した
+   計算条件（本体条件／Athena条件）で決まる。従来コード（販売プレート・BOOTH-001・
+   フィードバック用・オーナー）は指紋（SHA-256）の一覧で種別を固定し、条件より優先する。
+   販売プレート CV-001 だけは本体のみ用、それ以外の従来コードは両方使える。 */
+const LIC_FP_BODY_ONLY={"20604a03448a4aad246c70c3e98c8933a3d48c53352386d403f23c27fd03b9e6":1};
+const LIC_FP_BOTH={"64d7bd28cb4997eb171a5aef6e934b043b8d7a98e889a4a3ec4f788b5c95b5a2":1,"2379396b1e4d7473a492a2db823c65df6f273238f1a9a0f2a03986915db99c36":1,"03e94540088360ab59c14887f2ff33a73f2c0f71ac74ca552f392767cc94ee36":1,"7644fbf914f331a34cc147f88421788d71b38f3196a7742f196c809b9862f885":1,"46cbc9bd4528a8480d0fefdb0bb7e4f1465dc5eb2673130562fe8ac654e9f895":1,"7d663b8a682212a6d0110b477d9cae8b257ed72f68062ad02bdf3e69d3c28d31":1,"f39bf90c6624aecb8eec4fb44d0992a82cd4ee4b823bb700523befa284136a6e":1,"43d4f6ac5e57a3308a44b5f1cbfc902f69d448b0b02e29fe662a979124db65df":1,"1227b3b485705f47f1d8e78d11b8619b9f9eb3da42c888b6bf60d49d93c51ed8":1,"d65a2eb7f20bc18a1ae87e0e1adc13e2d7156756030f57831e1a1f24f43b1294":1,"574e1e3381e05e4fdc5b6f6e5705b35be681fd40e312ac115cedc2ff029feaf8":1,"b6deecddad887edc61c16c8b7c1a5d495b9c8ee24b678e31a2db578a26343dac":1,"7494abf1b18f96d615e8d023173540592040de93324aef27d328514ba40c93c9":1,"c841f6a8206254d90f5d2a6ee0533ad103a118e9d0b090fa7b07703f69580bff":1,"2513846fdcae9a9298a8b2d9fe64d94b216fe1e4fcf59cec3ac6cb9f077281f0":1,"19a75cfa534e46706d02a356d430e25ecf062a3dea70c02c90994565dd11b5b2":1,"5263eda5b16c5501665b46ea9465faa26224b1b36b5a4bf0b52481e84acfba85":1,"53c07289a04c0c5f60681c9de763366516d5407fd0350bf8d0895b78dd13ce73":1,"b05fd5bb4f0fcfedb695ceb5c1dc2a0f1e5c5d7dea5f98a2ee63fc4e0f2bff3a":1,"31f0443ce676564100cb8e81775218aeac8d72067528833767d042f616021337":1,"ba7d8f5f0a02a197f3f58a279500d82b772473c60e443b30f4329d3a959c9afa":1,"5c35a88da01bc4550618ba69e05bf07229593c8cc0f8ab1baf9951e73f66571d":1,"84d37e219139d5baf98b3eecf36a95f9c366c03b366a62bd6777b2ff41e012f1":1,"ab83dd87d11a56fab4381fdd03e95350496eb01914653213b365c668469e79b9":1,"549826b680d825c153f46711b19a4b3310965b0622dc80d7b85c62b1f935e148":1,"81c5cdb62c0e5e2338c00231942f942937396f3803a03a5b74d83d45f0c2ac25":1,"5530d254ebb1cfacc28c58bcccbe3393780c1c0eea102068a5b1787dd8dac57d":1,"a60d8436a47e84e86157bc1e872477369ee9f8d1825669814494e57a05f21e40":1,"4513d21b685a03d5f59ecb5da25541d3c87cf7857fc51a983999d7f2b59d29b9":1,"e285d5549c9d5fdfb417350461dca4f93fdb3db8749076346d5659bba88f23f7":1};
+function licTypeBase(code){var h=2166136261;for(var i=0;i<code.length;i++){h^=code.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function licTypeMix(h,c1,c2){h^=h>>>16;h=Math.imul(h,c1);h^=h>>>13;h=Math.imul(h,c2);h^=h>>>16;return h>>>0;}
+function licCondBody(code){return licTypeMix(licTypeBase(code),2246822519,3266489917)%16===5;}
+function licCondAthena(code){return licTypeMix(licTypeBase(code),668265261,374761393)%16===11;}
+function licenseCodeKind(key){
+  if(typeof key!=="string")return "invalid";
+  const k=key.trim().toUpperCase();
+  if(/^VK-FB(0[1-9]|1[0-9]|20)$/.test(k))return "fb";
+  const m=/^VK-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9]{4})-([A-Z0-9])$/.exec(k);if(!m)return "invalid";
+  if(licenseChecksum(m[1]+m[2]+m[3])!==m[4])return "invalid";
+  if(/^VK-FB(0[1-9]|1[0-9]|20)-/.test(k))return "fb";
+  const fp=sha256Hex(k);
+  if(fp===LIC_OWNER_HASH)return "owner";
+  if(LIC_FP_BODY_ONLY[fp])return "body";
+  if(LIC_FP_BOTH[fp])return "both";
+  const b=licCondBody(k),a=licCondAthena(k);
+  if(b&&a)return "both"; if(b)return "body"; if(a)return "athena";
+  return "invalid";}
 function getLicense(){try{return JSON.parse(localStorage.getItem(LIC_KEY)||"null");}catch(e){return null;}}
 /* ---- 端末登録（1ライセンス3台まで＋月1回オンライン確認） ---- */
 const LIC_MAX_DEVICES=3;
@@ -17301,7 +17329,7 @@ $("licenseDlg").addEventListener("cancel",e=>{if(!isLicensed())e.preventDefault(
 $("deviceDlg").addEventListener("close",()=>{if(!isLicensed())openLicenseDialog();}); /* 「登録端末の管理」を閉じたら、未登録の間は必ず登録画面に戻る */
 let _licSaveBusy=false;
 $("licSave").addEventListener("click",async()=>{if(_licSaveBusy)return;const _logoutBlock=logoutBlockInfo();if(_logoutBlock.blocked){$("licMsg").innerHTML="<span style='color:#b91c1c'>"+esc(logoutBlockMessage(_logoutBlock))+"</span>";try{refreshLogoutBlockUI();}catch(e){}return;}
-  const key=$("licKey").value.trim().toUpperCase();if(!validateLicenseKey(key)){$("licMsg").innerHTML="<span style='color:#b91c1c'>ライセンスコードの形式が正しくありません（VK-XXXX-XXXX-XXXX-X の形式で、チェック文字が一致するもの／フィードバック用コードは VK-FB01〜VK-FB20）</span>";return;}
+  const key=$("licKey").value.trim().toUpperCase();if(!validateLicenseKey(key)){const _kind=licenseCodeKind(key);$("licMsg").innerHTML=(_kind==="athena")?"<span style=\'color:#b91c1c\'>このコードは購入者専用Athena専用のコードです。カーヴェリア本体では使えません。本体を使うには、本体のみ用またはセット用のライセンスコードが必要です。</span>":"<span style='color:#b91c1c'>ライセンスコードの形式が正しくありません（VK-XXXX-XXXX-XXXX-X の形式で、チェック文字が一致するもの／フィードバック用コードは VK-FB01〜VK-FB20）</span>";return;}
   const prev=getLicense();const myId=getDeviceId();const devName=($("licDevName").value||"").trim()||defaultDeviceName();
   let devices=(prev&&prev.id===key&&Array.isArray(prev.devices))?prev.devices.slice():[];
   const mine=devices.find(d=>d.devId===myId);
