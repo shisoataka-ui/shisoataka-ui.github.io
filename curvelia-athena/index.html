@@ -1499,7 +1499,7 @@ function refreshStats(){
 /* スターターチップ＋統計 */
 (function(){
   refreshStats();
-  ['星の作り方を教えて','文字を円に沿わせたい','パスファインダーの「分割」と「トリム」は何が違う？','レーザーで切り抜くデータを作りたい','ライセンスは端末何台まで使える？','なぜ.ai形式で保存できないの？代替手段は？'].forEach(function(q){
+  ['星の作り方を教えて','文字を円に沿わせたい','パスファインダーの「分割」と「トリム」は何が違う？','レーザーで切り抜くデータを作りたい','ライセンスは端末何台まで使える？','.ai形式で保存（書き出し）はできる？'].forEach(function(q){
     var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=q; b.addEventListener('click',function(){ askQuestion(q); }); $('starterChips').appendChild(b);
   });
 })();

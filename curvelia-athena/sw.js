@@ -1,7 +1,7 @@
 /* CURVELIA Athena Service Worker — cache-first + stale-while-revalidate.
    Repeat opens are served from the on-device cache; a background fetch
    refreshes the cache (including kb.json) so updates apply from the next open. */
-const CACHE = 'athena-20261212-swr11';
+const CACHE = 'athena-20261212-swr12';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
