@@ -672,6 +672,8 @@ p.touch-hint-text,div.touch-hint-text{display:none}body.is-touch p.touch-hint-te
 .lic-actions #licSave{flex:1}
 /* IMP-01 書き出し実行ドック（パネル最上部に固定・全形式を集約） */
 .export-dock{position:sticky;top:0;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 12px;box-shadow:0 8px 20px rgba(15,23,42,.10)}
+/* 5.28: スティッキーのドックはタブページのコンテンツボックス上端までしか届かず、上パディング分（PC 10px／その他 12px）の帯が空いて、スクロール中の内容がドックの上端から覗き「重なって」見えた（PCでも発生）。ドックの上へパネル地色の帯を伸ばしてその隙間を覆う（帯のはみ出し分はタブページのクリップで切り取られる） */
+.export-dock::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:var(--panel)}
 .export-dock h3{margin:0 0 8px!important}
 .export-dock .perf-note{margin:6px 0 0}
 /* IMP-02 カットライン集約ハブ */
@@ -13741,9 +13743,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.27"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.28"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.28":[
+    "書き出しタブでスクロールしたとき、上の実行ドックの端に下の内容が重なって見える問題を修正しました（PC・タブレット・スマホ共通）"
+  ],
   "5.27":[
     "画面の説明文をさらに整理し、表示される文字の量を減らしました（機能や使い方は変わりません。詳しい説明は、各項目の長押し／ホバーで引き続き読めます）"
   ],
