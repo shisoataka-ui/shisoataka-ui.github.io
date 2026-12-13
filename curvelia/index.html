@@ -1088,6 +1088,27 @@ body.is-phone #panelModeNote{display:none}
 /* タブレット: ツールバーの「隠す」ボタンをタップしやすい高さに */
 body.is-tablet #adToolsHide{min-height:44px}
 </style>
+<style id="fix-529-css">
+/* ===== 5.29: 右パネルの横はみ出し解消 =====
+   パネル幅（PC 240px〜・タブレット）より広いコントロールが右端で切れていた問題への対応。
+   スマホでは同等のルール（body.is-phone .panel select 等）が既にあったが、PC・タブレットには無かった。
+   1) label.small と select はパネル幅を超えない（長い選択肢の文言は変えず、表示側で収める）
+   2) grid2/grid3 のラベルは折り返し可にし、入らないコントロールを次の行へ回す
+   3) fx-grid は列を minmax(0,1fr) にし、中身が列幅に収まるようにする
+   4) スウォッチは列幅に合わせて縮める（aspect-ratio と min-height で 28px 未満に縮まなかった）
+   5) レイヤー行は幅が足りないときボタン列を折り返す（固定幅ボタンの合計が最小構成でも行幅を超えるため） */
+.panel label.small{max-width:100%;min-width:0}
+.panel select{max-width:100%;min-width:0}
+.panel .grid2 label.small,.panel .grid3 label.small{white-space:normal;flex-wrap:wrap}
+.panel .grid2 label.small select,.panel .grid3 label.small select{flex:1 1 auto;min-width:0;max-width:100%}
+.panel .fx-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.panel .fx-grid>*{min-width:0}
+.panel .fx-grid label.small{flex-wrap:wrap}
+.panel .fx-grid input[type=number]{min-width:0;max-width:100%}
+.panel .fx-grid input[type=range]{min-width:0}
+.panel .swatches .sw{min-width:0;min-height:0}
+.panel .layer-item,.panel .spot-item,.panel .obj-none{flex-wrap:wrap}
+</style>
 </head>
 <body>
 <div class="app">
@@ -13743,9 +13764,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.28"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.29"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.29":[
+    "右側のパネルで、一部の選択欄（書き出し対象や特色の選択など）がパネルの幅より広くなり、右端が切れて見える問題を修正しました（PC・タブレット）"
+  ],
   "5.28":[
     "書き出しタブでスクロールしたとき、上の実行ドックの端に下の内容が重なって見える問題を修正しました（PC・タブレット・スマホ共通）"
   ],
