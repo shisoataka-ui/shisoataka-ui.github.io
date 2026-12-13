@@ -292,13 +292,20 @@ body.level-pro #licInstallNote{display:block!important}
 .pm-seg{display:flex;flex:1;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .pm-seg button{flex:1;border:0;background:#f8fafc;color:var(--ink);padding:7px 2px;font-size:12px;font-weight:700;min-height:38px}
 .pm-seg button+button{border-left:1px solid var(--line)}
-.pm-seg button.active{background:var(--acc);color:#fff}
+/* 5.26: 選択中のボタンを面＋内側の枠＋太字で明確に判別できるようにする（ダーク側の地色指定に詳細度で負けないよう、ダーク用も明示する） */
+.pm-seg button.active{background:var(--acc);color:#fff;font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 .pm-note{font-size:11px;color:var(--mut);line-height:1.6;margin:7px 0 0}
 html[data-theme="dark"] .pm-seg button{background:#262b31}
+html[data-theme="dark"] .pm-seg button.active{background:var(--acc);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
 /* ===== First-run mode cards (初回モード選択) ===== */
 .mode-cards{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .mode-card{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:13px 14px}
 .mode-card:hover{border-color:var(--acc)}
+/* 5.26: 初回モード選択カードも、押した（選んだ）カードが分かるよう選択状態の面＋枠で強調する（ツール選択中の面色と揃える） */
+.mode-card:active,.mode-card.selected{border-color:var(--acc);background:#e4deff}
+.mode-card:active b,.mode-card.selected b{color:#5533d6}
+html[data-theme="dark"] .mode-card:active,html[data-theme="dark"] .mode-card.selected{background:#2e2653}
+html[data-theme="dark"] .mode-card:active b,html[data-theme="dark"] .mode-card.selected b{color:#cfc4ff}
 .mode-card b{font-size:15px;display:block;margin-bottom:3px}
 .mode-card span{display:block;font-size:12px;color:var(--mut);line-height:1.7}
 .mode-card .mc-for{color:var(--ink);font-weight:700;font-size:12px;margin-bottom:2px}
@@ -348,7 +355,7 @@ button{touch-action:manipulation}
 .viewport{overscroll-behavior:none}
 .panel{display:flex;flex-direction:column;overflow:hidden}
 .panel .tabs{flex:none}
-.tabpage{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;min-height:0}
+.tabpage{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0} /* 5.26: -webkit-overflow-scrolling:touch を外す。iOS Safari で慣性スクロール用レイヤーが残り、タブ切替時に前タブの内容が重なって描画される（ゴースト）原因になるため。現在の iOS では指定なしでも滑らかにスクロールする */
 .tabpage.active{flex:1}
 #layerList,#boardList,#spotList,#styleList,#gradStops{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #layerList{max-height:46dvh}#boardList{max-height:26dvh}#spotList{max-height:22dvh}#styleList{max-height:22dvh}#gradStops{max-height:28dvh}
@@ -13736,9 +13743,13 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.25"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.26"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.26":[
+    "設定パネルのモード選択（入門／標準／プロ）で、選択中のモードが強調表示されるようになりました",
+    "スマホの設定パネルで、タブを切り替えたときに前のタブの内容が重なって表示される問題を修正しました"
+  ],
   "5.25":[
     "画面のレイアウトを大きく見直しました。左右のパネルを折りたためる高密度レイアウトとテーマ色の切り替えに対応し、作業画面を広く使えます",
     "ペン・曲線・アンカー編集など、描画まわりの操作感を大幅に改善しました",
@@ -19947,7 +19958,7 @@ function tplBanner(){createDoc("バナー下書き");state.boards[0].w=1200;stat
 const LEVEL_LABELS={beginner:"入門（かんたん）",standard:"標準",pro:"プロ（全機能）"};
 const LEVEL_NOTES={beginner:"よく使う機能だけ表示します。テンプレートは「見た目」パネルの「何を作りますか？」からいつでも選べます",standard:"基本機能がひととおり使える、標準の画面です",pro:"全機能を表示します"};
 function syncLevelUI(lv){const sel=$("levelSelect");if(sel)sel.value=lv;
-  document.querySelectorAll("#panelModeSeg button").forEach(b=>b.classList.toggle("active",b.dataset.level===lv));
+  document.querySelectorAll("#panelModeSeg button").forEach(b=>{const on=b.dataset.level===lv;b.classList.toggle("active",on);b.setAttribute("aria-pressed",on?"true":"false");});
   const mn=$("panelModeNote");if(mn)mn.textContent="現在のモード："+(LEVEL_LABELS[lv]||lv)+" — "+(LEVEL_NOTES[lv]||"");}
 let _tplAutoArmed=false;setTimeout(()=>{_tplAutoArmed=true;},1600);
 let _tplAutoSuppress=false; /* FB7-F09: 初回のモード選択で入門を選んだ直後だけ、テンプレート自動表示を止めるためのフラグ（chooseFirstMode が立てる） */
