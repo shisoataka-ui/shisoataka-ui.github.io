@@ -1368,7 +1368,7 @@ body.is-tablet #adToolsHide{min-height:44px}
       <!-- PROPS -->
       <div class="tabpage active" id="tab-props">
         <div class="tab-toc" id="propsToc" aria-label="このタブの目次"></div>
-        <div class="help" id="toolHelp"><b>選択ツール</b>：オブジェクトをクリックで選び、ドラッグで移動。角の四角をドラッグで拡大縮小、上部の丸をドラッグで回転できます。</div>
+        <div class="help" id="toolHelp"><b>選択ツール</b>：クリックで選択、ドラッグで移動。角の四角で拡大縮小、上部の丸で回転できます。</div>
         <!-- IMP-29: 変形欄は描画直後に最も使うため、パネル最上部に固定表示する -->
         <h3>位置と大きさ・変形</h3>
         <div class="grid2">
@@ -1386,7 +1386,7 @@ body.is-tablet #adToolsHide{min-height:44px}
 
         <div id="startSection">
           <h3>何を作りますか？</h3>
-          <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">用途を選ぶと、推奨サイズのボードやカットライン（切り取り線）用レイヤー、色設定が自動で用意されます。</p>
+          <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">用途を選ぶと、推奨サイズやカットライン用レイヤーが自動で用意されます。</p>
           <div class="grid2">
             <button onclick="setupPurpose('laser')">レーザーカット</button>
             <button onclick="setupPurpose('sticker')">ステッカー</button>
@@ -1394,7 +1394,7 @@ body.is-tablet #adToolsHide{min-height:44px}
             <button onclick="setupPurpose('print')">印刷物</button>
           </div>
           <h3>かんたんスタート（テンプレートから作る）</h3>
-          <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">新しいドキュメントに下書き済みのテンプレートが開きます。文字や色を変えるだけで完成します。</p>
+          <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0">下書き済みのテンプレートが開きます。文字や色を変えるだけで完成します。</p>
           <div class="grid2">
             <button onclick="tplLogo()">ロゴ（円＋文字）</button>
             <button onclick="tplSticker()">ステッカー（星＋文字）</button>
@@ -1488,7 +1488,7 @@ body.is-tablet #adToolsHide{min-height:44px}
 
         <h3>ローランド（VersaWorks）用</h3>
         <div class="swatches" id="rolandSwatches"></div>
-        <p class="perf-note" title="ローランド（VersaWorks）が名前で認識する特色です。クリックで選択中の図形の線に適用します（線専用）。PDFでは名前そのまま分離色（Separation）として出力されます。カットラインの色の切り替えは下の「カットラインを付ける」でも行えます。">ローランドが<b>名前で認識する特色</b>です。クリック＝<b>線に適用</b>（塗りには適用できません）。特色名は機械認識の鍵なので変更できません。</p>
+        <p class="perf-note" title="ローランド（VersaWorks）が名前で認識する特色です。クリックで選択中の図形の線に適用します（線専用）。PDFでは名前そのまま分離色（Separation）として出力されます。カットラインの色の切り替えは下の「カットラインを付ける」でも行えます。">ローランドが<b>名前で認識する特色</b>です。クリック＝<b>線に適用</b>（塗り不可）。特色名は変更できません。</p>
         <div class="cutline-hub" id="cutlineHubProps">
           <h4>カットライン（切り取り線）を付ける（ローランド（VersaWorks）用）</h4>
           <p class="pc-hint" title="図形を選んで「カットラインを作成」を押すと、選択中の図形すべてに切り取り線が専用レイヤーに作られます（複数選択は Shift+クリック／範囲ドラッグ／なげなわ）。開いたパスは白フチを付けられないため、その形のままの切り取り線になります。カット線の種類は下で選べます。">図形を選んで「カットラインを作成」を押すと、切り取り線が専用レイヤーに作られます。</p>
@@ -1515,7 +1515,7 @@ body.is-tablet #adToolsHide{min-height:44px}
         </div>
         <!-- FB7-F05: アウトライン化は入門モードでも使えるようにする（フォント読み込みだけは従来どおり上級者向けに残す）。フォント未読み込みでも表示フォントのトレース方式で実行できる -->
         <div class="row"><button class="btn" onclick="outlineTextWithFontAsk()" style="flex:1">文字をアウトライン化</button></div>
-        <p class="perf-note" title="フォントファイル（TTF/OTF）を読み込むと、その字形そのままでアウトライン化できます。読み込まなくても画面表示フォントのトレースでアウトライン化できます（輪郭は近似）。フォントの利用条件は各フォントのライセンスに従ってください。">フォントを読み込むと字形そのまま、未読み込みでも画面表示の形をトレースしてアウトライン化できます。</p>
+        <p class="perf-note" title="フォントファイル（TTF/OTF）を読み込むと、その字形そのままでアウトライン化できます。読み込まなくても画面表示フォントのトレースでアウトライン化できます（輪郭は近似）。フォントの利用条件は各フォントのライセンスに従ってください。">読み込むと字形そのまま、未読み込みでもトレースでアウトライン化できます。</p>
 
         <h3>ブラシ・図形の細かい設定</h3>
         <div class="grid2">
@@ -1572,7 +1572,7 @@ body.is-tablet #adToolsHide{min-height:44px}
         <h3>⇹ 分布（等間隔に並べる・3つ以上）</h3>
         <div class="grid2"><button onclick="distributeSel('h')">横に等間隔</button><button onclick="distributeSel('v')">縦に等間隔</button></div>
         <h3>パスファインダー（図形の合体・型抜き）</h3>
-        <div class="hint">2つ以上の図形を選んで押します。重なった部分を合体したり、くり抜いたりできます。</div>
+        <div class="hint">重なった部分を合体・くり抜きできます（2つ以上の図形を選択時）。</div>
         <div class="grid2">
           <button onclick="pathfinderGo('unite')">合体（全部くっつける）</button>
           <button onclick="pathfinderGo('minus')">前面で型抜き</button>
@@ -1599,16 +1599,16 @@ body.is-tablet #adToolsHide{min-height:44px}
           <button onclick="averageAnchors('y')">アンカー平均化（Y座標）</button>
           <button onclick="averageAnchors('both')">アンカー平均化（両方）</button>
         </div>
-        <div class="hint">アンカーの平均化：なげなわ等で複数のアンカーを選んでから押すと、選んだアンカーの座標を平均値にそろえます（「両方」は1点に集約）。ハンドルもアンカーと一緒に動きます。</div>
+        <div class="hint">アンカーの平均化：複数のアンカーを選んで押すと平均値にそろえます（「両方」は1点に集約）。ハンドルも一緒に動きます。</div>
         <h3>アンカーの整列（なげなわ等でアンカーを複数選択したとき）</h3>
         <div class="grid3">
           <button onclick="alignAnchors('left')">左揃え</button><button onclick="alignAnchors('hcenter')">左右中央</button><button onclick="alignAnchors('right')">右揃え</button>
           <button onclick="alignAnchors('top')">上揃え</button><button onclick="alignAnchors('vcenter')">上下中央</button><button onclick="alignAnchors('bottom')">下揃え</button>
         </div>
         <div class="grid2"><button onclick="distributeAnchors('x')">横に等間隔</button><button onclick="distributeAnchors('y')">縦に等間隔</button></div>
-        <div class="hint">平均化＝選んだアンカーの平均値にそろえる／整列＝選んだアンカー全体の端・中央にそろえる／分布＝端のアンカーは固定で間を等間隔にする</div>
+        <div class="hint">平均化＝平均値にそろえる／整列＝端・中央にそろえる／分布＝端を固定して等間隔にする</div>
         <h3>リピート（複製を並べる）</h3>
-        <div class="hint">選択したオブジェクトを円形・格子状・鏡像に自動で複製します。花びら模様やタイル配置がすぐ作れます。</div>
+        <div class="hint">円形・格子状・鏡像に自動で複製します。</div>
         <div class="grid3">
           <button onclick="repeatRadialDlg()">ラジアル（円形）</button>
           <button onclick="repeatGridDlg()">グリッド（格子）</button>
@@ -1625,7 +1625,7 @@ body.is-tablet #adToolsHide{min-height:44px}
           <button onclick="applyWarp('fish')">魚眼（ふくらみ）</button>
         </div>
         <h3>画像トレース（写真・画像をパスに変換）</h3>
-        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="配置した画像を選んで実行すると、明暗や色の領域をパス化します。簡易モード（ImageTracerJS）と高品質モード（VTracer／WebAssembly・滑らかな曲線）が選べます。ロゴの線画化やステッカーの下絵に。">配置した画像を選んで実行すると、明暗や色の領域をパス化します（簡易／高品質モードあり）。</p>
+        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="配置した画像を選んで実行すると、明暗や色の領域をパス化します。簡易モード（ImageTracerJS）と高品質モード（VTracer／WebAssembly・滑らかな曲線）が選べます。ロゴの線画化やステッカーの下絵に。">配置画像の明暗や色の領域をパス化します（簡易／高品質モードあり）。</p>
         <div class="row"><button class="btn" onclick="openTraceDialog()" style="flex:1">選択中の画像をトレース</button></div>
       </div>
 
@@ -1641,12 +1641,12 @@ body.is-tablet #adToolsHide{min-height:44px}
           <button onclick="runExport('batch')" title="複数の形式をまとめて書き出します">一括書き出し…</button>
         </div>
         <p class="perf-note export-lock-note" hidden style="color:#b45309;font-weight:700">🔒 書き出しはライセンス登録後に使えます。</p>
-        <p class="perf-note">実行ボタンはここに集約しました。設定は下の「書き出し設定」で変更できます。</p>
+        <p class="perf-note">設定は下の「書き出し設定」で変更できます。</p>
       </div>
       
         <h3>アートボード（作品の用紙）</h3>
         <div id="boardList"></div>
-        <p class="perf-note" title="「アートボード」ツールで辺・角をドラッグしてサイズ変更できます（Shiftで縦横比固定、他のボードにスナップ）。正確な大きさは下の数値欄で指定してください。">ボードはドラッグで大きさを変えられます。正確な大きさは下の数値欄で。</p>
+        <p class="perf-note" title="「アートボード」ツールで辺・角をドラッグしてサイズ変更できます（Shiftで縦横比固定、他のボードにスナップ）。正確な大きさは下の数値欄で指定してください。">正確な大きさは下の数値欄で指定します。</p>
         <div class="row"><label class="small">単位 <select id="abUnit"><option value="mm" selected>mm（実寸）</option><option value="px">px</option></select></label><label class="small"><input type="checkbox" id="abLock"> 縦横比を固定</label></div>
         <div class="grid2">
           <label class="small">X（位置） <input type="text" data-num inputmode="decimal" id="abX" aria-label="アートボードのX位置"></label>
@@ -1657,7 +1657,7 @@ body.is-tablet #adToolsHide{min-height:44px}
         <p class="perf-note" id="abSizeInfo" style="font-weight:700;color:var(--ink);margin:2px 0 6px"></p>
         <div class="row"><span class="small">幅</span><button class="btn" onclick="abStep('w',-1,event)">−</button><button class="btn" onclick="abStep('w',1,event)">＋</button><span class="small">高さ</span><button class="btn" onclick="abStep('h',-1,event)">−</button><button class="btn" onclick="abStep('h',1,event)">＋</button><span class="small">微調整（Shiftで10単位）</span></div>
         <div class="row"><button class="btn primary" onclick="resizeArtboard()" style="flex:1">この数値で変更</button></div>
-        <p class="perf-note" title="各欄はEnterか、欄を離れた時点で反映されます。数値は単位付き（210mm等）や計算式（100+20等）でも入力できます。0以下や数値でない値は元の値に戻します。Undoでも戻せます。">各欄は<b>Enterか、欄を離れた時点で反映</b>されます。単位付き・計算式でも入力できます。</p>
+        <p class="perf-note" title="各欄はEnterか、欄を離れた時点で反映されます。数値は単位付き（210mm等）や計算式（100+20等）でも入力できます。0以下や数値でない値は元の値に戻します。Undoでも戻せます。">各欄は<b>Enterか、欄を離れた時点で反映</b>。単位付き・計算式も可。</p>
         <h3>現在のボードをプリセットサイズに</h3>
         <div class="grid2">
           <button onclick="resizeActiveBoardTo(595,842)">A4縦</button><button onclick="resizeActiveBoardTo(842,595)">A4横</button>
@@ -1670,7 +1670,7 @@ body.is-tablet #adToolsHide{min-height:44px}
         <p class="perf-note" id="exportTarget"></p>
         <p class="perf-note" title="書き出し（SVG/PNG/JPG・PDF・EPS）は、選択中のアートボードの範囲が対象です。ボードの外にあるオブジェクトは書き出されません。">書き出しは選択中のアートボードの範囲が対象です（ボードの外は書き出されません）。</p>
         <h3>用途プリセット（事故防止）</h3>
-        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="用途を選ぶと、塗り足し・トンボ・解像度などの既定値が自動で正しくなります。レーザーは線の状態チェック、印刷は配置画像の実効dpiチェックも行います。">用途を選ぶと、塗り足し・トンボ・解像度などの既定値が自動で設定されます。</p>
+        <p style="font-size:12px;color:var(--mut);line-height:1.7;margin:4px 0" title="用途を選ぶと、塗り足し・トンボ・解像度などの既定値が自動で正しくなります。レーザーは線の状態チェック、印刷は配置画像の実効dpiチェックも行います。">用途を選ぶと既定値が自動で設定されます。</p>
         <div class="grid3">
           <button onclick="applyExportPreset('sticker')">ステッカー</button>
           <button onclick="applyExportPreset('laser')">レーザー加工</button>
@@ -1682,11 +1682,11 @@ body.is-tablet #adToolsHide{min-height:44px}
         <div class="row"><label class="small">書き出し対象 <select id="expScope"><option value="active">選択中のボード</option><option value="all">全ボード（1ボードずつファイルに分けて書き出し）</option></select></label></div>
         <label class="small" style="margin-top:8px">PNG/JPG/WebP 書き出し倍率 <select id="exportScale"><option value="1">1倍</option><option value="2" selected>2倍</option><option value="3">3倍</option></select></label>
         <div class="row"><label class="small">実寸の幅 <input type="number" id="expMmW" placeholder="mm（空欄=倍率）" style="width:120px"></label><label class="small">解像度 <select id="expDpi"><option value="0">指定なし</option><option value="150">150 dpi</option><option value="300" selected>300 dpi（印刷・レーザー推奨）</option><option value="600">600 dpi</option></select></label></div>
-        <p class="perf-note" title="実寸（mm）を入れると、SVGはmm単位で正確なサイズに、PNG/JPGは選んだdpiで高解像度に書き出されます。レーザーカッター等で使う場合は「実寸の幅」を指定し、先に「アウトライン化」してからSVGで書き出すのがおすすめです。">実寸（mm）を入れると、SVGは正確な実寸に、PNG/JPGは選んだdpiで書き出されます。</p>
-        <div class="hint">💾 <b>自動保存</b>：作業内容はこの端末のブラウザ内に自動で下書き保存され、次回開いたときに復元できます。正式な保存は「プロジェクト保存（JSON）」を使ってください。</div>
+        <p class="perf-note" title="実寸（mm）を入れると、SVGはmm単位で正確なサイズに、PNG/JPGは選んだdpiで高解像度に書き出されます。レーザーカッター等で使う場合は「実寸の幅」を指定し、先に「アウトライン化」してからSVGで書き出すのがおすすめです。">実寸（mm）を入れると、実寸・dpi指定で書き出せます。</p>
+        <div class="hint">💾 <b>自動保存</b>：作業は端末内に自動で下書き保存され、次回開いたときに復元できます。正式な保存は「プロジェクト保存（JSON）」で。</div>
         <h3>開く</h3>
         <div class="grid2"><button onclick="document.getElementById('loadProj').click()">プロジェクトを開く</button><button onclick="loadStarter()">サンプル作品を読み込む</button></div>
-        <p class="perf-note">SVG・画像・PSD・DXFなどの取り込みは「印刷・互換」タブの「互換ファイルを開く」に集約しました（PDF／AI・EPSもそちらです）。</p>
+        <p class="perf-note">取り込みは「印刷・互換」タブの「互換ファイルを開く」に集約しました。</p>
         <h3>定規・ガイド・グリッド</h3>
         <div class="grid2"><button onclick="toggleGrid()">グリッド 切替</button><button onclick="clearGuides()">ガイドを全て消す</button>
         <button onclick="toggleSnap()">スナップ 切替</button>
@@ -1723,7 +1723,7 @@ body.is-tablet #adToolsHide{min-height:44px}
         <div class="help" title="印刷・互換：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きのベクターPDF、EPS、.ai（PDF互換）の読み込みと、.ai（PDF互換）の書き出しに対応します。ローランド（VersaWorks）用の特色（CutContour＝カット線など6色）も使えます。"><b>印刷・互換</b>：印刷所や取引先に渡すための設定です。CMYK・塗り足し・トンボ付きPDFやEPS、.aiの読み書きに対応します。</div>
         <h3>ドキュメントのカラーモード</h3>
         <div class="row"><select id="colorModeSel" style="flex:1"><option value="rgb">RGB（画面・Web向け）</option><option value="cmyk">CMYK（印刷向け）</option></select></div>
-        <p class="perf-note" title="CMYKモードでは、色をCMYK値で指定・保持し、PDF書き出しがCMYKになります（画面表示はRGB近似です）。SVGはRGB前提の形式のため、CMYK値はデータとして保持しPDFで正確に出力します。">CMYKモードでは色をCMYK値で保持し、PDFがCMYKになります（画面はRGB近似）。</p>
+        <p class="perf-note" title="CMYKモードでは、色をCMYK値で指定・保持し、PDF書き出しがCMYKになります（画面表示はRGB近似です）。SVGはRGB前提の形式のため、CMYK値はデータとして保持しPDFで正確に出力します。">色をCMYK値で保持し、PDFがCMYKになります（画面はRGB近似）。</p>
         <h3>選択中の色をCMYKで指定</h3>
         <div class="row"><span style="font-size:12px;color:var(--mut)" id="cmykNow">オブジェクトを選ぶと現在の色が表示されます</span></div>
         <div class="grid2">
@@ -1751,17 +1751,16 @@ body.is-tablet #adToolsHide{min-height:44px}
         <h3>◐ オーバープリント</h3>
         <div class="row"><label class="small"><input type="checkbox" id="opOverprint"> 選択中のオブジェクトにオーバープリントを設定（属性として保持し、PDFに反映）</label></div>
         <div id="opWarn"></div>
-        <p class="perf-note">印刷の基本注意：黒（K100）はオーバープリントが定番ですが、<b>白のオーバープリントは印刷で消えてしまう</b>ため警告を出します。</p>
+        <p class="perf-note">黒（K100）のオーバープリントは定番ですが、<b>白は印刷で消えてしまう</b>ため警告を出します。</p>
         <h3>塗り足し・トンボ（PDF書き出し用）</h3>
         <div class="row"><label class="small">塗り足し <input type="number" id="bleedMm" value="3" min="0" max="10" step="0.5"> mm</label>
         <label class="small"><input type="checkbox" id="cropMarksChk" checked> トンボ（トリムマーク）を付ける</label></div>
         <p class="perf-note" title="国内印刷入稿の標準セットは「CMYK＋塗り足し3mm＋トンボ＋フォントのアウトライン化＋画像300dpi目安」です。本アプリのPDFは図形をベクターのまま出力し、文字は既定では高解像度画像として埋め込むため見た目が崩れません。「フォントのアウトライン化」を求められる場合は、下のオプションで文字をベクター出力できます。パターンはPDFでは単色近似になります。">国内印刷入稿の標準は「CMYK＋塗り足し3mm＋トンボ＋フォントのアウトライン化＋画像300dpi目安」です。</p>
         <h3>PDFの文字の扱い（入稿用オプション）</h3>
         <div class="row"><label class="small">PDF書き出しの文字 <select id="pdfTextMode" onchange="savePdfTextMode()"><option value="image">画像として埋め込む（既定：見た目が崩れません）</option><option value="vector">ベクター（アウトライン化したパス）で出力（入稿用）</option></select></label></div>
-        <p class="perf-note" title="「ベクター」を選ぶと、PDF内の文字がアウトライン化したパスとして出力されます（.ai書き出しにも適用）。フォントファイルを読み込んでいる場合はその字形そのままのパス、読み込んでいない場合は画面表示フォントのトレース（近似）になります。ベクター化できなかった文字は画像埋め込みに戻り、書き出し後に件数をお知らせします。設定は端末に保存されます。">「ベクター」を選ぶと、PDF内の文字が<b>アウトライン化したパス</b>で出力されます（.ai書き出しにも効きます）。</p>
+        <p class="perf-note" title="「ベクター」を選ぶと、PDF内の文字がアウトライン化したパスとして出力されます（.ai書き出しにも適用）。フォントファイルを読み込んでいる場合はその字形そのままのパス、読み込んでいない場合は画面表示フォントのトレース（近似）になります。ベクター化できなかった文字は画像埋め込みに戻り、書き出し後に件数をお知らせします。設定は端末に保存されます。">「ベクター」を選ぶと、PDF内の文字が<b>アウトライン化</b>されます（.ai書き出しにも効きます）。</p>
         <h3>印刷書き出しの注意</h3>
         <p class="perf-note" id="exportLockNotePrint" hidden style="color:#b45309;font-weight:700">🔒 書き出しと印刷はライセンス登録後に使えます（未登録の間は編集・読み込み・保存もできません）。</p>
-        <p class="perf-note">実行ボタンは、このタブ最上部の「印刷用に書き出す（ここから実行）」に集約しました。</p>
         <h3>互換ファイルを開く</h3>
         <div class="grid2">
           <button onclick="document.getElementById('importPdfAi').click()">PDF / AI を開く</button>
@@ -1774,7 +1773,7 @@ body.is-tablet #adToolsHide{min-height:44px}
         </div>
         <p class="perf-note" title="同梱のpdf-libでPDFを読み直し、ページ情報の表示と標準形式での保存し直しをします（読み込んだPDFの確認・正規化用です）。">「PDFの情報・再保存」は読み込んだPDFの確認・正規化用です。</p>
         <label class="small" style="margin-top:6px"><input type="checkbox" id="imgOrigSize"> 画像を原寸のまま読み込む（通常は長辺2048pxに縮小して軽くします。印刷用の大きな画像だけONにしてください）</label>
-        <p class="perf-note" title="読み込むファイルは、取り込み時に Aegis（簡易検査）がチェックし、スクリプトや外部参照などの危険な要素を取り除きます。結果は必ず画面に表示します（端末内で完結する検査で、サーバー側のウイルススキャンではありません）。">読み込むファイルは取り込み時に <b>Aegis（簡易検査）</b> が危険な要素を取り除きます（端末内で完結する検査です）。</p>
+        <p class="perf-note" title="読み込むファイルは、取り込み時に Aegis（簡易検査）がチェックし、スクリプトや外部参照などの危険な要素を取り除きます。結果は必ず画面に表示します（端末内で完結する検査で、サーバー側のウイルススキャンではありません）。">読み込むファイルは取り込み時に <b>Aegis（簡易検査）</b> が危険な要素を取り除きます。</p>
         <h3>加工向け（レーザー・ステッカー）</h3>
         <p class="perf-note" title="ものづくり加工で失敗しないための書き出しです。サイズはmm実寸で保証されます（72/96dpiの縮小事故を防ぐため、SVGにはmm単位の幅・高さを明記します）。">ものづくり加工向けの書き出しです。サイズはmm実寸で保証されます。</p>
         <div class="grid2">
@@ -1810,10 +1809,9 @@ body.is-tablet #adToolsHide{min-height:44px}
       <!-- HISTORY (IMP-37) -->
       <div class="tabpage" id="tab-history">
         <h3>操作履歴</h3>
-        <p class="perf-note" title="これまでの操作の一覧です。項目を押すとその時点の状態へ移動します（下＝新しい操作）。履歴は最大120ステップまで保持され、古いものは自動で消えます。途中の時点から新しい操作をすると、それより後ろの履歴は置き換わります。">項目を押すと、その時点の状態へ移動します。履歴は<b>最大120ステップ</b>まで保持されます。</p>
+        <p class="perf-note" title="これまでの操作の一覧です。項目を押すとその時点の状態へ移動します（下＝新しい操作）。履歴は最大120ステップまで保持され、古いものは自動で消えます。途中の時点から新しい操作をすると、それより後ろの履歴は置き換わります。">項目を押すと、その時点の状態へ移動します（<b>最大120ステップ</b>、ドキュメントごとに保持）。</p>
         <div class="row"><button class="btn" onclick="undo()">↩ 1つ戻す</button><button class="btn" onclick="redo()">↪ 1つ進める</button><span class="small" id="histCount" style="color:var(--mut)"></span></div>
         <div id="histList" class="hist-list" role="list" aria-label="操作履歴の一覧"></div>
-        <p class="perf-note">履歴はドキュメントごとに保持されます（タブ切替で表示も切り替わります）。</p>
       </div>
     </aside>
     <div id="panelShade" onclick="togglePanel()" aria-hidden="true"></div>
@@ -13743,9 +13741,12 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.26"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.27"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.27":[
+    "画面の説明文をさらに整理し、表示される文字の量を減らしました（機能や使い方は変わりません。詳しい説明は、各項目の長押し／ホバーで引き続き読めます）"
+  ],
   "5.26":[
     "設定パネルのモード選択（入門／標準／プロ）で、選択中のモードが強調表示されるようになりました",
     "スマホの設定パネルで、タブを切り替えたときに前のタブの内容が重なって表示される問題を修正しました"
@@ -19956,7 +19957,7 @@ function tplBanner(){createDoc("バナー下書き");state.boards[0].w=1200;stat
 
 /* ============ LEVEL / SEARCH / TUTORIAL ============ */
 const LEVEL_LABELS={beginner:"入門（かんたん）",standard:"標準",pro:"プロ（全機能）"};
-const LEVEL_NOTES={beginner:"よく使う機能だけ表示します。テンプレートは「見た目」パネルの「何を作りますか？」からいつでも選べます",standard:"基本機能がひととおり使える、標準の画面です",pro:"全機能を表示します"};
+const LEVEL_NOTES={beginner:"よく使う機能だけ表示します。テンプレートは「見た目」パネルから選べます",standard:"基本機能がひととおり使えます",pro:"全機能を表示します"};
 function syncLevelUI(lv){const sel=$("levelSelect");if(sel)sel.value=lv;
   document.querySelectorAll("#panelModeSeg button").forEach(b=>{const on=b.dataset.level===lv;b.classList.toggle("active",on);b.setAttribute("aria-pressed",on?"true":"false");});
   const mn=$("panelModeNote");if(mn)mn.textContent="現在のモード："+(LEVEL_LABELS[lv]||lv)+" — "+(LEVEL_NOTES[lv]||"");}
