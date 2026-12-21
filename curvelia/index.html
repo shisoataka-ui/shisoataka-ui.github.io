@@ -1109,6 +1109,11 @@ body.is-tablet #adToolsHide{min-height:44px}
 .panel .swatches .sw{min-width:0;min-height:0}
 .panel .layer-item,.panel .spot-item,.panel .obj-none{flex-wrap:wrap}
 </style>
+<style id="fix-530-css">
+/* ===== 5.30: メニュー・ダイアログ等の浮き要素の外縁をアクセント色で囲い、背後の画面との境界を見分けやすくする（色は --acc＝ユーザーの色設定に連動） ===== */
+.dropdown,.search-results,.zoom-menu,#ctxMenu,#toolFlyout{border:2px solid var(--acc)}
+dialog{border:2px solid var(--acc)}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1142,6 +1147,8 @@ body.is-tablet #adToolsHide{min-height:44px}
       <button onclick="runExport('dxf')" title="レーザー・CAD用">DXFで書き出し（レーザー・カッティング用）</button>
       <button onclick="runExport('tiff')" title="印刷・高画質画像">TIFFで書き出し</button>
       <button onclick="runExport('svgz')" title="SVGの圧縮形式">SVGZ（圧縮SVG）で書き出し</button>
+      <button onclick="runExport('embroidery')" title="刺繍ミシン用データに変換します（追加コンテンツ）">刺繍データ…</button>
+      <button onclick="runExport('nearfield')" title="クロスステッチ図案・型紙・機械データ（追加コンテンツ）">図案・型紙・機械データ…</button>
       <button onclick="runExport('batch')" title="複数の形式をまとめて書き出します">一括書き出し…</button>
       <button onclick="document.getElementById('importPdfAi').click()">PDF / AI を開く</button>
       <button onclick="document.getElementById('importEps').click()">EPSを開く（簡易対応）</button>
@@ -13764,9 +13771,14 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.29"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.30"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.30":[
+    "「ファイル」メニューからも「刺繍データ」と「図案・型紙・機械データ」を開けるようにしました",
+    "刺繍の編集を拡張しました。図形ごとに密度・縫い角度・下縫い・引きつれ補正を変えられるほか、糸（色ブロック）の縫い順の並べ替え、ブロックごとの糸切り指定、プレビューでのブロックのハイライト表示ができるようになりました",
+    "メニューやダイアログの外側にテーマ色の枠を表示し、背後の画面との境界が見分けやすくなりました"
+  ],
   "5.29":[
     "右側のパネルで、一部の選択欄（書き出し対象や特色の選択など）がパネルの幅より広くなり、右端が切れて見える問題を修正しました（PC・タブレット）"
   ],
@@ -19022,7 +19034,7 @@ const ADDON_PACKS=[
      "図案・型紙・機械データの書き出し（クロスステッチ図案／織り図／機械編み／キルティング・プロッター用／洋裁の型紙）",
      "縫い方の選択（サテン・タタミ・クロスステッチ・モチーフフィル・アップリケなど）、糸密度の調整、色分けの認識"
    ],
-   useWhere:"書き出しメニューの「刺繍データ」と「図案・型紙・機械データ」から使えます。"}
+   useWhere:"「ファイル」メニューの「刺繍データ」「図案・型紙・機械データ」、または書き出しタブのボタンから使えます。"}
 ];
 function addonPackOwned(pack){
   try{
@@ -21606,6 +21618,13 @@ var EMB_GEN = (function(){
         }
       } else if(el.kind === 'fill'){
         stats.fills++;
+        /* 5.30: 図形ごとの詳細設定（密度・角度・下縫い・引きつれ補正）があれば、この図形の間だけ全体設定を上書きする */
+        var _svFs = fillSpacing, _svSs = satinSpacing, _svFa = fillAngle, _svPc = pullComp, _svUl = ulType;
+        if(el.fillSpacing != null) fillSpacing = el.fillSpacing;
+        if(el.satinSpacing != null) satinSpacing = el.satinSpacing;
+        if(el.fillAngle != null) fillAngle = el.fillAngle;
+        if(el.pullComp != null) pullComp = el.pullComp;
+        if(el.underlayType) ulType = el.underlayType;
         var rings = normalizeRings(el.rings);
         var stitchBefore = stats.stitches;
         var usedMode = sewFillByMode(rings, el);
@@ -21617,6 +21636,7 @@ var EMB_GEN = (function(){
           sewRuns(ringRunPoints(rings, runLen));
         }
         if(el.outlineRun && usedMode !== 'applique' && !fellBack) sewRuns(ringRunPoints(offsetRings(rings, -0.2).length ? offsetRings(rings, -0.2) : rings, runLen));
+        fillSpacing = _svFs; satinSpacing = _svSs; fillAngle = _svFa; pullComp = _svPc; ulType = _svUl;
       }
     });
     pushOp('e', cur ? cur[0] : 0, cur ? cur[1] : 0);
@@ -22861,7 +22881,7 @@ function embCollectElements(scope) {
 }
 
 /* ---- ダイアログ ---- */
-const _emb = { design: null, scope: "all", frac: 1, playing: false, raf: 0, els: [], skipped: { text: 0, other: 0 }, shapeModes: {}, shapeSig: {} };
+const _emb = { design: null, scope: "all", frac: 1, playing: false, raf: 0, els: [], skipped: { text: 0, other: 0 }, shapeModes: {}, shapeSig: {}, shapeOpts: {}, shapeOptSig: {}, shapeDetailOpen: {}, rawDesign: null, blockOrder: null, blockTrims: {}, blockSig: "", hlBlock: -1 };
 const EMB_FILL_MODE_OPTS = [["", "全体に従う"], ["auto", "自動"], ["tatami", "タタミ縫い"], ["satin", "サテン縫い"], ["cross", "クロスステッチ"], ["contour", "同心円フィル"], ["spiral", "渦巻きフィル"], ["radial", "放射フィル"], ["net", "ネットフィル"], ["motif", "モチーフフィル"], ["applique", "アップリケ"]];
 const EMB_RUN_MODE_OPTS = [["", "全体に従う"], ["run", "ランニング"], ["bean", "ビーン（3重ぬい）"], ["zigzag", "ジグザグ"], ["motif", "モチーフぬい"]];
 function embEnsureDialog() {
@@ -22869,7 +22889,7 @@ function embEnsureDialog() {
   const fmtOpts = EMB_FORMATS.map(f => `<option value="${f.id}">${f.label}</option>`).join("");
   const html = `<dialog id="embDlg">
   <h2 style="margin-top:0">刺繍データ書き出し</h2>
-  <p style="font-size:12.5px;color:var(--mut);line-height:1.7;margin-top:0">図形を刺繍ミシン用ステッチデータに変換します。縫い方は図形ごとに選べます（既定は「自動」判定。合わない方法は理由を表示して代替します）。編集中のデザインには影響しません。</p>
+  <p style="font-size:12.5px;color:var(--mut);line-height:1.7;margin-top:0">図形を刺繍ミシン用ステッチデータに変換します。縫い方は図形ごとに選べ、塗りは「詳細設定」で密度・角度・下縫い・引きつれ補正も図形ごとに変えられます（既定は「自動」判定。合わない方法は理由を表示して代替します）。糸（色ブロック）の縫い順の並べ替えや、ブロックごとの糸切り指定もできます。編集中のデザインには影響しません。</p>
   <div class="row" style="margin:8px 0">
     <div class="pm-seg" role="group" aria-label="対象">
       <button type="button" id="embScopeAll" class="active" onclick="embSetScope('all')">ボード全体</button>
@@ -22934,7 +22954,7 @@ function embEnsureDialog() {
 </dialog>`;
   document.body.insertAdjacentHTML("beforeend", html);
 }
-function embSetScope(s) { _emb.scope = s; _emb.shapeModes = {}; _emb.shapeSig = {}; const a = document.getElementById("embScopeAll"), b = document.getElementById("embScopeSel"); if (a) a.classList.toggle("active", s === "all"); if (b) b.classList.toggle("active", s === "sel"); embRegenerate(); }
+function embSetScope(s) { _emb.scope = s; _emb.shapeModes = {}; _emb.shapeSig = {}; _emb.shapeOpts = {}; _emb.shapeOptSig = {}; _emb.shapeDetailOpen = {}; _emb.blockOrder = null; _emb.blockTrims = {}; _emb.blockSig = ""; _emb.hlBlock = -1; const a = document.getElementById("embScopeAll"), b = document.getElementById("embScopeSel"); if (a) a.classList.toggle("active", s === "all"); if (b) b.classList.toggle("active", s === "sel"); embRegenerate(); }
 function embSettings() {
   const num = (id, def) => { const v = parseFloat((document.getElementById(id) || {}).value); return Number.isFinite(v) ? v : def; };
   const val = id => (document.getElementById(id) || {}).value;
@@ -22984,16 +23004,43 @@ function embSetShapeMode(i, v) {
   if (v) _emb.shapeModes[i] = v; else delete _emb.shapeModes[i];
   embRegenerate();
 }
+function embSetShapeOpt(i, key, v) {
+  const o = Object.assign({}, _emb.shapeOpts[i] || {});
+  if (v === "" || v == null) delete o[key]; else o[key] = v;
+  _emb.shapeOpts[i] = o;
+  embRegenerate();
+}
+function embToggleShapeDetail(i) {
+  _emb.shapeDetailOpen[i] = !_emb.shapeDetailOpen[i];
+  embRenderShapes();
+}
 function embRenderShapes() {
   const box = document.getElementById("embShapes"); if (!box) return;
   if (!_emb.els.length) { box.innerHTML = ""; return; }
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  let html = `<div class="small" style="margin-bottom:4px">図形ごとの縫い方（「全体に従う」が既定です）</div>`;
+  let html = `<div class="small" style="margin-bottom:4px">図形ごとの縫い方（「全体に従う」が既定です。塗りは「詳細設定」で密度・角度・下縫い・引きつれ補正も図形ごとに変えられます）</div>`;
   _emb.els.forEach((el, i) => {
     const opts = el.kind === "fill" ? EMB_FILL_MODE_OPTS : EMB_RUN_MODE_OPTS;
     const cur = _emb.shapeModes[i] || "";
     const sel = opts.map(([v, t]) => `<option value="${v}"${v === cur ? " selected" : ""}>${t}</option>`).join("");
-    html += `<div class="row" style="gap:8px;margin:2px 0"><span class="small" style="min-width:170px"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${el.color};vertical-align:-1px"></span> ${esc(el.label || ("要素" + (i + 1)))}</span><select onchange="embSetShapeMode(${i}, this.value)">${sel}</select></div>`;
+    html += `<div class="row" style="gap:8px;margin:2px 0"><span class="small" style="min-width:170px"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${el.color};vertical-align:-1px"></span> ${esc(el.label || ("要素" + (i + 1)))}</span><select onchange="embSetShapeMode(${i}, this.value)">${sel}</select>`;
+    if (el.kind === "fill") {
+      const open = !!_emb.shapeDetailOpen[i];
+      html += `<button type="button" class="btn" style="padding:2px 8px" onclick="embToggleShapeDetail(${i})">${open ? "詳細を閉じる" : "詳細設定"}</button></div>`;
+      if (open) {
+        const o = _emb.shapeOpts[i] || {};
+        const ulOpts = [["", "全体に従う"], ["auto", "自動"], ["full", "全面（タタミ＋輪郭）"], ["edge", "輪郭のみ"], ["none", "なし"]].map(([v, t]) => `<option value="${v}"${(o.ul || "") === v ? " selected" : ""}>${t}</option>`).join("");
+        html += `<div class="row" style="gap:8px;margin:2px 0 6px 24px;flex-wrap:wrap">
+          <label class="small">タタミ密度 <input type="number" min="0.2" max="1" step="0.05" style="width:60px" placeholder="全体" value="${o.fs ?? ""}" onchange="embSetShapeOpt(${i}, 'fs', this.value)"> mm</label>
+          <label class="small">サテン密度 <input type="number" min="0.2" max="1" step="0.05" style="width:60px" placeholder="全体" value="${o.ss ?? ""}" onchange="embSetShapeOpt(${i}, 'ss', this.value)"> mm</label>
+          <label class="small">角度 <input type="number" min="0" max="179" step="5" style="width:56px" placeholder="全体" value="${o.fa ?? ""}" onchange="embSetShapeOpt(${i}, 'fa', this.value)"> °</label>
+          <label class="small">下縫い <select onchange="embSetShapeOpt(${i}, 'ul', this.value)">${ulOpts}</select></label>
+          <label class="small">引きつれ補正 <input type="number" min="0" max="0.5" step="0.05" style="width:56px" placeholder="全体" value="${o.pc ?? ""}" onchange="embSetShapeOpt(${i}, 'pc', this.value)"> mm</label>
+        </div>`;
+      }
+    } else {
+      html += `</div>`;
+    }
   });
   box.innerHTML = html;
 }
@@ -23005,28 +23052,131 @@ function embRegenerate() {
     const m = _emb.shapeModes[i];
     if (m && _emb.shapeSig[i] === sig) { if (el.kind === "fill") el.fillMode = m; else el.runMode = m; }
     _emb.shapeSig[i] = sig;
+    /* 5.30: 図形ごとの詳細設定（密度・角度・下縫い・引きつれ補正）を要素へ反映する */
+    const o = _emb.shapeOpts[i];
+    if (o && _emb.shapeOptSig[i] === sig && el.kind === "fill") {
+      const num = (v, lo, hi) => { const n = parseFloat(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null; };
+      const fs = num(o.fs, 0.2, 1); if (fs != null) el.fillSpacing = fs;
+      const ss = num(o.ss, 0.2, 1); if (ss != null) el.satinSpacing = ss;
+      const fa = num(o.fa, 0, 179); if (fa != null) el.fillAngle = fa;
+      const pc = num(o.pc, 0, 0.5); if (pc != null) el.pullComp = pc;
+      if (o.ul) el.underlayType = o.ul;
+    }
+    _emb.shapeOptSig[i] = sig;
   });
-  _emb.design = _emb.els.length ? EMB_GEN.generate(_emb.els, embSettings()) : null;
+  _emb.rawDesign = _emb.els.length ? EMB_GEN.generate(_emb.els, embSettings()) : null;
+  /* 5.30: 色ブロック編集の継続判定。ブロック構成（色と針数）が変わったら並べ替え・糸切り指定はリセットする */
+  const bsig = _emb.rawDesign ? _emb.rawDesign.blocks.map(b => (b.color || []).join(",") + ":" + b.stitches).join("|") : "";
+  if (bsig !== _emb.blockSig) { _emb.blockSig = bsig; _emb.blockOrder = null; _emb.blockTrims = {}; _emb.hlBlock = -1; }
+  _emb.design = _emb.rawDesign ? embApplyBlockEdits(_emb.rawDesign) : null;
   embDensityHints();
   _emb.frac = 1; const sc = document.getElementById("embScrub"); if (sc) sc.value = 1000;
   embRenderShapes(); embUpdateStats(); embDrawPreview();
+}
+/* 5.30: 色ブロック（糸）単位の編集。生成結果（rawDesign）への後処理として適用し、
+   縫い順の並べ替えとブロック末尾の糸切り指定を ops／blockColors／blocks／統計へ反映する。
+   編集が無い場合は rawDesign をそのまま返す（従来の生成結果と完全一致させるため） */
+function embBlockOrderMap(n) {
+  if (Array.isArray(_emb.blockOrder) && _emb.blockOrder.length === n) return _emb.blockOrder;
+  return Array.from({ length: n }, (_, i) => i);
+}
+function embApplyBlockEdits(raw) {
+  if (!raw || !raw.blocks) return raw;
+  const order = embBlockOrderMap(raw.blocks.length);
+  const hasTrimEdit = Object.keys(_emb.blockTrims || {}).length > 0;
+  const orderChanged = order.some((v, i) => v !== i);
+  if (!orderChanged && !hasTrimEdit) return raw;
+  /* ops を色替え 'c' でブロック単位に分割する（末尾の 'e' は付け直す） */
+  const segs = []; let cur = [];
+  for (const op of raw.ops) {
+    if (op.t === "c") { segs.push(cur); cur = []; }
+    else if (op.t !== "e") cur.push(op);
+  }
+  segs.push(cur);
+  while (segs.length < raw.blocks.length) segs.push([]);
+  const lastPosOf = seg => { for (let i = seg.length - 1; i >= 0; i--) if (seg[i].t === "s" || seg[i].t === "j") return [seg[i].x, seg[i].y]; return null; };
+  const out = []; let prev = null;
+  const newColors = [], newBlocks = [];
+  order.forEach((origIdx, dispIdx) => {
+    const seg = (segs[origIdx] || []).map(o => ({ t: o.t, x: o.x, y: o.y }));
+    const trimMode = (_emb.blockTrims || {})[origIdx] || "auto";
+    if (trimMode === "off") while (seg.length && seg[seg.length - 1].t === "tr") seg.pop();
+    if (trimMode === "on") {
+      const lp = lastPosOf(seg) || prev;
+      if (lp && !(seg.length && seg[seg.length - 1].t === "tr")) seg.push({ t: "tr", x: lp[0], y: lp[1] });
+    }
+    if (dispIdx > 0) out.push({ t: "c", x: prev ? prev[0] : 0, y: prev ? prev[1] : 0 });
+    let stc = 0, firstPosSeen = false;
+    seg.forEach(op => {
+      if (!firstPosSeen && (op.t === "s" || op.t === "j")) {
+        firstPosSeen = true;
+        /* 並べ替え先で前のブロックの終点と離れているのに最初の op がステッチだと、
+           前の位置から長い糸が引かれてしまうため、ジャンプに変える */
+        if (op.t === "s" && !(prev && op.x === prev[0] && op.y === prev[1])) op = { t: "j", x: op.x, y: op.y };
+      }
+      out.push(op);
+      if (op.t === "s") stc++;
+      if (op.t === "s" || op.t === "j") prev = [op.x, op.y];
+    });
+    newColors.push(raw.blockColors[origIdx]);
+    newBlocks.push({ color: raw.blockColors[origIdx], stitches: stc });
+  });
+  out.push({ t: "e", x: prev ? prev[0] : 0, y: prev ? prev[1] : 0 });
+  const st = Object.assign({}, raw.stats);
+  st.stitches = out.reduce((n, o) => n + (o.t === "s" ? 1 : 0), 0);
+  st.jumps = out.reduce((n, o) => n + (o.t === "j" ? 1 : 0), 0);
+  st.trims = out.reduce((n, o) => n + (o.t === "tr" ? 1 : 0), 0);
+  st.colorChanges = Math.max(0, newBlocks.length - 1);
+  return { ops: out, colors: raw.colors, blockColors: newColors, blocks: newBlocks, stats: st, width: raw.width, height: raw.height };
+}
+function embRefreshDesign() {
+  if (!_emb.rawDesign) return;
+  _emb.design = embApplyBlockEdits(_emb.rawDesign);
+  embUpdateStats(); embDrawPreview();
+}
+function embBlockMove(dispIdx, dir) {
+  const n = _emb.rawDesign ? _emb.rawDesign.blocks.length : 0;
+  if (!n) return;
+  const order = embBlockOrderMap(n).slice();
+  const j = dispIdx + dir;
+  if (j < 0 || j >= n) return;
+  const t = order[dispIdx]; order[dispIdx] = order[j]; order[j] = t;
+  _emb.blockOrder = order;
+  if (_emb.hlBlock === dispIdx) _emb.hlBlock = j; else if (_emb.hlBlock === j) _emb.hlBlock = dispIdx;
+  embRefreshDesign();
+}
+function embBlockSetTrim(dispIdx, v) {
+  if (!_emb.rawDesign) return;
+  const order = embBlockOrderMap(_emb.rawDesign.blocks.length);
+  const orig = order[dispIdx]; if (orig == null) return;
+  if (v === "on" || v === "off") _emb.blockTrims[orig] = v; else delete _emb.blockTrims[orig];
+  embRefreshDesign();
+}
+function embBlockSelect(dispIdx) {
+  _emb.hlBlock = (_emb.hlBlock === dispIdx) ? -1 : dispIdx;
+  embRenderThreads(_emb.design); embDrawPreview();
 }
 const EMB_MODE_LABELS = { tatami: "タタミ", satin: "サテン", cross: "クロス", contour: "同心円", spiral: "渦巻き", radial: "放射", net: "ネット", motifFill: "モチーフフィル", applique: "アップリケ", bean: "ビーン", zigzag: "ジグザグ", motifRun: "モチーフぬい", autoSatin: "自動でサテン" };
 function embRenderThreads(d) {
   const box = document.getElementById("embThreads"); if (!box) return;
   if (!d || !d.blockColors || !d.blockColors.length) { box.innerHTML = ""; return; }
   const hexOf = rgb => "#" + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const order = embBlockOrderMap(d.blocks.length);
   const rows = [];
-  const maxShow = 24;
+  const maxShow = 40;
   d.blockColors.slice(0, maxShow).forEach((rgb, i) => {
     const bNo = EMB.nearestIndex(rgb, EMB_PALETTE_BROTHER);
     const jNo = EMB.nearestIndex(rgb, EMB_PALETTE_JANOME);
     const st = (d.blocks && d.blocks[i]) ? ` ・ ${d.blocks[i].stitches.toLocaleString()} 針` : "";
-    rows.push(`<span style="white-space:nowrap"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${hexOf(rgb)};vertical-align:-1px"></span> ${i + 1}. ${hexOf(rgb)} → ブラザー糸 #${bNo} ／ ジャノメ糸 #${jNo}${st}</span>`);
+    const orig = order[i];
+    const trimMode = (_emb.blockTrims || {})[orig] || "auto";
+    const sel = v => trimMode === v ? " selected" : "";
+    const hl = _emb.hlBlock === i;
+    rows.push(`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0;${hl ? "background:rgba(108,76,241,.13);border-radius:6px" : ""}"><button type="button" class="btn" style="padding:2px 8px;${hl ? "outline:2px solid var(--acc);font-weight:700" : ""}" onclick="embBlockSelect(${i})" title="クリックでプレビューにハイライト表示します"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${hexOf(rgb)};vertical-align:-1px"></span> ${i + 1}. ${hexOf(rgb)} → ブラザー糸 #${bNo} ／ ジャノメ糸 #${jNo}${st}</button><label>糸切り <select onchange="embBlockSetTrim(${i}, this.value)" aria-label="ブロック${i + 1}の糸切り"><option value="auto"${sel("auto")}>自動</option><option value="on"${sel("on")}>あり</option><option value="off"${sel("off")}>なし</option></select></label><button type="button" class="btn" style="padding:2px 7px" onclick="embBlockMove(${i}, -1)"${i === 0 ? " disabled" : ""} aria-label="ブロック${i + 1}を上へ（先に縫う）">↑</button><button type="button" class="btn" style="padding:2px 7px" onclick="embBlockMove(${i}, 1)"${i >= d.blockColors.length - 1 ? " disabled" : ""} aria-label="ブロック${i + 1}を下へ（後に縫う）">↓</button></div>`);
   });
   let tail = "";
-  if (d.blockColors.length > maxShow) tail = `　ほか ${d.blockColors.length - maxShow} ブロック`;
-  box.innerHTML = `<span style="color:var(--mut)">糸色（縫う順・各社糸チャートで最も近い色の番号）:</span> ` + rows.join("　") + tail;
+  if (d.blockColors.length > maxShow) tail = `<div>ほか ${d.blockColors.length - maxShow} ブロック（表示・編集は先頭 ${maxShow} 件まで）</div>`;
+  box.innerHTML = `<span style="color:var(--mut)">糸色（縫う順・各社糸チャートで最も近い色の番号）。ブロックを選ぶとプレビューでハイライトされ、↑↓で縫い順の並べ替え、ブロック終わりの糸切りも指定できます:</span>` + rows.join("") + tail;
 }
 function embUpdateStats() {
   const el = document.getElementById("embStats"); if (!el) return;
@@ -23086,14 +23236,15 @@ function embDrawPreview() {
     if (op.t === "e") break;
     const x = X(op.x), y = Y(op.y);
     if (op.t === "j" || op.t === "tr") {
-      if (showJumps && px !== null) { ctx.strokeStyle = "rgba(100,116,139,.45)"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); }
+      if (showJumps && px !== null && !(_emb.hlBlock >= 0 && ci !== _emb.hlBlock)) { ctx.strokeStyle = "rgba(100,116,139,.45)"; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); }
       px = x; py = y; continue;
     }
     /* stitch */
     if (drawn >= limit) break;
     const col = d.blockColors[Math.min(ci, d.blockColors.length - 1)] || "#000000";
-    if (px !== null) { ctx.strokeStyle = col; ctx.globalAlpha = 0.75; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke(); ctx.globalAlpha = 1; }
-    ctx.fillStyle = col; ctx.fillRect(x - 1, y - 1, 2, 2);
+    const dim = _emb.hlBlock >= 0 && ci !== _emb.hlBlock; /* 5.30: 選択中ブロック以外は淡くしてハイライトする */
+    if (px !== null) { ctx.strokeStyle = col; ctx.globalAlpha = dim ? 0.10 : 0.75; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (!dim) { ctx.fillStyle = col; ctx.fillRect(x - 1, y - 1, 2, 2); }
     px = x; py = y; drawn++;
   }
   if (px !== null) { ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; }
@@ -23147,6 +23298,8 @@ window.openEmbroideryDialog = openEmbroideryDialog;
 window.embSetScope = embSetScope; window.embRegenerate = embRegenerate; window.embDrawPreview = embDrawPreview;
 window.embScrubTo = embScrubTo; window.embPlayToggle = embPlayToggle; window.embDoExport = embDoExport;
 window.embSetShapeMode = embSetShapeMode; window.embUpdateStats = embUpdateStats;
+window.embSetShapeOpt = embSetShapeOpt; window.embToggleShapeDetail = embToggleShapeDetail;
+window.embBlockMove = embBlockMove; window.embBlockSetTrim = embBlockSetTrim; window.embBlockSelect = embBlockSelect;
 
 "use strict";
 /* ================================================================
