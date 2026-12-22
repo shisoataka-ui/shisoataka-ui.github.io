@@ -24,7 +24,7 @@ button{transition:background-color var(--dur) var(--ease),border-color var(--dur
 .btn:active,.tool:active,.tabs button:active,.icon-btn:active,.asm-chip:active{transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.18);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent);outline:none}
 .app{display:flex;flex-direction:column;height:100vh;height:100svh;height:100dvh}
 /* テキスト選択の抑止：エディタUI全体ではドラッグで文字が選択されないようにする（Edgeの選択時メニュー対策）。ただし入力欄など選択・編集できて当然の場所と、ダイアログ内の文章は選択可能なままにする */
 .app{user-select:none;-webkit-user-select:none}
@@ -42,7 +42,7 @@ dialog input,dialog textarea,dialog select,dialog [contenteditable]{user-select:
 label.small{font-size:11px;color:var(--mut);display:flex;align-items:center;gap:4px}
 input[type=number]{width:64px;padding:4px 6px;border:1px solid var(--line);border-radius:8px}
 input[type=text],select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
-.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-weight:600}.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}.btn:hover{filter:brightness(.97)}a.btn{display:inline-block;text-decoration:none;color:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-weight:600}.btn.primary{background:var(--acc-solid);color:var(--acc-on-solid);border-color:var(--acc-solid)}.btn:hover{filter:brightness(.97)}a.btn{display:inline-block;text-decoration:none;color:inherit;cursor:pointer}
 /* main */
 .main{flex:1;display:flex;min-height:0}
 /* toolbar */
@@ -95,7 +95,7 @@ dialog{border:1px solid var(--line);border-radius:16px;width:min(92vw,520px);max
 #extrudeNotes:empty{display:none}
 /* 組み立てプレビュー：パーツ一覧チップ */
 .asm-chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;min-height:34px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.asm-chip.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.asm-chip.active{background:var(--acc-solid);border-color:var(--acc-solid);color:var(--acc-on-solid)}
 #asmPanel button:disabled,#asmPanel input:disabled{opacity:.45;cursor:not-allowed}
 .sel-box{fill:rgba(37,99,235,.08);stroke:#2563eb;stroke-dasharray:5 4}
 .handle{fill:#fff;stroke:#2563eb;stroke-width:1.5;cursor:pointer}
@@ -106,7 +106,7 @@ dialog{border:1px solid var(--line);border-radius:16px;width:min(92vw,520px);max
 .device-badge i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;flex-shrink:0}
 .device-badge small{font-weight:600;color:#475569}
 .ui-mode-wrap select{min-height:32px;padding:4px 6px;font-size:12px}
-.fab-panel{display:none;position:absolute;right:14px;bottom:14px;z-index:50;background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 18px;font-weight:800;box-shadow:0 8px 24px rgba(37,99,235,.35);align-items:center;gap:6px}
+.fab-panel{display:none;position:absolute;right:14px;bottom:14px;z-index:50;background:var(--acc-solid);color:var(--acc-on-solid);border:0;border-radius:999px;padding:12px 18px;font-weight:800;box-shadow:0 8px 24px color-mix(in srgb,var(--acc-solid) 35%,transparent);align-items:center;gap:6px}
 .panel-head{display:none;align-items:center;justify-content:space-between;padding:10px 12px 0}
 .panel-head b{font-size:13px}
 .panel-head button{border:1px solid var(--line);background:#fff;border-radius:999px;width:36px;height:36px}
@@ -243,7 +243,7 @@ body.is-phone .ctxbar{top:6px}
 .doctab-x:hover{background:#fee2e2;color:#b91c1c}
 .doc-nav{display:flex;gap:4px;align-items:center;padding-bottom:5px;flex-shrink:0}
 .doc-nav button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:30px;padding:3px 10px;font-weight:700;font-size:12px}
-.doc-add{background:var(--acc)!important;color:#fff;border-color:var(--acc)!important}
+.doc-add{background:var(--acc-solid)!important;color:var(--acc-on-solid);border-color:var(--acc-solid)!important}
 .fs-btn{min-height:38px} /* BH-L5: 「全画面」ボタンの高さを確保 */
 @media(max-width:640px){.doctab{max-width:170px;padding:6px 6px 6px 10px}.docbar{padding:4px 6px 0;gap:4px}}
 /* Phone: slim doc-tab strip + one-line license strip */
@@ -293,19 +293,19 @@ body.level-pro #licInstallNote{display:block!important}
 .pm-seg button{flex:1;border:0;background:#f8fafc;color:var(--ink);padding:7px 2px;font-size:12px;font-weight:700;min-height:38px}
 .pm-seg button+button{border-left:1px solid var(--line)}
 /* 5.26: 選択中のボタンを面＋内側の枠＋太字で明確に判別できるようにする（ダーク側の地色指定に詳細度で負けないよう、ダーク用も明示する） */
-.pm-seg button.active{background:var(--acc);color:#fff;font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.pm-seg button.active{background:var(--acc-solid);color:var(--acc-on-solid);font-weight:800;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc-on-solid) 55%,transparent)}
 .pm-note{font-size:11px;color:var(--mut);line-height:1.6;margin:7px 0 0}
 html[data-theme="dark"] .pm-seg button{background:#262b31}
-html[data-theme="dark"] .pm-seg button.active{background:var(--acc);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+html[data-theme="dark"] .pm-seg button.active{background:var(--acc-solid);color:var(--acc-on-solid);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--acc-on-solid) 55%,transparent)}
 /* ===== First-run mode cards (初回モード選択) ===== */
 .mode-cards{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .mode-card{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:13px 14px}
 .mode-card:hover{border-color:var(--acc)}
 /* 5.26: 初回モード選択カードも、押した（選んだ）カードが分かるよう選択状態の面＋枠で強調する（ツール選択中の面色と揃える） */
-.mode-card:active,.mode-card.selected{border-color:var(--acc);background:#e4deff}
-.mode-card:active b,.mode-card.selected b{color:#5533d6}
-html[data-theme="dark"] .mode-card:active,html[data-theme="dark"] .mode-card.selected{background:#2e2653}
-html[data-theme="dark"] .mode-card:active b,html[data-theme="dark"] .mode-card.selected b{color:#cfc4ff}
+.mode-card:active,.mode-card.selected{border-color:var(--acc);background:var(--acc-soft)}
+.mode-card:active b,.mode-card.selected b{color:var(--acc-on-soft)}
+html[data-theme="dark"] .mode-card:active,html[data-theme="dark"] .mode-card.selected{background:var(--acc-soft)}
+html[data-theme="dark"] .mode-card:active b,html[data-theme="dark"] .mode-card.selected b{color:var(--acc-on-soft)}
 .mode-card b{font-size:15px;display:block;margin-bottom:3px}
 .mode-card span{display:block;font-size:12px;color:var(--mut);line-height:1.7}
 .mode-card .mc-for{color:var(--ink);font-weight:700;font-size:12px;margin-bottom:2px}
@@ -396,7 +396,7 @@ html[data-theme="dark"] .viewport{background:#101215;background-image:radial-gra
 html[data-theme="dark"] .ruler-top,html[data-theme="dark"] .ruler-left{background:#191d21}
 html[data-theme="dark"] .dropdown,html[data-theme="dark"] .search-results,html[data-theme="dark"] .zoom-menu,html[data-theme="dark"] dialog,html[data-theme="dark"] .tut-card{background:var(--panel);color:var(--ink)}
 html[data-theme="dark"] .btn{background:#262c33;color:var(--ink)}
-html[data-theme="dark"] .btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+html[data-theme="dark"] .btn.primary{background:var(--acc-solid);color:var(--acc-on-solid);border-color:var(--acc-solid)}
 html[data-theme="dark"] .doc-nav button,html[data-theme="dark"] .icon-btn,html[data-theme="dark"] .panel-head button{background:#262c33;color:var(--ink)}
 html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=number],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#262c33;color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .menu>button{color:var(--ink)}
@@ -561,7 +561,7 @@ dialog{padding-right:52px}
 .agree-scroll h4:first-child{margin-top:0}
 /* C4 ペンホバーのハイライト（画面座標オーバーレイ） */
 #penHoverRing{position:fixed;z-index:65;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #00A8A0;border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 0 3px rgba(0,168,160,.18)}
-#hoverBox{position:fixed;z-index:64;border:1.5px dashed rgba(108,76,241,.75);border-radius:4px;pointer-events:none;display:none}
+#hoverBox{position:fixed;z-index:64;border:1.5px dashed color-mix(in srgb,var(--acc) 75%,transparent);border-radius:4px;pointer-events:none;display:none}
 /* ===== PC向け：上部バー一式を詰めてキャンバスを広げる（機能・並び順は不変。対象はデスクトップUIのみ。
    ゆったりレイアウト（relaxed）とタッチ主体（is-coarse）のときは適用せず、押しやすさを優先する） ===== */
 body.is-desktop:not(.relaxed):not(.is-coarse) .topbar{padding:3px 8px;gap:4px}
@@ -814,6 +814,8 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
   --acc:#6c4cf1;           /* D: ロゴ紫（初期値） */
   --acc2:#008075;          /* D: ロゴティールを濃くした補助色 */
   --sel:#6c4cf1;           /* D */
+  --acc-solid:#6c4cf1;--acc-on-solid:#fff;   /* 5.31: 白文字を載せる面とその文字色（--acc と分離。第9班 m4 設計） */
+  --acc-soft:#e4deff;--acc-soft2:#f1efff;--acc-border:#b7a6f9;--acc-border2:#d6ccff;--acc-on-soft:#5533d6;  /* 5.31: 選択面などの派生トークン */
   --radius:6px;            /* A: 角丸の抑制 */
   --r-lg:10px;             /* A */
   --r-xl:12px;             /* A */
@@ -824,47 +826,48 @@ body.is-phone .statusbar input[type=range]{flex:0 1 44px;min-width:30px}
 html[data-theme="dark"]{
   --bg:#14171b;--panel:#1d2126;--line:#363d46;--ink:#e6eaef;--mut:#9aa5b1;
   --acc:#7e6bf0;--acc2:#2fbfad;--sel:#7e6bf0;   /* Dダーク */
+  --acc-solid:#7e6bf0;--acc-on-solid:#fff;--acc-soft:#2e2653;--acc-soft2:#2a2440;--acc-border:#57489e;--acc-border2:#57489e;--acc-on-soft:#cfc4ff;--acc-deep:#241d47;  /* 5.31 */
 }
 /* --- 全形態共通：角の締め（A）と面の色（D） --- */
 .btn{border-radius:6px}
 .icon-btn{border-radius:6px}
 .grid2 button,.grid3 button,.wide-btn{border-radius:6px;background:#f4f2fa}
-.grid2 button:hover,.grid3 button:hover,.wide-btn:hover{background:#f1efff}
+.grid2 button:hover,.grid3 button:hover,.wide-btn:hover{background:var(--acc-soft2)}
 dialog{border-radius:10px}
 .dropdown{border-radius:8px}
 .dropdown button{border-radius:5px}
-.dropdown button:hover{background:#f1efff}
+.dropdown button:hover{background:var(--acc-soft2)}
 input[type=text],input[type=number],select,textarea{border-radius:5px}
 .layer-item,.spot-item,.obj-none{border-radius:6px}
 .viewport{background:#d7d3e3;background-image:radial-gradient(#bfbad0 1px,transparent 1px)}
 /* D: トップバー下端にロゴグラデーション（紫→ティール）の1pxライン */
 .topbar{border-image:linear-gradient(90deg,#6c4cf1 0%,#00a8a0 100%) 1}
-input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(108,76,241,.20)}
-html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus{box-shadow:0 0 0 3px rgba(126,107,240,.28)}
-.search-results button:hover,.zoom-menu button:hover,.style-chip:hover,.hist-item:hover{background:#f1efff}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 28%,transparent)}
+.search-results button:hover,.zoom-menu button:hover,.style-chip:hover,.hist-item:hover{background:var(--acc-soft2)}
 /* --- Dの色置換（選択・状態の面。色のみ、寸法は変えない） --- */
-.layer-item.active{background:#f1efff}
-.layer-item.dragging{background:#f1efff}
-.help{background:#f1efff;border-color:#d6ccff}
-.device-badge{background:#f1efff;border-color:#d6ccff;color:#5533d6}
-.addon-chip.on{background:#f1efff;color:#5533d6;border-color:#d6ccff}
-.hist-item.cur{background:#e4deff;border-color:#b7a6f9}
-.obj-item.sel{background:#e4deff}
-#toolFlyout .tf-item.tf-hover{background:#d6ccff;border-color:#6c4cf1;color:#5533d6}
-#toolFlyout .tf-item.active{background:#e4deff;border-color:#b7a6f9;color:#5533d6}
-.align-pop button.on{background:#6c4cf1;border-color:#b7a6f9}
-.board-chip.active{background:rgba(108,76,241,.92);border-color:rgba(108,76,241,.35)}
-.fab-panel{box-shadow:0 8px 24px rgba(108,76,241,.35)}
-body.sel-active .fab-panel,body.dragging .fab-panel{box-shadow:0 6px 18px rgba(108,76,241,.40)}
+.layer-item.active{background:var(--acc-soft2)}
+.layer-item.dragging{background:var(--acc-soft2)}
+.help{background:var(--acc-soft2);border-color:var(--acc-border2)}
+.device-badge{background:var(--acc-soft2);border-color:var(--acc-border2);color:var(--acc-on-soft)}
+.addon-chip.on{background:var(--acc-soft2);color:var(--acc-on-soft);border-color:var(--acc-border2)}
+.hist-item.cur{background:var(--acc-soft);border-color:var(--acc-border)}
+.obj-item.sel{background:var(--acc-soft)}
+#toolFlyout .tf-item.tf-hover{background:var(--acc-border2);border-color:var(--acc);color:var(--acc-on-soft)}
+#toolFlyout .tf-item.active{background:var(--acc-soft);border-color:var(--acc-border);color:var(--acc-on-soft)}
+.align-pop button.on{background:var(--acc-solid);border-color:var(--acc-border);color:var(--acc-on-solid)}
+.board-chip.active{background:color-mix(in srgb,var(--acc-solid) 92%,transparent);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+.fab-panel{box-shadow:0 8px 24px color-mix(in srgb,var(--acc-solid) 35%,transparent)}
+body.sel-active .fab-panel,body.dragging .fab-panel{box-shadow:0 6px 18px color-mix(in srgb,var(--acc-solid) 40%,transparent)}
 #licenseBar{background:#241d47!important;border-color:#57489e!important}
-html[data-theme="dark"] .layer-item.active,html[data-theme="dark"] .layer-item.dragging{background:#2e2653}
-html[data-theme="dark"] .help{background:#241d47;border-color:#57489e}
-html[data-theme="dark"] .device-badge{background:#241d47;border-color:#57489e;color:#cfc4ff}
+html[data-theme="dark"] .layer-item.active,html[data-theme="dark"] .layer-item.dragging{background:var(--acc-soft)}
+html[data-theme="dark"] .help{background:var(--acc-deep);border-color:var(--acc-border)}
+html[data-theme="dark"] .device-badge{background:var(--acc-deep);border-color:var(--acc-border);color:var(--acc-on-soft)}
 html[data-theme="dark"] .device-badge small{color:#a79bd9}
-html[data-theme="dark"] .hist-item.cur{background:#2e2653;border-color:#57489e}
-html[data-theme="dark"] .obj-item.sel{background:#2e2653}
-html[data-theme="dark"] #toolFlyout .tf-item.tf-hover{background:#2e2653;border-color:#7e6bf0;color:#cfc4ff}
-html[data-theme="dark"] #toolFlyout .tf-item.active{background:#2e2653;border-color:#57489e;color:#cfc4ff}
+html[data-theme="dark"] .hist-item.cur{background:var(--acc-soft);border-color:var(--acc-border)}
+html[data-theme="dark"] .obj-item.sel{background:var(--acc-soft)}
+html[data-theme="dark"] #toolFlyout .tf-item.tf-hover{background:var(--acc-soft);border-color:var(--acc);color:var(--acc-on-soft)}
+html[data-theme="dark"] #toolFlyout .tf-item.active{background:var(--acc-soft);border-color:var(--acc-border);color:var(--acc-on-soft)}
 html[data-theme="dark"] .board-chip.active{background:rgba(126,107,240,.92)}
 html[data-theme="dark"] #licenseBar{background:#241d47!important;border-color:#57489e!important}
 /* A: 補助面（hint）は彩度を落として本文と競合させない */
@@ -897,10 +900,10 @@ body.is-desktop .tool .ic svg{width:20px;height:20px}
 body.is-desktop .tgroup{margin:9px 2px 2px;padding-top:6px;border-top:1px solid var(--line);font-size:10px;letter-spacing:.08em;color:var(--mut)}
 body.is-desktop .tgroup:first-child{border-top:0;padding-top:0;margin-top:2px}
 /* ツールの選択表示：Aの構造（淡色面＋左端3pxインジケーター、要素の箱の中で完結）× Dの色 */
-.tool.active{background:#e4deff;border-color:#b7a6f9;color:#5533d6;box-shadow:inset 3px 0 0 var(--acc)}
-.tool.active:hover{background:#e4deff}
-html[data-theme="dark"] .tool.active{background:#2e2653;border-color:#57489e;color:#cfc4ff;box-shadow:inset 3px 0 0 var(--acc)}
-html[data-theme="dark"] .tool.active:hover{background:#2e2653}
+.tool.active{background:var(--acc-soft);border-color:var(--acc-border);color:var(--acc-on-soft);box-shadow:inset 3px 0 0 var(--acc)}
+.tool.active:hover{background:var(--acc-soft)}
+html[data-theme="dark"] .tool.active{background:var(--acc-soft);border-color:var(--acc-border);color:var(--acc-on-soft);box-shadow:inset 3px 0 0 var(--acc)}
+html[data-theme="dark"] .tool.active:hover{background:var(--acc-soft)}
 body.is-desktop.is-coarse .tool{min-height:52px}
 body.is-desktop .panel{width:288px}
 body.is-desktop .tabs button{padding:8px 2px;border-bottom-width:2px;font-size:11px}
@@ -945,13 +948,13 @@ body.is-desktop:not(.relaxed):not(.is-coarse) .ruler-left{width:16px}
 .ad-hide-btn{display:none}
 .ad-panel-bar{display:none}
 /* ドック形態でのみ、隠すボタンと帯を有効化する */
-body.is-desktop .ad-hide-btn,body.is-tablet .ad-hide-btn{display:block;width:100%;min-height:28px;margin:0 0 4px;padding:3px 2px;font-size:10px;font-weight:700;white-space:nowrap;background:#f1efff;border:1px solid var(--line);border-radius:6px;color:#5533d6;cursor:pointer;flex:none}
+body.is-desktop .ad-hide-btn,body.is-tablet .ad-hide-btn{display:block;width:100%;min-height:28px;margin:0 0 4px;padding:3px 2px;font-size:10px;font-weight:700;white-space:nowrap;background:var(--acc-soft2);border:1px solid var(--line);border-radius:6px;color:var(--acc-on-soft);cursor:pointer;flex:none}
 body.is-tablet.is-landscape .ad-panel-bar{display:flex;align-items:center;justify-content:space-between;padding:3px 6px 3px 10px;font-size:11px;font-weight:700;color:var(--mut);border-bottom:1px solid var(--line);flex:none}
 @media(min-width:1201px){
   body.is-desktop .ad-panel-bar{display:flex;align-items:center;justify-content:space-between;padding:3px 6px 3px 10px;font-size:11px;font-weight:700;color:var(--mut);border-bottom:1px solid var(--line);flex:none}
 }
-.ad-panel-bar button{min-height:26px;padding:2px 9px;font-size:11px;font-weight:700;background:#f1efff;border:1px solid var(--line);border-radius:6px;color:#5533d6;cursor:pointer}
-html[data-theme="dark"] .ad-hide-btn,html[data-theme="dark"] .ad-panel-bar button{background:#2e2653;color:#cfc4ff}
+.ad-panel-bar button{min-height:26px;padding:2px 9px;font-size:11px;font-weight:700;background:var(--acc-soft2);border:1px solid var(--line);border-radius:6px;color:var(--acc-on-soft);cursor:pointer}
+html[data-theme="dark"] .ad-hide-btn,html[data-theme="dark"] .ad-panel-bar button{background:var(--acc-soft);color:var(--acc-on-soft)}
 /* ツールバーを折りたたんだ状態 */
 body.is-desktop.ad-tools-off .toolbar,body.is-tablet.ad-tools-off .toolbar{display:none}
 body.is-desktop.ad-tools-off .ad-strip-tools,body.is-tablet.ad-tools-off .ad-strip-tools{display:flex}
@@ -963,10 +966,10 @@ body.is-desktop.ad-tools-off .ad-strip-tools,body.is-tablet.ad-tools-off .ad-str
 body.is-tablet.is-landscape.ad-panel-off .panel{display:none}
 body.is-tablet.is-landscape.ad-panel-off .ad-strip-panel{display:flex}
 /* 帯（再展開ボタン）：レイアウト内・幅26px・縦書きラベル付き */
-.ad-strip{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;width:26px;flex:none;padding:10px 0;background:var(--panel);border:0;border-right:1px solid var(--line);font-size:14px;font-weight:800;color:#5533d6;cursor:pointer}
+.ad-strip{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;width:26px;flex:none;padding:10px 0;background:var(--panel);border:0;border-right:1px solid var(--line);font-size:14px;font-weight:800;color:var(--acc-on-soft);cursor:pointer}
 .ad-strip span{writing-mode:vertical-rl;font-size:10px;letter-spacing:.2em;color:var(--mut)}
 .ad-strip-panel{border-right:0;border-left:1px solid var(--line)}
-html[data-theme="dark"] .ad-strip{color:#cfc4ff}
+html[data-theme="dark"] .ad-strip{color:var(--acc-on-soft)}
 /* 全画面モードでは帯も隠すボタンも出さない（既存の全画面仕様を優先） */
 body.fs-mode .ad-strip,body.fs-mode .ad-hide-btn,body.fs-mode .ad-panel-bar{display:none!important}
 /* タッチ主体の端末では帯と隠すボタンを指で押しやすい寸法に広げる（誤タッチ防止） */
@@ -991,7 +994,7 @@ body.fs-mode .ad-strip,body.fs-mode .ad-hide-btn,body.fs-mode .ad-panel-bar{disp
 /* 1320px以下はステータスバー自体が横スクロール設計のため、チップ列の占有は
    約2個分までに抑え、残りはチップ列内部の横スクロールで届かせる */
 @media(max-width:1320px){.statusbar .board-labels{max-width:300px}}
-.statusbar .board-chip.active{background:#e4deff;color:#5533d6;border-color:#6c4cf1}
+.statusbar .board-chip.active{background:var(--acc-soft);color:var(--acc-on-soft);border-color:var(--acc)}
 .statusbar .board-chip.pinned{border-color:#f59e0b}
 .statusbar .board-chip .board-pin{width:24px;height:24px;min-width:24px;min-height:24px;margin-left:2px}
 html[data-theme="dark"] .statusbar .board-chip{background:#26262e;color:#d9d4f2;border-color:#4a4368}
@@ -1049,6 +1052,68 @@ body.is-phone .doctab-x{min-height:32px;min-width:36px}
 body.is-phone .doc-nav button{min-height:32px;min-width:36px;padding:1px 7px}
 </style>
 <script>try{var _tm0=localStorage.getItem("vectorKobo.theme")||"system";var _dk0=_tm0==="dark"||(_tm0==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=_dk0?"dark":"light";document.documentElement.dataset.themeMode=_tm0;}catch(e){document.documentElement.dataset.theme="light";}</script>
+<script>/* 5.31: アクセントカラー（プリセット／カスタム）を描画前に適用する。テーマの先行適用と同じ考え方で、--acc 系トークンを html のインラインスタイルへ入れ、data-theme の変化にも追随する */
+(function(){
+var PRESETS={
+purple:{name:"パープル（標準）",light:{acc:"#6c4cf1",solid:"#6c4cf1",onSolid:"#ffffff",acc2:"#008075",soft:"#e4deff",soft2:"#f1efff",border:"#b7a6f9",border2:"#d6ccff",onSoft:"#5533d6"},dark:{acc:"#8a7cf5",solid:"#6c4cf1",onSolid:"#ffffff",acc2:"#2fbfad",soft:"#2e2653",soft2:"#2a2440",border:"#57489e",border2:"#57489e",onSoft:"#cfc4ff",deep:"#241d47"}},
+blue:{name:"ブルー",light:{acc:"#2563eb",solid:"#2563eb",onSolid:"#ffffff",acc2:"#0ea5e9",soft:"#dbeafe",soft2:"#eff6ff",border:"#93c5fd",border2:"#bfdbfe",onSoft:"#1d4ed8"},dark:{acc:"#93c5fd",solid:"#2563eb",onSolid:"#ffffff",acc2:"#38bdf8",soft:"#1e3a5f",soft2:"#182a45",border:"#2f5b8f",border2:"#2f5b8f",onSoft:"#bfdbfe",deep:"#17304d"}},
+teal:{name:"ティール",light:{acc:"#0f766e",solid:"#0f766e",onSolid:"#ffffff",acc2:"#b45309",soft:"#dbeae9",soft2:"#eef5f5",border:"#7bb4af",border2:"#b2d3d1",onSoft:"#0a524c"},dark:{acc:"#5eead4",solid:"#0f766e",onSolid:"#ffffff",acc2:"#e7c46b",soft:"#305d5a",soft2:"#274142",border:"#449a8e",border2:"#3a7b74",onSoft:"#99f6e4",deep:"#0d2b27"}},
+contrast:{name:"ハイコントラスト",light:{acc:"#0033cc",solid:"#0033cc",onSolid:"#ffffff",acc2:"#00695c",soft:"#d9e4ff",soft2:"#edf2ff",border:"#7a9be0",border2:"#b9ccf5",onSoft:"#002fa7"},dark:{acc:"#ffd700",solid:"#ffd700",onSolid:"#000000",acc2:"#00e5c7",soft:"#3a3200",soft2:"#2c2600",border:"#ffd700",border2:"#8a7600",onSoft:"#ffd700",deep:"#292200"}}
+};
+function _rgb(h){h=h.replace("#","");return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function _hx(c){return "#"+c.map(function(v){v=Math.round(Math.max(0,Math.min(255,v)));return ("0"+v.toString(16)).slice(-2);}).join("");}
+function _lum(rgb){function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(rgb[0])+0.7152*f(rgb[1])+0.0722*f(rgb[2]);}
+function _cr(a,b){var x=_lum(_rgb(a)),y=_lum(_rgb(b));return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function _mix(a,b,t){var x=_rgb(a),y=_rgb(b);return _hx([x[0]+(y[0]-x[0])*t,x[1]+(y[1]-x[1])*t,x[2]+(y[2]-x[2])*t]);}
+function _hsl(h){var c=_rgb(h),r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,hh=0,s=0;if(mx!==mn){var d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);if(mx===r)hh=(g-b)/d+(g<b?6:0);else if(mx===g)hh=(b-r)/d+2;else hh=(r-g)/d+4;hh*=60;}return [hh,s,l];}
+function _fromHsl(h,s,l){h=(((h%360)+360)%360)/360;var r,g,b;if(s===0){r=g=b=l;}else{var q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;var f=function(t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};r=f(h+1/3);g=f(h);b=f(h-1/3);}return _hx([r*255,g*255,b*255]);}
+function _darkenTo(hexv,bg,target){var hsl=_hsl(hexv),l=hsl[2],cur=hexv;while(_cr(cur,bg)<target&&l>0.05){l-=0.02;cur=_fromHsl(hsl[0],hsl[1],l);}return cur;}
+function _lightenTo(hexv,bg,target){var hsl=_hsl(hexv),l=hsl[2],cur=hexv;while(_cr(cur,bg)<target&&l<0.95){l+=0.02;cur=_fromHsl(hsl[0],hsl[1],l);}return cur;}
+var PANEL_D="#1d2126",WHITE="#ffffff";
+function deriveCustom(base,dark){
+  var adjL=_darkenTo(base,WHITE,4.55);
+  var softL=_mix(adjL,WHITE,0.85),soft2L=_mix(adjL,WHITE,0.93),onSoftL=_darkenTo(adjL,softL,4.55);
+  var accD=_lightenTo(base,PANEL_D,4.55);
+  var softD=_mix(accD,PANEL_D,0.70),soft2D=_mix(accD,PANEL_D,0.84),onSoftD=_lightenTo(accD,softD,4.55);
+  var adjusted=(adjL.toLowerCase()!==base.toLowerCase())||(accD.toLowerCase()!==base.toLowerCase());
+  if(!dark)return {tokens:{acc:adjL,solid:adjL,onSolid:"#ffffff",soft:softL,soft2:soft2L,border:_mix(adjL,WHITE,0.45),border2:_mix(adjL,WHITE,0.68),onSoft:onSoftL},adjusted:adjusted};
+  return {tokens:{acc:accD,solid:adjL,onSolid:"#ffffff",soft:softD,soft2:soft2D,border:_mix(accD,PANEL_D,0.40),border2:_mix(accD,PANEL_D,0.55),onSoft:onSoftD,deep:_mix(accD,PANEL_D,0.78)},adjusted:adjusted};
+}
+function accentState(){
+  var id="purple",custom=null;
+  try{
+    var v=localStorage.getItem("vectorKobo.colorPreset");
+    if(v&&(PRESETS[v]||v==="custom"))id=v;
+    var j=JSON.parse(localStorage.getItem("vectorKobo.colorCustom")||"null");
+    if(j&&/^#[0-9a-fA-F]{6}$/.test(j.acc||""))custom=j.acc;
+  }catch(e){}
+  return {id:id,custom:custom};
+}
+function applyAccent(){
+  var dark=document.documentElement.dataset.theme==="dark";
+  var st=accentState(),t=null,adjusted=false;
+  if(st.id==="custom"&&st.custom){var d=deriveCustom(st.custom,dark);t=d.tokens;adjusted=d.adjusted;}
+  else{var p=PRESETS[st.id]||PRESETS.purple;t=dark?p.dark:p.light;}
+  var s=document.documentElement.style;
+  s.setProperty("--acc",t.acc);s.setProperty("--sel",t.acc);
+  s.setProperty("--acc-solid",t.solid);s.setProperty("--acc-on-solid",t.onSolid);
+  if(t.acc2)s.setProperty("--acc2",t.acc2);else s.removeProperty("--acc2");
+  s.setProperty("--acc-soft",t.soft);s.setProperty("--acc-soft2",t.soft2);
+  s.setProperty("--acc-border",t.border);s.setProperty("--acc-border2",t.border2||t.border);
+  s.setProperty("--acc-on-soft",t.onSoft);
+  if(t.deep)s.setProperty("--acc-deep",t.deep);else s.removeProperty("--acc-deep");
+  document.documentElement.dataset.colorPreset=st.id;
+  window.__accentAdjusted=adjusted;
+}
+window.__accentPresets=PRESETS;
+window.__applyAccent=applyAccent;
+try{applyAccent();}catch(e){}
+try{
+  new MutationObserver(function(){try{applyAccent();}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  if(window.matchMedia){var mq=window.matchMedia("(prefers-color-scheme: dark)");var onmq=function(){try{applyAccent();}catch(e){}};if(mq.addEventListener)mq.addEventListener("change",onmq);else if(mq.addListener)mq.addListener(onmq);}
+}catch(e){}
+})();
+</script>
 <style id="team3-css">
 /* ===== T3 (第3班 UI/操作性) ===== */
 /* ローランド特色チップ下の名称一覧（タッチでも名前で判別できるように） */
@@ -1113,6 +1178,14 @@ body.is-tablet #adToolsHide{min-height:44px}
 /* ===== 5.30: メニュー・ダイアログ等の浮き要素の外縁をアクセント色で囲い、背後の画面との境界を見分けやすくする（色は --acc＝ユーザーの色設定に連動） ===== */
 .dropdown,.search-results,.zoom-menu,#ctxMenu,#toolFlyout{border:2px solid var(--acc)}
 dialog{border:2px solid var(--acc)}
+</style>
+<style id="fix-531-css">
+/* ===== 5.31: アクセントカラー設定（見た目タブ）。スウォッチの選択状態はチェック印＋二重枠で示す（色だけに頼らない） ===== */
+.acc-swrow{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.acc-sw{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px 6px 8px;font-weight:600;cursor:pointer;min-height:36px}
+.acc-sw .acc-dot{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.18)}
+.acc-sw.active{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.acc-sw .acc-check{color:var(--acc);font-weight:800;min-width:12px;text-align:center}
 </style>
 </head>
 <body>
@@ -1399,6 +1472,22 @@ dialog{border:2px solid var(--acc)}
       <div class="tabpage active" id="tab-props">
         <div class="tab-toc" id="propsToc" aria-label="このタブの目次"></div>
         <div class="help" id="toolHelp"><b>選択ツール</b>：クリックで選択、ドラッグで移動。角の四角で拡大縮小、上部の丸で回転できます。</div>
+        <div id="accSection">
+        <h3>アクセントカラー（画面の色）</h3>
+        <p class="small" style="color:var(--mut);line-height:1.7;margin:4px 0" title="テーマ（白／黒）とは別に選べる、画面の枠組みの色です。選んだ色はこの端末に保存されます。">ボタン・枠線・選択中の表示など、画面の枠組みに使う色です。描いた図形の色は変わりません。</p>
+        <div class="acc-swrow" role="group" aria-label="アクセントカラーのプリセット">
+          <button type="button" class="acc-sw" data-acc-preset="purple" onclick="setAccentPreset('purple')"><span class="acc-dot" style="background:#6c4cf1"></span>パープル（標準）<span class="acc-check" data-acc-check="purple"></span></button>
+          <button type="button" class="acc-sw" data-acc-preset="blue" onclick="setAccentPreset('blue')"><span class="acc-dot" style="background:#2563eb"></span>ブルー<span class="acc-check" data-acc-check="blue"></span></button>
+          <button type="button" class="acc-sw" data-acc-preset="teal" onclick="setAccentPreset('teal')"><span class="acc-dot" style="background:#0f766e"></span>ティール<span class="acc-check" data-acc-check="teal"></span></button>
+          <button type="button" class="acc-sw" data-acc-preset="contrast" onclick="setAccentPreset('contrast')"><span class="acc-dot" style="background:#0033cc"></span>ハイコントラスト<span class="acc-check" data-acc-check="contrast"></span></button>
+        </div>
+        <div class="row">
+          <label class="small">カスタム <input type="color" id="accCustomColor" value="#6c4cf1" style="width:44px;height:36px" onchange="setAccentCustom(this.value)"></label>
+          <span class="small" id="accCustomHex" style="color:var(--mut)"></span>
+          <button type="button" class="btn" onclick="resetAccent()">既定に戻す</button>
+        </div>
+        <p class="small" id="accAdjNote" style="color:var(--mut);margin:4px 0" hidden>読みやすさのため、選んだ色の濃さを自動で調整して表示しています。</p>
+        </div>
         <!-- IMP-29: 変形欄は描画直後に最も使うため、パネル最上部に固定表示する -->
         <h3>位置と大きさ・変形</h3>
         <div class="grid2">
@@ -13771,9 +13860,14 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.30"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.31"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.31":[
+    "「見た目」タブに「アクセントカラー」の設定を追加しました。パープル（標準）・ブルー・ティール・ハイコントラストの4つのプリセットと、カスタム色から選べます",
+    "アクセントカラーは、ボタン・枠線・選択中の表示など画面の枠組みの色に反映されます（描いた図形の色は変わりません）。選んだ色は端末に保存され、テーマ（白／黒）にも連動します",
+    "黒（ダーク）テーマで、主要ボタンの白文字が読みやすくなるよう色味を微調整しました"
+  ],
   "5.30":[
     "「ファイル」メニューからも「刺繍データ」と「図案・型紙・機械データ」を開けるようにしました",
     "刺繍の編集を拡張しました。図形ごとに密度・縫い角度・下縫い・引きつれ補正を変えられるほか、糸（色ブロック）の縫い順の並べ替え、ブロックごとの糸切り指定、プレビューでのブロックのハイライト表示ができるようになりました",
@@ -15448,6 +15542,13 @@ function effectiveTheme(){return themeMode==="system"?((_themeMQ&&_themeMQ.match
 function applyTheme(){const t=effectiveTheme();document.documentElement.dataset.theme=t;document.documentElement.dataset.themeMode=themeMode;document.documentElement.style.colorScheme=t;document.querySelectorAll("[data-theme-check]").forEach(s=>{s.textContent=s.dataset.themeCheck===themeMode?"✓":"";});}
 function setTheme(m){themeMode=m;try{localStorage.setItem("vectorKobo.theme",m);}catch(e){}applyTheme();toast(m==="light"?"テーマを「白（ライト）」にしました":m==="dark"?"テーマを「黒（ダーク）」にしました":"テーマを「システム（端末に合わせる）」にしました");}
 if(_themeMQ){const _onThemeMQ=()=>{if(themeMode==="system")applyTheme();};if(_themeMQ.addEventListener)_themeMQ.addEventListener("change",_onThemeMQ);else if(_themeMQ.addListener)_themeMQ.addListener(_onThemeMQ);}
+/* ============ ACCENT COLOR（アクセントカラー） 5.31 ============ */
+function accentPresetId(){try{const v=localStorage.getItem("vectorKobo.colorPreset");if(v&&((window.__accentPresets&&window.__accentPresets[v])||v==="custom"))return v;}catch(e){}return "purple";}
+function accentCustomHex(){try{const j=JSON.parse(localStorage.getItem("vectorKobo.colorCustom")||"null");if(j&&/^#[0-9a-fA-F]{6}$/.test(j.acc||""))return j.acc;}catch(e){}return "#6c4cf1";}
+function syncAccentUI(){const id=accentPresetId();document.querySelectorAll("[data-acc-check]").forEach(s=>{s.textContent=s.dataset.accCheck===id?"✓":"";});document.querySelectorAll("[data-acc-preset]").forEach(b=>{const on=b.dataset.accPreset===id;b.classList.toggle("active",on);b.setAttribute("aria-pressed",on?"true":"false");});const ci=$("accCustomColor");if(ci)ci.value=accentCustomHex();const hx=$("accCustomHex");if(hx)hx.textContent=id==="custom"?accentCustomHex():"";const nt=$("accAdjNote");if(nt)nt.hidden=!(id==="custom"&&window.__accentAdjusted);}
+function setAccentPreset(id){try{localStorage.setItem("vectorKobo.colorPreset",id);}catch(e){}if(window.__applyAccent)window.__applyAccent();syncAccentUI();const P=window.__accentPresets||{};toast("アクセントカラーを「"+((P[id]&&P[id].name)||id)+"」にしました");}
+function setAccentCustom(hex){try{localStorage.setItem("vectorKobo.colorCustom",JSON.stringify({acc:hex}));localStorage.setItem("vectorKobo.colorPreset","custom");}catch(e){}if(window.__applyAccent)window.__applyAccent();syncAccentUI();toast("アクセントカラーをカスタム色にしました");}
+function resetAccent(){try{localStorage.removeItem("vectorKobo.colorPreset");localStorage.removeItem("vectorKobo.colorCustom");}catch(e){}if(window.__applyAccent)window.__applyAccent();syncAccentUI();toast("アクセントカラーを既定（パープル）に戻しました");}
 
 /* ============ ZOOM ============ */
 /* ============ ZOOM（単一の変換 state.zoom/state.pan を全入力で共有） ============ */
@@ -20012,7 +20113,7 @@ function applyLevel(lv){document.body.classList.toggle("level-beginner",lv==="be
 const SEARCH_ACTIONS=[];
 function buildSearchActions(){SEARCH_ACTIONS.length=0;
   Object.keys(TOOLNAMES).forEach(t=>{SEARCH_ACTIONS.push({label:TOOLNAMES[t]+"ツール",sub:(TOOLHELP[t]||"").replace(/<[^>]+>/g,"").slice(0,64),run:()=>setTool(t)});});
-  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["ローランド（VersaWorks）用 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["ローランド（VersaWorks）用 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["DXFで書き出し（レーザー・カッティング用）",()=>exportDXF()],["DXFを開く",()=>$("importDxf").click()],["TIFFで書き出し",()=>exportFile("tiff")],["SVGZ（圧縮SVG）で書き出し",()=>exportSVGZ()],["一括書き出し",()=>openBatchExport()],["履歴パネルを開く",()=>openTab("history")],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["WebPで書き出し",()=>runExport("webp")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス確認",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["追加コンテンツ",()=>openAddonManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["パッチノート（更新履歴）",()=>openPatchNotes()],["使い方・ショートカット",()=>$("helpDlg").showModal()],["描画設定",()=>openRenderSettings()],["アプリロック設定",()=>openLockSettings()],["3Dプレビュー（押し出し）",()=>openExtrudePreview()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
+  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["ローランド（VersaWorks）用 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["ローランド（VersaWorks）用 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["DXFで書き出し（レーザー・カッティング用）",()=>exportDXF()],["DXFを開く",()=>$("importDxf").click()],["TIFFで書き出し",()=>exportFile("tiff")],["SVGZ（圧縮SVG）で書き出し",()=>exportSVGZ()],["一括書き出し",()=>openBatchExport()],["履歴パネルを開く",()=>openTab("history")],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["WebPで書き出し",()=>runExport("webp")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス確認",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["追加コンテンツ",()=>openAddonManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["パッチノート（更新履歴）",()=>openPatchNotes()],["アクセントカラー設定",()=>{openTab("props");setTimeout(()=>{const e=document.getElementById("accSection");if(e)e.scrollIntoView({block:"start"});},80);}],["使い方・ショートカット",()=>$("helpDlg").showModal()],["描画設定",()=>openRenderSettings()],["アプリロック設定",()=>openLockSettings()],["3Dプレビュー（押し出し）",()=>openExtrudePreview()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
 function initSearch(){const inp=$("toolSearch"),box=$("searchResults");if(!inp||!box)return;
   const render=q=>{const list=SEARCH_ACTIONS.filter(a=>!q||a.label.includes(q)||(a.sub||"").includes(q)).slice(0,9);
     box.innerHTML=list.length?list.map((a,i)=>`<button data-i="${i}"><b>${esc(a.label)}</b><span>${esc(a.sub||"")}</span></button>`).join(""):"<div class='sr-empty'>見つかりませんでした</div>";
@@ -20069,7 +20170,7 @@ document.addEventListener("focusin",e=>{const t=e.target;if(!t||!t.matches)retur
 document.addEventListener("keydown",e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==="Enter"){const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName)&&a.type!=="checkbox"&&a.type!=="color")a.blur();}});
 
 /* ============ INIT ============ */
-applyTheme();applyRelaxed();
+applyTheme();applyRelaxed();syncAccentUI();
 window.addEventListener("error",()=>{try{saveDraft();}catch(e){}}); // 異常時も編集状態を緊急保存する
 window.addEventListener("unhandledrejection",e=>{try{console.warn("unhandledrejection",e&&e.reason);}catch(x){}const _now=Date.now();if(_now-(window._rejNotedAt||0)>60000){window._rejNotedAt=_now;try{toast("一部の処理が完了しませんでした。操作をやり直しても直らない場合は、「プロジェクト保存」でファイルを残してください");}catch(x){}}});
 window.addEventListener("beforeunload",e=>{if(window._saveFailNoted){e.preventDefault();e.returnValue="";}}); /* Team5 S-13: 自動保存が失敗している状態でタブを閉じようとしたら警告する */
@@ -23172,7 +23273,7 @@ function embRenderThreads(d) {
     const trimMode = (_emb.blockTrims || {})[orig] || "auto";
     const sel = v => trimMode === v ? " selected" : "";
     const hl = _emb.hlBlock === i;
-    rows.push(`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0;${hl ? "background:rgba(108,76,241,.13);border-radius:6px" : ""}"><button type="button" class="btn" style="padding:2px 8px;${hl ? "outline:2px solid var(--acc);font-weight:700" : ""}" onclick="embBlockSelect(${i})" title="クリックでプレビューにハイライト表示します"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${hexOf(rgb)};vertical-align:-1px"></span> ${i + 1}. ${hexOf(rgb)} → ブラザー糸 #${bNo} ／ ジャノメ糸 #${jNo}${st}</button><label>糸切り <select onchange="embBlockSetTrim(${i}, this.value)" aria-label="ブロック${i + 1}の糸切り"><option value="auto"${sel("auto")}>自動</option><option value="on"${sel("on")}>あり</option><option value="off"${sel("off")}>なし</option></select></label><button type="button" class="btn" style="padding:2px 7px" onclick="embBlockMove(${i}, -1)"${i === 0 ? " disabled" : ""} aria-label="ブロック${i + 1}を上へ（先に縫う）">↑</button><button type="button" class="btn" style="padding:2px 7px" onclick="embBlockMove(${i}, 1)"${i >= d.blockColors.length - 1 ? " disabled" : ""} aria-label="ブロック${i + 1}を下へ（後に縫う）">↓</button></div>`);
+    rows.push(`<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0;${hl ? "background:color-mix(in srgb, var(--acc) 13%, transparent);border-radius:6px" : ""}"><button type="button" class="btn" style="padding:2px 8px;${hl ? "outline:2px solid var(--acc);font-weight:700" : ""}" onclick="embBlockSelect(${i})" title="クリックでプレビューにハイライト表示します"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${hexOf(rgb)};vertical-align:-1px"></span> ${i + 1}. ${hexOf(rgb)} → ブラザー糸 #${bNo} ／ ジャノメ糸 #${jNo}${st}</button><label>糸切り <select onchange="embBlockSetTrim(${i}, this.value)" aria-label="ブロック${i + 1}の糸切り"><option value="auto"${sel("auto")}>自動</option><option value="on"${sel("on")}>あり</option><option value="off"${sel("off")}>なし</option></select></label><button type="button" class="btn" style="padding:2px 7px" onclick="embBlockMove(${i}, -1)"${i === 0 ? " disabled" : ""} aria-label="ブロック${i + 1}を上へ（先に縫う）">↑</button><button type="button" class="btn" style="padding:2px 7px" onclick="embBlockMove(${i}, 1)"${i >= d.blockColors.length - 1 ? " disabled" : ""} aria-label="ブロック${i + 1}を下へ（後に縫う）">↓</button></div>`);
   });
   let tail = "";
   if (d.blockColors.length > maxShow) tail = `<div>ほか ${d.blockColors.length - maxShow} ブロック（表示・編集は先頭 ${maxShow} 件まで）</div>`;
