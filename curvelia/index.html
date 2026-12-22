@@ -1222,10 +1222,13 @@ dialog{border:2px solid var(--acc)}
       <button onclick="runExport('svgz')" title="SVGの圧縮形式">SVGZ（圧縮SVG）で書き出し</button>
       <button onclick="runExport('embroidery')" title="刺繍ミシン用データに変換します（追加コンテンツ）">刺繍データ…</button>
       <button onclick="runExport('nearfield')" title="クロスステッチ図案・型紙・機械データ（追加コンテンツ）">図案・型紙・機械データ…</button>
+      <button onclick="runExport('video')" title="アートボードをコマとして、GIF／APNG／WebM／MP4 の動画に書き出します（音声は入りません）">動画で書き出し…</button>
       <button onclick="runExport('batch')" title="複数の形式をまとめて書き出します">一括書き出し…</button>
       <button onclick="document.getElementById('importPdfAi').click()">PDF / AI を開く</button>
       <button onclick="document.getElementById('importEps').click()">EPSを開く（簡易対応）</button>
       <button onclick="document.getElementById('importDxf').click()" title="CADの線画として取り込みます">DXFを開く</button>
+      <button onclick="document.getElementById('importVideo').click()" title="動画ファイル（MP4／WebM／MOV）からフレーム画像を取り込みます（音声は取り込みません）">動画を開く（フレーム取り込み）</button>
+      <button onclick="document.getElementById('importAnimGif').click()" title="アニメーションGIFをフレームごとに分解してボード化します">アニメーションGIFをフレーム分解</button>
           </div></div>
     <div class="menu"><button data-menu="edit">編集</button><div class="dropdown" id="dd-edit">
       <button onclick="undo()">元に戻す <kbd>Ctrl+Z</kbd></button>
@@ -1756,7 +1759,7 @@ dialog{border:2px solid var(--acc)}
           <button onclick="runExport('svg')" title="ベクター形式：Web・再編集・レーザー等に">SVG</button><button onclick="runExport('png')" title="透過つき画像">PNG</button><button onclick="runExport('jpg')" title="写真・Web用画像（透過なし）">JPG</button><button onclick="runExport('webp')" title="軽いWeb用画像">WebP</button>
           <button onclick="runExport('pdf')" title="印刷入稿・配布用">PDF</button><button onclick="runExport('ai')" title="PDF互換の.ai形式（他ソフトへの受け渡し用）">AI（.ai）</button><button onclick="runExport('eps')" title="印刷・旧環境との互換用">EPS</button>
           <button onclick="runExport('dxf')" title="レーザー・CAD用">DXF</button><button onclick="runExport('tiff')" title="印刷・高画質画像">TIFF</button><button onclick="runExport('svgz')" title="SVGの圧縮形式">SVGZ</button>
-          <button onclick="runExport('laser')" title="レーザー加工用（輪郭をカット線で出力）">レーザー用SVG</button><button onclick="runExport('embroidery')" title="刺繍ミシン用データ">刺繍データ…</button><button onclick="runExport('project')" title="再編集用の保存形式">プロジェクト保存</button><button onclick="runExport('svgcode')" title="SVGのコードをコピーします">SVGコードをコピー</button>
+          <button onclick="runExport('laser')" title="レーザー加工用（輪郭をカット線で出力）">レーザー用SVG</button><button onclick="runExport('embroidery')" title="刺繍ミシン用データ">刺繍データ…</button><button onclick="runExport('video')" title="アートボードをコマにした動画（GIF／APNG／WebM／MP4）">動画…</button><button onclick="runExport('project')" title="再編集用の保存形式">プロジェクト保存</button><button onclick="runExport('svgcode')" title="SVGのコードをコピーします">SVGコードをコピー</button>
           <button onclick="runExport('batch')" title="複数の形式をまとめて書き出します">一括書き出し…</button>
         </div>
         <p class="perf-note export-lock-note" hidden style="color:#b45309;font-weight:700">🔒 書き出しはライセンス登録後に使えます。</p>
@@ -1825,7 +1828,7 @@ dialog{border:2px solid var(--acc)}
           <button onclick="runExport('dxf')" title="レーザー・CAD用">DXF（レーザー・カッティング用）</button>
           <button onclick="runExport('svg')" title="ベクター形式：Web・再編集・レーザー等に">SVG</button>
           <button onclick="runExport('png')" title="透過つき画像">PNG</button>
-          <button onclick="runExport('laser')" title="レーザー加工用（輪郭をカット線で出力）">レーザー用SVG</button><button onclick="runExport('embroidery')" title="刺繍ミシン用データ">刺繍データ…</button>
+          <button onclick="runExport('laser')" title="レーザー加工用（輪郭をカット線で出力）">レーザー用SVG</button><button onclick="runExport('embroidery')" title="刺繍ミシン用データ">刺繍データ…</button><button onclick="runExport('video')" title="アートボードをコマにした動画（GIF／APNG／WebM／MP4）">動画…</button>
         </div>
         <p class="perf-note export-lock-note" hidden style="color:#b45309;font-weight:700">🔒 書き出しはライセンス登録後に使えます。</p>
       </div>
@@ -1885,6 +1888,8 @@ dialog{border:2px solid var(--acc)}
           <button onclick="document.getElementById('importPdfAi').click()">PDF / AI を開く</button>
           <button onclick="document.getElementById('importEps').click()">EPSを開く（簡易）</button>
           <button onclick="document.getElementById('importDxf').click()" title="CADの線画として取り込みます">DXFを開く</button>
+          <button onclick="document.getElementById('importVideo').click()" title="動画ファイル（MP4／WebM／MOV）からフレーム画像を取り込みます（音声は取り込みません）">動画を開く（フレーム取り込み）</button>
+          <button onclick="document.getElementById('importAnimGif').click()" title="アニメーションGIFをフレームごとに分解してボード化します">アニメーションGIFをフレーム分解</button>
           <button onclick="document.getElementById('importSvgEdit').click()" title="ベクターを編集できる形で取り込みます">SVGを開く（編集可能）</button>
           <button onclick="document.getElementById('importImg').click()" title="PNG／JPG／WebP／GIF／BMPを配置します">画像を配置</button>
           <button onclick="document.getElementById('importPsd').click()" title="合成画像として取り込みます（レイヤー分離はできません）">PSDを開く（合成画像）</button>
@@ -1944,6 +1949,8 @@ dialog{border:2px solid var(--acc)}
 <input type="file" id="importEps" accept=".eps,application/postscript" hidden>
 <input type="file" id="importDxf" accept=".dxf" hidden>
 <input type="file" id="importImg" accept="image/*" hidden>
+<input type="file" id="importVideo" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden>
+<input type="file" id="importAnimGif" accept=".gif,image/gif" hidden>
 <input type="file" id="importPsd" accept=".psd,image/vnd.adobe.photoshop" hidden>
 <input type="file" id="importPdfResave" accept=".pdf,application/pdf" hidden>
 <input type="file" id="fontFile" accept=".ttf,.otf,.woff" hidden>
@@ -13860,9 +13867,14 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.31"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.32"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.32":[
+    "動画の読み込みに対応しました。「ファイル」メニューの「動画を開く（フレーム取り込み）」から、再生中のフレームを画像として配置したり、フレーム列をボードとして取り込んだりできます（音声は取り込まれません）",
+    "アニメーションGIFをフレームごとに分解して、ボードとして取り込む機能を追加しました",
+    "動画の書き出しに対応しました。アートボードをコマとして、GIF／APNG／WebM／MP4 で書き出せます（「ファイル」メニューの「動画で書き出し」、または「書き出し」タブの「動画…」）。1コマの長さ・ループ回数・サイズ・背景が選べます"
+  ],
   "5.31":[
     "「見た目」タブに「アクセントカラー」の設定を追加しました。パープル（標準）・ブルー・ティール・ハイコントラストの4つのプリセットと、カスタム色から選べます",
     "アクセントカラーは、ボタン・枠線・選択中の表示など画面の枠組みの色に反映されます（描いた図形の色は変わりません）。選んだ色は端末に保存され、テーマ（白／黒）にも連動します",
@@ -24792,6 +24804,1225 @@ window.nearSetScope = nearSetScope; window.nearRefresh = nearRefresh; window.nea
     toc.appendChild(b);
   });
 }catch(e){}})();
+</script>
+<script>
+/* 5.32: MP4 (ISO-BMFF) muxer for WebCodecs VideoEncoder output.
+ * Origin: MotionWorks (same author's own code base) minimal muxer, reused here
+ * for video-only export (audio is always null in CURVELIA).
+ * VideoEncoder output. Single video track, all samples in one
+ * mdat chunk, moov after mdat. Supports avc1 (avcC from the
+ * encoder's decoderConfig.description) and vp09 (vpcC built from
+ * the codec string). Creation/modification times are fixed at 0
+ * so identical encodes stay byte-identical in structure.
+ * chunks: [{data: Uint8Array, timestampUs: number, key: boolean}]
+ * in DECODE order (the order VideoEncoder emits them).
+ */
+'use strict';
+var CVMP4Mux = {};
+
+CVMP4Mux._cat = function (parts) {
+  var total = 0;
+  parts.forEach(function (p) { total += p.length; });
+  var out = new Uint8Array(total);
+  var off = 0;
+  parts.forEach(function (p) { out.set(p, off); off += p.length; });
+  return out;
+};
+CVMP4Mux._box = function (type, payload) {
+  var out = new Uint8Array(8 + payload.length);
+  new DataView(out.buffer).setUint32(0, out.length);
+  for (var i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(payload, 8);
+  return out;
+};
+CVMP4Mux._full = function (type, version, flags, payload) {
+  var head = new Uint8Array(4);
+  head[0] = version;
+  head[1] = (flags >> 16) & 0xff; head[2] = (flags >> 8) & 0xff; head[3] = flags & 0xff;
+  return CVMP4Mux._box(type, CVMP4Mux._cat([head, payload]));
+};
+CVMP4Mux._u16 = function (v) {
+  var b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v); return b;
+};
+CVMP4Mux._u32 = function (v) {
+  var b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0); return b;
+};
+CVMP4Mux._u64 = function (v) {
+  var b = new Uint8Array(8);
+  var dv = new DataView(b.buffer);
+  dv.setUint32(0, Math.floor(v / 4294967296));
+  dv.setUint32(4, v >>> 0);
+  return b;
+};
+CVMP4Mux._fixed32 = function (v) { return CVMP4Mux._u32(Math.round(v * 65536)); };
+CVMP4Mux._str = function (s) {
+  var b = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 0xff;
+  return b;
+};
+CVMP4Mux._zeros = function (n) { return new Uint8Array(n); };
+CVMP4Mux._matrix = function () {
+  /* identity matrix: 0x00010000,0,0, 0,0x00010000,0, 0,0,0x40000000 */
+  var m = new Uint8Array(36);
+  var dv = new DataView(m.buffer);
+  dv.setUint32(0, 0x00010000); dv.setUint32(12, 0x00010000); dv.setUint32(32, 0x40000000);
+  return m;
+};
+
+CVMP4Mux._avcC = function (description) {
+  return CVMP4Mux._box('avcC', description);
+};
+CVMP4Mux._vpcC = function (codecStr) {
+  /* vpcC v1: profile, level, bitDepth(4)+chroma(3)+range(1),
+   * primaries, transfer, matrix, initDataSize=0 */
+  var parts = String(codecStr).split('.');
+  var profile = parseInt(parts[1], 10) || 0;
+  var level = parseInt(parts[2], 10) || 10;
+  var payload = new Uint8Array(12);
+  payload[0] = 1; /* version */
+  payload[4] = profile;
+  payload[5] = level;
+  payload[6] = (8 << 4) | (1 << 1) | 0; /* 8-bit, 4:2:0, limited */
+  payload[7] = 1; payload[8] = 13; payload[9] = 6;
+  return CVMP4Mux._box('vpcC', payload);
+};
+CVMP4Mux._stsd = function (opts, sampleDurUnits) {
+  var entry = [];
+  entry.push(CVMP4Mux._zeros(6));
+  entry.push(CVMP4Mux._u16(1));            /* data_reference_index */
+  entry.push(CVMP4Mux._zeros(16));         /* pre_defined + reserved */
+  entry.push(CVMP4Mux._u16(opts.width));
+  entry.push(CVMP4Mux._u16(opts.height));
+  entry.push(CVMP4Mux._u32(0x00480000));   /* horizresolution 72dpi */
+  entry.push(CVMP4Mux._u32(0x00480000));   /* vertresolution */
+  entry.push(CVMP4Mux._u32(0));            /* reserved */
+  entry.push(CVMP4Mux._u16(1));            /* frame_count */
+  entry.push(CVMP4Mux._zeros(32));         /* compressorname */
+  entry.push(CVMP4Mux._u16(0x0018));       /* depth */
+  entry.push(CVMP4Mux._u16(0xffff));       /* pre_defined */
+  if (opts.codecKind === 'avc') entry.push(CVMP4Mux._avcC(opts.description));
+  else entry.push(CVMP4Mux._vpcC(opts.codec));
+  var entryBox = CVMP4Mux._box(opts.codecKind === 'avc' ? 'avc1' : 'vp09',
+                                 CVMP4Mux._cat(entry));
+  return CVMP4Mux._full('stsd', 0, 0, CVMP4Mux._cat([CVMP4Mux._u32(1), entryBox]));
+};
+/* ---- stage D: audio track (mp4a + esds) ---- */
+CVMP4Mux._desc = function (tag, payload) {
+  var groups = [];
+  var v = payload.length;
+  do { groups.unshift(v & 0x7f); v >>= 7; } while (v > 0);
+  for (var i = 0; i + 1 < groups.length; i++) groups[i] |= 0x80;
+  var head = new Uint8Array(1 + groups.length);
+  head[0] = tag;
+  head.set(groups, 1);
+  return CVMP4Mux._cat([head, payload]);
+};
+CVMP4Mux._esds = function (A) {
+  var M = CVMP4Mux;
+  var dsi = M._desc(0x05, A.description); /* DecSpecificInfo */
+  var dcc = M._desc(0x04, M._cat([
+    new Uint8Array([0x40]),       /* objectTypeIndication: AAC */
+    new Uint8Array([0x15]),       /* streamType 5 (audio) << 2 | 1 */
+    M._zeros(3),                  /* bufferSizeDB */
+    M._u32(0), M._u32(0),         /* max / avg bitrate */
+    dsi
+  ]));
+  var sl = M._desc(0x06, new Uint8Array([0x02])); /* SLConfig */
+  var es = M._desc(0x03, M._cat([M._u16(2), new Uint8Array([0]), dcc, sl]));
+  return M._full('esds', 0, 0, es);
+};
+CVMP4Mux._audioStsd = function (A) {
+  var M = CVMP4Mux;
+  var entry = [];
+  entry.push(M._zeros(6));
+  entry.push(M._u16(1));            /* data_reference_index */
+  entry.push(M._zeros(8));          /* reserved */
+  entry.push(M._u16(A.channels));   /* channelcount */
+  entry.push(M._u16(16));           /* samplesize */
+  entry.push(M._u16(0));            /* pre_defined */
+  entry.push(M._u16(0));            /* reserved */
+  entry.push(M._u32((A.sampleRate << 16) >>> 0)); /* samplerate 16.16 */
+  entry.push(M._esds(A));
+  var entryBox = M._box('mp4a', M._cat(entry));
+  return M._full('stsd', 0, 0, M._cat([M._u32(1), entryBox]));
+};
+CVMP4Mux._stts = function (durations) {
+  var runs = [];
+  durations.forEach(function (d) {
+    if (runs.length && runs[runs.length - 1][1] === d) runs[runs.length - 1][0]++;
+    else runs.push([1, d]);
+  });
+  var parts = [CVMP4Mux._u32(runs.length)];
+  runs.forEach(function (r) {
+    parts.push(CVMP4Mux._u32(r[0]));
+    parts.push(CVMP4Mux._u32(r[1]));
+  });
+  return CVMP4Mux._full('stts', 0, 0, CVMP4Mux._cat(parts));
+};
+CVMP4Mux._ctts = function (offsets) {
+  var runs = [];
+  offsets.forEach(function (d) {
+    if (runs.length && runs[runs.length - 1][1] === d) runs[runs.length - 1][0]++;
+    else runs.push([1, d]);
+  });
+  var parts = [CVMP4Mux._u32(runs.length)];
+  runs.forEach(function (r) {
+    parts.push(CVMP4Mux._u32(r[0]));
+    parts.push(CVMP4Mux._u32(r[1]));
+  });
+  return CVMP4Mux._full('ctts', 0, 0, CVMP4Mux._cat(parts));
+};
+
+/* opts: {width, height, fps, codec ('avc1...'|'vp09...'),
+ *        codecKind: 'avc'|'vp9', description: Uint8Array|null,
+ *        chunks: [{data, timestampUs, key}]} (decode order) */
+CVMP4Mux.mux = function (opts) {
+  var M = CVMP4Mux;
+  var chunks = opts.chunks;
+  if (!chunks.length) {
+    var e = new Error('MP4 mux: no encoded chunks');
+    e.code = 'MP4_NO_CHUNKS'; throw e;
+  }
+  var timescale = Math.round(opts.fps * 1000);
+  var toUnits = function (us) { return Math.round(us / 1e6 * timescale); };
+  /* per-sample presentation durations from sorted timestamps */
+  var sortedTs = chunks.map(function (c) { return c.timestampUs; })
+                       .sort(function (a, b) { return a - b; });
+  var frameDurUs = 1e6 / opts.fps;
+  var durOf = function (tsUs) {
+    var i = sortedTs.indexOf(tsUs);
+    if (i >= 0 && i < sortedTs.length - 1) return sortedTs[i + 1] - tsUs;
+    return frameDurUs;
+  };
+  var durations = [], offsets = [], sizes = [], keys = [];
+  var dts = 0, minCtts = Infinity;
+  chunks.forEach(function (c) {
+    var durU = toUnits(durOf(c.timestampUs));
+    durations.push(durU);
+    sizes.push(c.data.length);
+    if (c.key) keys.push(sizes.length); /* 1-based */
+    var ctts = toUnits(c.timestampUs) - dts;
+    offsets.push(ctts);
+    if (ctts < minCtts) minCtts = ctts;
+    dts += durU;
+  });
+  var totalDurUnits = dts;
+  if (minCtts < 0) { /* shift decode timeline so ctts >= 0 */
+    var shift = -minCtts;
+    offsets = offsets.map(function (o) { return o + shift; });
+    /* dts values themselves are implicit (cumulative), the shift is
+     * expressed by starting presentation via the first ctts; the
+     * decode start offset is recorded in an edit list below. */
+    var editShift = shift;
+  }
+  var hasCtts = offsets.some(function (o) { return o !== 0; });
+  var movieDurMs = Math.round(totalDurUnits / timescale * 1000);
+  var videoDurMs = movieDurMs;
+
+  /* stage D audio: per-sample durations (in audio sampleRate
+   * units) from chunk timestamp deltas; the last chunk uses its
+   * durationUs or one AAC frame (1024 samples). */
+  var A = opts.audio || null;
+  var aDurations = [], aSizes = [], aTotalSamples = 0, aDurMs = 0;
+  if (A) {
+    if (!A.chunks || !A.chunks.length) {
+      var ae = new Error('MP4 mux: audio given but no audio chunks');
+      ae.code = 'MP4_NO_CHUNKS'; throw ae;
+    }
+    A.chunks.forEach(function (c, i) {
+      var d;
+      if (i + 1 < A.chunks.length) {
+        d = Math.round((A.chunks[i + 1].timestampUs - c.timestampUs) / 1e6 * A.sampleRate);
+      } else {
+        d = c.durationUs ? Math.round(c.durationUs / 1e6 * A.sampleRate) : 1024;
+      }
+      if (!(d > 0)) d = 1024;
+      aDurations.push(d);
+      aSizes.push(c.data.length);
+      aTotalSamples += d;
+    });
+    aDurMs = Math.round(aTotalSamples / A.sampleRate * 1000);
+    if (aDurMs > movieDurMs) movieDurMs = aDurMs;
+  }
+
+  var ftyp = M._box('ftyp', M._cat([
+    M._str('isom'), M._u32(512),
+    M._str('isom'), M._str('iso2'),
+    M._str(opts.codecKind === 'avc' ? 'avc1' : 'vp09'), M._str('mp41')
+  ]));
+  var mdatParts = chunks.map(function (c) { return c.data; });
+  if (A) A.chunks.forEach(function (c) { mdatParts.push(c.data); });
+  var mdatPayload = M._cat(mdatParts);
+  var mdat = M._box('mdat', mdatPayload);
+  var chunkOffset = ftyp.length + 8; /* single chunk starts in mdat */
+  var audioChunkOffset = chunkOffset + chunks.reduce(function (s, c) {
+    return s + c.data.length;
+  }, 0);
+
+  var mvhd = M._full('mvhd', 0, 0, M._cat([
+    M._u32(0), M._u32(0), M._u32(1000), M._u32(movieDurMs),
+    M._fixed32(1), /* rate */
+    M._u16(0x0100), M._u16(0), /* volume + reserved */
+    M._zeros(8), M._matrix(), M._zeros(24), M._u32(A ? 3 : 2)
+  ]));
+  var tkhd = M._full('tkhd', 0, 7, M._cat([
+    M._u32(0), M._u32(0), M._u32(1), M._u32(0), M._u32(videoDurMs),
+    M._zeros(8), M._u16(0), M._u16(0), M._u16(0), M._u16(0),
+    M._matrix(), M._fixed32(opts.width), M._fixed32(opts.height)
+  ]));
+  var mdhd = M._full('mdhd', 0, 0, M._cat([
+    M._u32(0), M._u32(0), M._u32(timescale), M._u32(totalDurUnits),
+    M._u16(0x55c4), M._u16(0) /* language 'und' */
+  ]));
+  var hdlr = M._full('hdlr', 0, 0, M._cat([
+    M._u32(0), M._str('vide'), M._zeros(12), M._str('VideoHandler\0')
+  ]));
+  var vmhd = M._full('vmhd', 0, 1, M._cat([
+    M._u16(0), M._u16(0), M._u16(0), M._u16(0)
+  ]));
+  var dref = M._full('dref', 0, 0, M._cat([
+    M._u32(1), M._full('url ', 0, 1, new Uint8Array(0))
+  ]));
+  var dinf = M._box('dinf', dref);
+  var stblParts = [M._stsd(opts), M._stts(durations)];
+  if (hasCtts) stblParts.push(M._ctts(offsets));
+  if (keys.length && keys.length < chunks.length) {
+    var stssParts = [M._u32(keys.length)];
+    keys.forEach(function (k) { stssParts.push(M._u32(k)); });
+    stblParts.push(M._full('stss', 0, 0, M._cat(stssParts)));
+  }
+  stblParts.push(M._full('stsc', 0, 0, M._cat([
+    M._u32(1), M._u32(1), M._u32(chunks.length), M._u32(1)
+  ])));
+  var stszParts = [M._u32(0), M._u32(sizes.length)];
+  sizes.forEach(function (s) { stszParts.push(M._u32(s)); });
+  stblParts.push(M._full('stsz', 0, 0, M._cat(stszParts)));
+  stblParts.push(M._full('stco', 0, 0, M._cat([M._u32(1), M._u32(chunkOffset)])));
+  var stbl = M._box('stbl', M._cat(stblParts));
+  var minf = M._box('minf', M._cat([vmhd, dinf, stbl]));
+  var mdia = M._box('mdia', M._cat([mdhd, hdlr, minf]));
+  var trakParts = [tkhd];
+  if (typeof editShift !== 'undefined' && editShift > 0) {
+    var elst = M._full('elst', 0, 0, M._cat([
+      M._u32(1), M._u32(videoDurMs), M._u32(editShift), M._u16(1), M._u16(0)
+    ]));
+    trakParts.push(M._box('edts', elst));
+  }
+  trakParts.push(mdia);
+  var trak = M._box('trak', M._cat(trakParts));
+  var moovParts = [mvhd, trak];
+  if (A) {
+    var aTkhd = M._full('tkhd', 0, 7, M._cat([
+      M._u32(0), M._u32(0), M._u32(2), M._u32(0), M._u32(aDurMs),
+      M._zeros(8), M._u16(0), M._u16(0), M._u16(0x0100), M._u16(0),
+      M._matrix(), M._fixed32(0), M._fixed32(0)
+    ]));
+    var aMdhd = M._full('mdhd', 0, 0, M._cat([
+      M._u32(0), M._u32(0), M._u32(A.sampleRate), M._u32(aTotalSamples),
+      M._u16(0x55c4), M._u16(0)
+    ]));
+    var aHdlr = M._full('hdlr', 0, 0, M._cat([
+      M._u32(0), M._str('soun'), M._zeros(12), M._str('SoundHandler\0')
+    ]));
+    var smhd = M._full('smhd', 0, 0, M._cat([M._u16(0), M._u16(0)]));
+    var aStblParts = [M._audioStsd(A), M._stts(aDurations)];
+    aStblParts.push(M._full('stsc', 0, 0, M._cat([
+      M._u32(1), M._u32(1), M._u32(A.chunks.length), M._u32(1)
+    ])));
+    var aStszParts = [M._u32(0), M._u32(aSizes.length)];
+    aSizes.forEach(function (s) { aStszParts.push(M._u32(s)); });
+    aStblParts.push(M._full('stsz', 0, 0, M._cat(aStszParts)));
+    aStblParts.push(M._full('stco', 0, 0, M._cat([M._u32(1), M._u32(audioChunkOffset)])));
+    var aStbl = M._box('stbl', M._cat(aStblParts));
+    var aMinf = M._box('minf', M._cat([smhd, dinf, aStbl]));
+    var aMdia = M._box('mdia', M._cat([aMdhd, aHdlr, aMinf]));
+    moovParts.push(M._box('trak', M._cat([aTkhd, aMdia])));
+  }
+  var moov = M._box('moov', M._cat(moovParts));
+  return new Blob([ftyp, mdat, moov], { type: 'video/mp4' });
+};
+
+</script>
+<script>
+/* 5.32: WebM (EBML) muxer for WebCodecs output.
+ * Origin: MotionWorks (same author's own code base) minimal muxer, reused here
+ * for video-only export (audio is always null in CURVELIA).
+ * Single video track (V_VP8 / V_VP9), 1ms timecode scale,
+ * new cluster every 10s of timecode. No audio in v0.1.
+ */
+'use strict';
+var CVWebMMux = {};
+
+CVWebMMux._u8 = function (arr) { return new Uint8Array(arr); };
+CVWebMMux._id = function (idBytes, data) {
+  var out = new Uint8Array(idBytes.length + data.length);
+  out.set(idBytes, 0);
+  out.set(data, idBytes.length);
+  return out;
+};
+CVWebMMux._size = function (v) {
+  var w = 1;
+  while (w < 8 && v >= Math.pow(2, 7 * w) - 1) w++;
+  var bytes = new Array(w);
+  var rem = v;
+  for (var i = w - 1; i >= 0; i--) { bytes[i] = rem & 0xff; rem = Math.floor(rem / 256); }
+  bytes[0] |= (1 << (8 - w));
+  return new Uint8Array(bytes);
+};
+CVWebMMux._elem = function (idBytes, payload) {
+  var sz = CVWebMMux._size(payload.length);
+  var out = new Uint8Array(idBytes.length + sz.length + payload.length);
+  out.set(idBytes, 0);
+  out.set(sz, idBytes.length);
+  out.set(payload, idBytes.length + sz.length);
+  return out;
+};
+CVWebMMux._uint = function (idBytes, v) {
+  var bytes = [];
+  var rem = v;
+  if (rem === 0) bytes = [0];
+  while (rem > 0) { bytes.unshift(rem & 0xff); rem = Math.floor(rem / 256); }
+  return CVWebMMux._elem(idBytes, new Uint8Array(bytes));
+};
+CVWebMMux._float64 = function (idBytes, v) {
+  var buf = new ArrayBuffer(8);
+  new DataView(buf).setFloat64(0, v, false);
+  return CVWebMMux._elem(idBytes, new Uint8Array(buf));
+};
+CVWebMMux._str = function (idBytes, s) {
+  var bytes = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i) & 0xff;
+  return CVWebMMux._elem(idBytes, bytes);
+};
+CVWebMMux._concat = function (parts) {
+  var total = 0;
+  parts.forEach(function (p) { total += p.length; });
+  var out = new Uint8Array(total);
+  var off = 0;
+  parts.forEach(function (p) { out.set(p, off); off += p.length; });
+  return out;
+};
+CVWebMMux._master = function (idBytes, children) {
+  return CVWebMMux._elem(idBytes, CVWebMMux._concat(children));
+};
+
+/* chunks: [{data: Uint8Array, tcMs: number, key: boolean}] */
+CVWebMMux.mux = function (opts) {
+  var EBML = [0x1a, 0x45, 0xdf, 0xa3];
+  var header = CVWebMMux._master(EBML, [
+    CVWebMMux._uint([0x42, 0x86], 1),          /* EBMLVersion */
+    CVWebMMux._uint([0x42, 0xf7], 1),          /* EBMLReadVersion */
+    CVWebMMux._uint([0x42, 0xf2], 4),          /* EBMLMaxIDLength */
+    CVWebMMux._uint([0x42, 0xf3], 8),          /* EBMLMaxSizeLength */
+    CVWebMMux._str([0x42, 0x82], 'webm'),      /* DocType */
+    CVWebMMux._uint([0x42, 0x87], 2),          /* DocTypeVersion */
+    CVWebMMux._uint([0x42, 0x85], 2)           /* DocTypeReadVersion */
+  ]);
+  var lastTc = opts.chunks.length ? opts.chunks[opts.chunks.length - 1].tcMs : 0;
+  var durationMs = lastTc + 1000 / opts.fps;
+  if (opts.audio && opts.audio.chunks && opts.audio.chunks.length) {
+    var aLast = opts.audio.chunks[opts.audio.chunks.length - 1];
+    var aDur = aLast.tcMs + (aLast.durationMs || 20);
+    if (aDur > durationMs) durationMs = aDur;
+  }
+  var info = CVWebMMux._master([0x15, 0x49, 0xa9, 0x66], [
+    CVWebMMux._uint([0x2a, 0xd7, 0xb1], 1000000), /* TimecodeScale = 1ms */
+    CVWebMMux._float64([0x44, 0x89], durationMs), /* Duration (ms units) */
+    CVWebMMux._str([0x4d, 0x80], 'CURVELIA'),
+    CVWebMMux._str([0x57, 0x41], 'CURVELIA')
+  ]);
+  var video = CVWebMMux._master([0xe0], [
+    CVWebMMux._uint([0xb0], opts.width),       /* PixelWidth */
+    CVWebMMux._uint([0xba], opts.height)       /* PixelHeight */
+  ]);
+  var trackEntry = CVWebMMux._master([0xae], [
+    CVWebMMux._uint([0xd7], 1),                /* TrackNumber */
+    CVWebMMux._uint([0x73, 0xc5], 1),          /* TrackUID */
+    CVWebMMux._uint([0x83], 1),                /* TrackType = video */
+    CVWebMMux._str([0x86], opts.codecId),      /* CodecID */
+    CVWebMMux._uint([0x23, 0xe3, 0x83], Math.round(1e9 / opts.fps)), /* DefaultDuration */
+    video
+  ]);
+  var trackEntries = [trackEntry];
+  if (opts.audio) {
+    /* Stage D: second track, Opus audio (TrackNumber 2). */
+    var audioElem = CVWebMMux._master([0xe1], [   /* Audio */
+      CVWebMMux._float64([0xb5], opts.audio.sampleRate), /* SamplingFrequency */
+      CVWebMMux._uint([0x9f], opts.audio.channels)       /* Channels */
+    ]);
+    trackEntries.push(CVWebMMux._master([0xae], [
+      CVWebMMux._uint([0xd7], 2),                /* TrackNumber */
+      CVWebMMux._uint([0x73, 0xc5], 2),          /* TrackUID */
+      CVWebMMux._uint([0x83], 2),                /* TrackType = audio */
+      CVWebMMux._str([0x86], opts.audio.codecId || 'A_OPUS'),
+      CVWebMMux._elem([0x63, 0xa2], opts.audio.codecPrivate), /* CodecPrivate */
+      audioElem
+    ]));
+  }
+  var tracks = CVWebMMux._master([0x16, 0x54, 0xae, 0x6b], trackEntries);
+
+  /* clusters of <=10s timecode span; with audio, video and audio
+   * blocks are interleaved in timecode order in the same clusters */
+  var allChunks = opts.chunks;
+  if (opts.audio) {
+    allChunks = opts.chunks.map(function (c) {
+      return { data: c.data, tcMs: c.tcMs, key: c.key, track: 1 };
+    }).concat((opts.audio.chunks || []).map(function (c) {
+      return { data: c.data, tcMs: c.tcMs, key: true, track: 2 };
+    }));
+    allChunks.sort(function (a, b) { return a.tcMs - b.tcMs; });
+  }
+  var clusters = [];
+  var cur = null, curBase = 0;
+  allChunks.forEach(function (ch) {
+    if (!cur || ch.tcMs - curBase >= 10000) {
+      curBase = ch.tcMs;
+      cur = [CVWebMMux._uint([0xe7], curBase)]; /* Cluster Timecode */
+      clusters.push(cur);
+    }
+    var rel = ch.tcMs - curBase;
+    var block = new Uint8Array(4 + ch.data.length);
+    block[0] = (ch.track === 2) ? 0x82 : 0x81; /* track number, vint */
+    block[1] = (rel >> 8) & 0xff;
+    block[2] = rel & 0xff;
+    block[3] = ch.key ? 0x80 : 0x00;          /* keyframe flag */
+    block.set(ch.data, 4);
+    cur.push(CVWebMMux._elem([0xa3], block));   /* SimpleBlock */
+  });
+  var parts = [header];
+  var segmentChildren = [info, tracks];
+  clusters.forEach(function (c) {
+    segmentChildren.push(CVWebMMux._master([0x1f, 0x43, 0xb6, 0x75], c));
+  });
+  var segPayload = CVWebMMux._concat(segmentChildren);
+  /* Segment with 8-byte unknown size is not used; write real size. */
+  var seg = CVWebMMux._elem([0x18, 0x53, 0x80, 0x67], segPayload);
+  parts.push(seg);
+  var all = CVWebMMux._concat(parts);
+  return new Blob([all], { type: 'video/webm' });
+};
+
+</script>
+<script>
+/* ================================================================
+   5.32: 動画系統の読み込み・書き出し
+   読み込み: 動画ファイル（MP4／WebM／MOV、ブラウザが再生できるもの）から
+     現在フレームの配置とフレーム列のボード化。アニメーションGIFは
+     ImageDecoder でフレーム分解してボード化する。音声は扱わない。
+   書き出し: 複数アートボードをコマとして GIF／APNG／WebM／MP4 に書き出す。
+     GIF・APNG は自前エンコーダ、WebM は canvas.captureStream+MediaRecorder、
+     MP4 は WebCodecs VideoEncoder＋自前マクサ（MotionWorks 由来の自社コード）。
+   ================================================================ */
+const VID_MAX_FRAMES = 120;            /* 取り込み・書き出し共通のコマ数上限 */
+const VID_MAX_FRAME_SIDE = 1600;       /* 取り込みフレームの長辺上限 px */
+const VID_MAX_OUT_PIXELS = 1920 * 1080; /* 書き出し1コマの総画素上限 */
+const VID_MAX_FILE_BYTES = 100 * 1024 * 1024; /* 動画ファイルの読み込み上限 */
+
+EXPORT_FORMATS.push({id:"video",label:"動画",run:()=>openVideoExportDialog()});
+IMPORT_FORMATS.push({id:"video",input:"importVideo",label:"動画を開く（フレーム取り込み）"});
+IMPORT_FORMATS.push({id:"gifFrames",input:"importAnimGif",label:"アニメーションGIFをフレーム分解"});
+
+function vidLicensed(){ if(typeof isLicensed==="function" && !isLicensed()){ toast("ファイルの読み込みは、ライセンス登録後に使えます"); return false; } return true; }
+function vidCheckFile(f,label){
+  if(!vidLicensed()) return false;
+  if(f && f.size>VID_MAX_FILE_BYTES){ toast(label+"が大きすぎます（"+(f.size/1048576).toFixed(1)+"MB）。上限は100MBです。小さくしてから読み込んでください"); return false; }
+  return true;
+}
+function vidFmtTime(t){ if(!isFinite(t)||t<0)t=0; const m=Math.floor(t/60), s=t-m*60; return m+":"+(s<10?"0":"")+s.toFixed(1); }
+
+/* フレーム画像列を「1フレーム＝1ボード」で現在のドキュメントへ追加する（pushHistory 1回＝Undo 1回で戻せる） */
+function vidApplyFrames(frames, baseName){
+  if(!frames || !frames.length) return 0;
+  const prevActive = state.activeBoard;
+  const last = state.boards[state.boards.length-1];
+  const startX = last ? last.x + last.w + 60 : 80;
+  let x = startX, y = last ? last.y : 60, col = 0;
+  let firstId = null;
+  frames.forEach((fr,i)=>{
+    const b = {id:"b"+Date.now()+"-v"+i, name: baseName+" "+(fr.label || (i+1)), x:x, y:y, w:fr.w, h:fr.h};
+    state.boards.push(b); state.activeBoard = b.id;
+    const o = baseObj("image",{x:b.x, y:b.y, w:b.w, h:b.h, href:fr.href, name:b.name, fill:"none", stroke:"none"});
+    state.objects.push(o);
+    if(!firstId) firstId = b.id;
+    col++;
+    if(col>=5){ col=0; x=startX; y += fr.h + 60; } else { x += fr.w + 60; }
+  });
+  state.activeBoard = firstId || prevActive;
+  pushHistory(); renderAll();
+  try{ usageCountFeature("video_frames_import"); }catch(e){}
+  return frames.length;
+}
+function vidCanvasDataURL(cv, png){
+  return cv.toDataURL(png ? "image/png" : "image/jpeg", 0.9);
+}
+function vidDrawToCanvas(src, sw, sh, maxSide, out){
+  const sc = Math.min(1, maxSide/Math.max(sw,sh));
+  const w = Math.max(1, Math.round(sw*sc)), h = Math.max(1, Math.round(sh*sc));
+  const cv = out || document.createElement("canvas"); cv.width=w; cv.height=h;
+  cv.getContext("2d").drawImage(src, 0, 0, w, h);
+  return cv;
+}
+
+/* ================= 動画の読み込み ================= */
+const _vidImp = { url:null, file:null, busy:false, cancel:false };
+
+function vidEnsureImportDialog(){
+  if(document.getElementById("vidImpDlg")) return;
+  const html = `<dialog id="vidImpDlg" style="width:min(94vw,660px)">
+  <h2 style="margin-top:0">動画の読み込み（フレーム取り込み）</h2>
+  <p class="small" style="color:var(--mut);line-height:1.7;margin-top:0">動画の映像から静止画を取り込みます。<b>音声は取り込まれません。</b>取り込んだフレームは通常の画像と同じように、移動・変形・切り抜きなどができます。</p>
+  <div id="vidImpInfo" class="small" style="line-height:1.8"></div>
+  <video id="vidImpPlayer" controls playsinline style="width:100%;background:#000;border-radius:8px;max-height:46vh"></video>
+  <div class="row" style="align-items:center;gap:10px;margin-top:8px">
+    <button class="btn" type="button" onclick="vidImpSeekRel(-5)">−5秒</button>
+    <input type="range" id="vidImpSeek" min="0" max="1000" value="0" style="flex:1;min-width:110px" aria-label="再生位置">
+    <button class="btn" type="button" onclick="vidImpSeekRel(5)">＋5秒</button>
+    <span class="small" id="vidImpTime" style="min-width:110px;text-align:right">0:00.0 / 0:00.0</span>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn primary" type="button" onclick="vidImpPlaceCurrent()">現在のフレームを画像として配置</button>
+  </div>
+  <h3 style="margin:16px 0 6px;font-size:14px">フレーム列の取り込み（ボード化）</h3>
+  <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <label class="small">開始（秒） <input type="number" id="vidImpStart" value="0" min="0" step="0.1" style="width:76px"></label>
+    <label class="small">終了（秒） <input type="number" id="vidImpEnd" value="0" min="0" step="0.1" style="width:76px"></label>
+    <label class="small">間隔 <select id="vidImpMode"><option value="sec">秒ごと</option><option value="fps">fps（1秒あたりの枚数）</option></select></label>
+    <label class="small"><input type="number" id="vidImpStep" value="1" min="0.05" step="0.05" style="width:76px"> <span id="vidImpStepUnit">秒</span></label>
+  </div>
+  <div class="small" id="vidImpPlan" style="margin-top:6px;color:var(--mut);line-height:1.7"></div>
+  <div class="row" style="margin-top:8px;align-items:center;gap:10px">
+    <button class="btn primary" type="button" id="vidImpSeqBtn" onclick="vidImpImportSeq()">フレーム列をボードとして取り込む</button>
+    <progress id="vidImpProg" value="0" max="1" style="flex:1;min-width:100px;display:none"></progress>
+    <button class="btn" type="button" id="vidImpCancelBtn" style="display:none" onclick="_vidImp.cancel=true">中止</button>
+  </div>
+  <div class="small" id="vidImpMsg" style="margin-top:8px;line-height:1.7" aria-live="polite"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+    <button class="btn" onclick="vidImpClose()">閉じる</button>
+  </div>
+</dialog>`;
+  document.body.insertAdjacentHTML("beforeend", html);
+  const v = document.getElementById("vidImpPlayer");
+  v.addEventListener("timeupdate", vidImpSyncTime);
+  v.addEventListener("loadedmetadata", vidImpOnMeta);
+  v.addEventListener("error", vidImpOnError);
+  document.getElementById("vidImpSeek").addEventListener("input", e=>{
+    if(isFinite(v.duration) && v.duration>0){ v.currentTime = v.duration * (parseFloat(e.target.value)||0)/1000; }
+  });
+  ["vidImpStart","vidImpEnd","vidImpStep"].forEach(id=>document.getElementById(id).addEventListener("input", vidImpUpdatePlan));
+  document.getElementById("vidImpMode").addEventListener("change", ()=>{ document.getElementById("vidImpStepUnit").textContent = document.getElementById("vidImpMode").value==="fps" ? "fps" : "秒"; vidImpUpdatePlan(); });
+  document.getElementById("vidImpDlg").addEventListener("close", ()=>{ try{ v.pause(); }catch(e){} });
+}
+function vidImpMsg(t){ const m=document.getElementById("vidImpMsg"); if(m) m.textContent=t||""; }
+function vidImpOnMeta(){
+  const v=document.getElementById("vidImpPlayer"); if(!v) return;
+  const f=_vidImp.file;
+  document.getElementById("vidImpInfo").textContent = (f?f.name+"／":"") + v.videoWidth+"×"+v.videoHeight+" px／長さ "+vidFmtTime(v.duration);
+  document.getElementById("vidImpEnd").value = isFinite(v.duration) ? v.duration.toFixed(1) : "0";
+  vidImpSyncTime(); vidImpUpdatePlan();
+}
+function vidImpOnError(){
+  const v=document.getElementById("vidImpPlayer"); const err=v && v.error;
+  const detail = err ? ("（エラーコード "+err.code+(err.message?"："+err.message:"")+"）") : "";
+  vidImpMsg("この動画はブラウザで再生できないため、取り込めませんでした"+detail+"。対応していないコーデックの可能性があります。MP4（H.264）や WebM など、ブラウザで再生できる形式に変換してから読み込んでください。");
+  toast("動画を再生できませんでした（未対応のコーデックの可能性があります）");
+}
+function vidImpSyncTime(){
+  const v=document.getElementById("vidImpPlayer"); if(!v) return;
+  const t=document.getElementById("vidImpTime"); if(t) t.textContent = vidFmtTime(v.currentTime)+" / "+vidFmtTime(v.duration);
+  const s=document.getElementById("vidImpSeek"); if(s && isFinite(v.duration) && v.duration>0) s.value = Math.round(v.currentTime/v.duration*1000);
+}
+function vidImpSeekRel(d){ const v=document.getElementById("vidImpPlayer"); if(v && isFinite(v.duration)) v.currentTime = Math.min(Math.max(0, v.currentTime+d), v.duration||0); }
+function vidImpPlanTimes(){
+  const v=document.getElementById("vidImpPlayer"); if(!v || !isFinite(v.duration)) return null;
+  const start=Math.max(0, parseFloat(document.getElementById("vidImpStart").value)||0);
+  const end=Math.min(v.duration, Math.max(start, parseFloat(document.getElementById("vidImpEnd").value)||0));
+  const mode=document.getElementById("vidImpMode").value;
+  let step=parseFloat(document.getElementById("vidImpStep").value)||1; if(step<=0) step=1;
+  const interval = mode==="fps" ? 1/step : step;
+  const times=[]; for(let t=start; t<=end+1e-9 && times.length<=VID_MAX_FRAMES+1; t+=interval) times.push(Math.min(t, v.duration));
+  return {times, start, end, interval};
+}
+function vidImpUpdatePlan(){
+  const p=vidImpPlanTimes(); const el=document.getElementById("vidImpPlan"); if(!el) return;
+  if(!p){ el.textContent=""; return; }
+  el.textContent = "取り込み予定： "+p.times.length+" 枚（上限 "+VID_MAX_FRAMES+" 枚）／各フレームは長辺 "+VID_MAX_FRAME_SIDE+"px 以下に縮小し、JPEG画像として新しいボードに配置します" + (p.times.length>VID_MAX_FRAMES ? "。上限を超えるため、先頭から "+VID_MAX_FRAMES+" 枚だけ取り込みます" : "");
+}
+function vidSeekTo(v,t){
+  return new Promise(res=>{
+    if(Math.abs((v.currentTime||0)-t)<0.002){ res(); return; }
+    let done=false; const h=()=>{ if(done) return; done=true; v.removeEventListener("seeked",h); res(); };
+    v.addEventListener("seeked",h);
+    try{ v.currentTime=t; }catch(e){ h(); }
+    setTimeout(h, 2000);
+  });
+}
+async function vidImpPlaceCurrent(){
+  const v=document.getElementById("vidImpPlayer"); if(!v || !v.videoWidth){ toast("動画が読み込まれていません"); return; }
+  try{ v.pause(); }catch(e){}
+  const cv=vidDrawToCanvas(v, v.videoWidth, v.videoHeight, 2048);
+  const href=cv.toDataURL("image/png");
+  const sc=Math.min(500/cv.width, 500/cv.height, 1);
+  const o=baseObj("image",{x:120,y:120,w:Math.round(cv.width*sc),h:Math.round(cv.height*sc),href,name:(_vidImp.file?_vidImp.file.name:"動画")+" "+vidFmtTime(v.currentTime),fill:"none",stroke:"none"});
+  state.objects.push(o); state.selected=[o.id]; pushHistory(); renderAll();
+  toast("現在のフレームを画像として配置しました（"+vidFmtTime(v.currentTime)+"）");
+  try{ usageCountFeature("video_frame_place"); }catch(e){}
+}
+async function vidImpImportSeq(){
+  const v=document.getElementById("vidImpPlayer"); if(!v || !v.videoWidth){ toast("動画が読み込まれていません"); return; }
+  if(_vidImp.busy) return;
+  const plan=vidImpPlanTimes(); if(!plan || !plan.times.length){ toast("取り込むフレームがありません（開始・終了を確認してください）"); return; }
+  const times=plan.times.slice(0, VID_MAX_FRAMES);
+  _vidImp.busy=true; _vidImp.cancel=false;
+  const prog=document.getElementById("vidImpProg"), cbtn=document.getElementById("vidImpCancelBtn"), sbtn=document.getElementById("vidImpSeqBtn");
+  prog.style.display=""; cbtn.style.display=""; sbtn.disabled=true;
+  const wasPaused=v.paused; try{ v.pause(); }catch(e){}
+  const frames=[];
+  try{
+    for(let i=0;i<times.length;i++){
+      if(_vidImp.cancel){ vidImpMsg("取り込みを中止しました（"+frames.length+" 枚まで取り込んでいましたが、ボードは追加していません）"); frames.length=0; break; }
+      await vidSeekTo(v, times[i]);
+      const cv=vidDrawToCanvas(v, v.videoWidth, v.videoHeight, VID_MAX_FRAME_SIDE);
+      frames.push({href: cv.toDataURL("image/jpeg",0.9), w:cv.width, h:cv.height, label: vidFmtTime(times[i])});
+      prog.value=(i+1)/times.length;
+      vidImpMsg("フレームを取り込み中… "+(i+1)+" / "+times.length+"（"+vidFmtTime(times[i])+"）");
+      await new Promise(r=>setTimeout(r,0));
+    }
+    if(frames.length){
+      const base=(_vidImp.file?_vidImp.file.name.replace(/\.[^.]+$/,""):"動画");
+      const n=vidApplyFrames(frames, base);
+      vidImpMsg("フレーム列を取り込みました： "+n+" 枚を新しいボードとして追加しました（元に戻すで取り消せます）");
+      toast("フレーム列を "+n+" 枚のボードとして取り込みました");
+    }
+  }catch(err){
+    vidImpMsg("フレームの取り込みに失敗しました： "+((err&&err.message)||err));
+    toast("フレームの取り込みに失敗しました");
+  }finally{
+    _vidImp.busy=false; prog.style.display="none"; cbtn.style.display="none"; sbtn.disabled=false;
+    if(wasPaused===false){ /* 元が再生中でも、取り込み後は止めたままにする */ }
+  }
+}
+function vidImpClose(){ const d=document.getElementById("vidImpDlg"); if(d) d.close(); }
+function openVideoImport(file){
+  if(!vidCheckFile(file,"動画ファイル")) return;
+  vidEnsureImportDialog();
+  const d=document.getElementById("vidImpDlg"); const v=document.getElementById("vidImpPlayer");
+  if(_vidImp.url){ URL.revokeObjectURL(_vidImp.url); _vidImp.url=null; }
+  _vidImp.file=file; _vidImp.url=URL.createObjectURL(file);
+  vidImpMsg("");
+  document.getElementById("vidImpInfo").textContent = file.name+" を読み込み中…";
+  v.src=_vidImp.url;
+  if(typeof d.showModal==="function") d.showModal(); else d.setAttribute("open","");
+}
+window.vidImpSeekRel=vidImpSeekRel; window.vidImpPlaceCurrent=vidImpPlaceCurrent;
+window.vidImpImportSeq=vidImpImportSeq; window.vidImpClose=vidImpClose;
+
+/* ================= アニメーションGIFのフレーム分解 ================= */
+async function importAnimatedGif(file){
+  if(!vidCheckFile(file,"GIFファイル")) return;
+  const base=file.name.replace(/\.[^.]+$/,"")||"GIF";
+  if(typeof ImageDecoder==="undefined"){
+    /* ImageDecoder が無い環境では、通常の画像として配置する（従来動作を壊さない） */
+    const url=URL.createObjectURL(file); const im=new Image();
+    im.onload=()=>{ URL.revokeObjectURL(url);
+      const sc=Math.min(500/im.width,500/im.height,1);
+      const o=baseObj("image",{x:120,y:120,w:Math.round(im.width*sc),h:Math.round(im.height*sc),href:null,name:file.name,fill:"none",stroke:"none"});
+      const r=new FileReader(); r.onload=()=>{ o.href=r.result; state.objects.push(o); state.selected=[o.id]; pushHistory(); renderAll(); toast("このブラウザではGIFのフレーム分解に対応していないため、通常の画像として配置しました"); };
+      r.onerror=()=>toast("GIFを読み込めませんでした"); r.readAsDataURL(file); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); toast("GIFを読み込めませんでした（対応していない形式か、ファイルが壊れています）"); };
+    im.src=url; return;
+  }
+  toast("アニメーションGIFを分解しています…");
+  let dec=null;
+  try{
+    const buf=await file.arrayBuffer();
+    dec=new ImageDecoder({data:buf, type:"image/gif"});
+    await dec.completed;
+    /* フレーム数の取得：仕様準拠の環境では tracks から読む。tracks が空の環境
+       （実測： 一部 Chromium）では、decode が失敗するまで数える方式に切り替える */
+    let total=0;
+    const trk=(dec.tracks && dec.tracks[0]) || null;
+    if(trk && trk.frameCount) total=trk.frameCount;
+    if(!total){
+      const MAXPROBE=1000;
+      for(let i=0;i<MAXPROBE;i++){
+        try{ const r=await dec.decode({frameIndex:i}); try{ r.image.close(); }catch(e){} total=i+1; }
+        catch(e){ break; }
+      }
+    }
+    if(!total) throw new Error("フレームが見つかりませんでした");
+    const stepN = total>VID_MAX_FRAMES ? Math.ceil(total/VID_MAX_FRAMES) : 1;
+    const idxs=[]; for(let i=0;i<total;i+=stepN) idxs.push(i);
+    const frames=[];
+    for(let k=0;k<idxs.length;k++){
+      const r=await dec.decode({frameIndex: idxs[k]});
+      const img=r.image;
+      const cv=vidDrawToCanvas(img, img.displayWidth||img.codedWidth, img.displayHeight||img.codedHeight, VID_MAX_FRAME_SIDE);
+      try{ img.close(); }catch(e){}
+      frames.push({href: cv.toDataURL("image/png"), w:cv.width, h:cv.height, label:(idxs[k]+1)+"/"+total});
+      if(k%10===9) await new Promise(r2=>setTimeout(r2,0));
+    }
+    const n=vidApplyFrames(frames, base);
+    toast("アニメーションGIFを "+n+" 枚のボードに分解しました"+(stepN>1 ? "（全 "+total+" フレームから間引いて取り込みました）" : "（全 "+total+" フレーム）"));
+  }catch(err){
+    toast("GIFのフレーム分解に失敗しました： "+((err&&err.message)||err));
+  }finally{ try{ if(dec) dec.close(); }catch(e){} }
+}
+
+/* ================= 動画の書き出し ================= */
+const _vidExp = { busy:false, cancel:false };
+
+function vidEnsureExportDialog(){
+  if(document.getElementById("vidExpDlg")) return;
+  const mp4ok = typeof VideoEncoder!=="undefined";
+  const html = `<dialog id="vidExpDlg" style="width:min(94vw,600px)">
+  <h2 style="margin-top:0">動画で書き出し</h2>
+  <p class="small" style="color:var(--mut);line-height:1.7;margin-top:0">アートボードを並び順にコマ（フレーム）として、動画ファイルに書き出します。<b>音声は入りません。</b><span id="vidExpBoards"></span></p>
+  <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <label class="small">形式 <select id="vidExpFormat">
+      <option value="gif">GIF（アニメーション画像・どこでも表示しやすい）</option>
+      <option value="apng">APNG（高画質・透過対応のアニメーションPNG）</option>
+      <option value="webm">WebM（動画）</option>
+      <option value="mp4" ${mp4ok?"":"disabled"}>MP4（H.264・一般的な動画）${mp4ok?"":"―このブラウザは未対応"}</option>
+    </select></label>
+    <label class="small">1コマの長さ <input type="number" id="vidExpDur" value="0.5" min="0.05" max="10" step="0.05" style="width:76px"> 秒（<span id="vidExpFps">2</span> fps）</label>
+    <label class="small">ループ <select id="vidExpLoop">
+      <option value="0">無限に繰り返す</option><option value="1">1回（繰り返さない）</option>
+      <option value="2">2回</option><option value="3">3回</option><option value="5">5回</option>
+    </select></label>
+  </div>
+  <div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+    <label class="small">サイズ <select id="vidExpSize">
+      <option value="orig">元のサイズ</option><option value="w">幅を指定（px）</option>
+      <option value="50">50%</option><option value="25">25%</option>
+    </select></label>
+    <label class="small">幅 <input type="number" id="vidExpW" value="800" min="16" max="1920" step="2" style="width:76px"> px</label>
+    <label class="small">背景 <select id="vidExpBg">
+      <option value="#ffffff">白</option><option value="#000000">黒</option>
+      <option value="transparent">透明（GIF／APNGのみ）</option>
+    </select></label>
+  </div>
+  <div class="small" id="vidExpInfo" style="margin-top:8px;line-height:1.8"></div>
+  <div class="small" id="vidExpNote" style="margin-top:4px;color:var(--mut);line-height:1.7"></div>
+  <div class="row" style="margin-top:10px;align-items:center;gap:10px">
+    <button class="btn primary" type="button" id="vidExpBtn" onclick="vidExpRun()">動画を書き出す</button>
+    <progress id="vidExpProg" value="0" max="1" style="flex:1;min-width:100px;display:none"></progress>
+    <button class="btn" type="button" id="vidExpCancelBtn" style="display:none" onclick="_vidExp.cancel=true">中止</button>
+  </div>
+  <div class="small" id="vidExpMsg" style="margin-top:8px;line-height:1.7" aria-live="polite"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+    <button class="btn" onclick="document.getElementById('vidExpDlg').close()">閉じる</button>
+  </div>
+</dialog>`;
+  document.body.insertAdjacentHTML("beforeend", html);
+  const upd=()=>{ const d=parseFloat(document.getElementById("vidExpDur").value)||0.5; document.getElementById("vidExpFps").textContent = d>0 ? Math.round(100/d)/100 : "―"; vidExpUpdateInfo(); };
+  document.getElementById("vidExpDur").addEventListener("input", upd);
+  ["vidExpFormat","vidExpSize","vidExpW","vidExpBg","vidExpLoop"].forEach(id=>document.getElementById(id).addEventListener("change", vidExpUpdateInfo));
+  upd();
+}
+function vidExpPlan(){
+  const boards=state.boards.slice();
+  let mw=0, mh=0; boards.forEach(b=>{ mw=Math.max(mw,b.w); mh=Math.max(mh,b.h); });
+  const mode=document.getElementById("vidExpSize").value;
+  let scale=1;
+  if(mode==="w"){ const tw=parseFloat(document.getElementById("vidExpW").value)||mw; scale=tw/mw; }
+  else if(mode==="50") scale=0.5; else if(mode==="25") scale=0.25;
+  let outW=Math.max(2, Math.round(mw*scale)), outH=Math.max(2, Math.round(mh*scale));
+  const fmt=document.getElementById("vidExpFormat").value;
+  if(fmt==="mp4"||fmt==="webm"){ outW-=outW%2; outH-=outH%2; }
+  const dur=Math.max(0.02, parseFloat(document.getElementById("vidExpDur").value)||0.5);
+  return {boards, outW, outH, dur, fmt, fps: 1/dur,
+    loop: parseInt(document.getElementById("vidExpLoop").value)||0,
+    bg: document.getElementById("vidExpBg").value};
+}
+function vidExpUpdateInfo(){
+  const el=document.getElementById("vidExpInfo"); if(!el) return;
+  const note=document.getElementById("vidExpNote");
+  const p=vidExpPlan();
+  document.getElementById("vidExpBoards").textContent = "対象： アートボード "+p.boards.length+" 枚";
+  let msg="書き出しサイズ： "+p.outW+"×"+p.outH+" px／全 "+p.boards.length+" コマ／再生時間 約 "+(p.dur*p.boards.length).toFixed(1)+" 秒";
+  const errs=[];
+  if(p.boards.length>VID_MAX_FRAMES) errs.push("コマ数が上限 "+VID_MAX_FRAMES+" を超えています");
+  if(p.outW*p.outH>VID_MAX_OUT_PIXELS) errs.push("1コマの画素数が上限（1920×1080相当）を超えています。サイズを小さくしてください");
+  el.textContent = errs.length ? "書き出せません： "+errs.join("／") : msg;
+  el.style.color = errs.length ? "#dc2626" : "";
+  let n="";
+  if(p.fmt==="webm") n="WebM のループ設定は使えません（プレイヤー側の繰り返し再生を使ってください）。";
+  if(p.fmt==="mp4") n="MP4 のループ設定は使えません（プレイヤー側の繰り返し再生を使ってください）。";
+  if(p.bg==="transparent" && (p.fmt==="webm"||p.fmt==="mp4")) n="透明背景は GIF／APNG のみ対応のため、この形式では白背景で書き出します。";
+  if(note) note.textContent=n;
+  return errs.length? null : p;
+}
+function vidExpMsg(t){ const m=document.getElementById("vidExpMsg"); if(m) m.textContent=t||""; }
+function openVideoExportDialog(){
+  if(!requireLicense("書き出し")) return;
+  vidEnsureExportDialog();
+  const d=document.getElementById("vidExpDlg");
+  vidExpMsg("");
+  vidExpUpdateInfo();
+  if(typeof d.showModal==="function") d.showModal(); else d.setAttribute("open","");
+}
+window.openVideoExportDialog=openVideoExportDialog; window.vidExpRun=vidExpRun;
+
+function vidSvgToCanvas(svg, w, h, bg){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+    img.onload=()=>{ URL.revokeObjectURL(url);
+      const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+      const ctx=cv.getContext("2d");
+      if(bg && bg!=="transparent"){ ctx.fillStyle=bg; ctx.fillRect(0,0,w,h); }
+      const iw=img.width||w, ih=img.height||h;
+      const s=Math.min(w/iw, h/ih), dw=iw*s, dh=ih*s;
+      ctx.drawImage(img, (w-dw)/2, (h-dh)/2, dw, dh);
+      res(cv); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("ボードの画像化に失敗しました")); };
+    img.src=url;
+  });
+}
+async function vidRenderFrames(plan, onProg){
+  const prev=state.activeBoard; const frames=[];
+  try{
+    for(let i=0;i<plan.boards.length;i++){
+      if(_vidExp.cancel) return null;
+      state.activeBoard=plan.boards[i].id;
+      const svg=buildExportSVG();
+      const bg = plan.bg==="transparent" ? (plan.fmt==="gif"||plan.fmt==="apng" ? "transparent" : "#ffffff") : plan.bg;
+      const cv=await vidSvgToCanvas(svg, plan.outW, plan.outH, bg);
+      frames.push(cv);
+      onProg && onProg((i+1)/plan.boards.length, "ボードを画像化しています "+(i+1)+" / "+plan.boards.length);
+      await new Promise(r=>setTimeout(r,0));
+    }
+  } finally { state.activeBoard=prev; try{ renderAll(); }catch(e){} }
+  return frames;
+}
+
+/* ---- GIF89a エンコーダ（メディアンカット減色＋LZW、自前実装） ---- */
+function vidGifMedianPalette(frames, transparent){
+  const samples=[];
+  for(const cv of frames){
+    const ctx=cv.getContext("2d");
+    const step=Math.max(1, Math.floor(Math.sqrt(cv.width*cv.height/30000)));
+    const d=ctx.getImageData(0,0,cv.width,cv.height).data;
+    for(let y=0;y<cv.height;y+=step) for(let x=0;x<cv.width;x+=step){
+      const i=(y*cv.width+x)*4; if(transparent && d[i+3]<128) continue;
+      samples.push([d[i],d[i+1],d[i+2]]);
+    }
+  }
+  const maxColors = transparent?255:256;
+  if(!samples.length) return transparent? [[0,0,0]] : [[0,0,0],[255,255,255]];
+  let boxes=[samples];
+  const rangeOf=px=>{ let r=[255,255,255], mx=[0,0,0];
+    for(const p of px){ for(let c=0;c<3;c++){ if(p[c]<r[c])r[c]=p[c]; if(p[c]>mx[c])mx[c]=p[c]; } }
+    let ch=0, best=-1; for(let c=0;c<3;c++){ const d=mx[c]-r[c]; if(d>best){best=d;ch=c;} } return {ch, range:best}; };
+  while(boxes.length<maxColors){
+    let bi=-1, br=-1, bch=0;
+    for(let i=0;i<boxes.length;i++){ if(boxes[i].length<2) continue; const r=rangeOf(boxes[i]); if(r.range>br){ br=r.range; bi=i; bch=r.ch; } }
+    if(bi<0) break;
+    const box=boxes.splice(bi,1)[0];
+    box.sort((a,b)=>a[bch]-b[bch]);
+    const mid=box.length>>1;
+    boxes.push(box.slice(0,mid), box.slice(mid));
+  }
+  const pal=boxes.map(px=>{ let r=0,g=0,b=0; for(const p of px){ r+=p[0]; g+=p[1]; b+=p[2]; } const n=px.length||1; return [Math.round(r/n), Math.round(g/n), Math.round(b/n)]; });
+  if(transparent) pal.unshift([0,0,0]);
+  while(pal.length<256) pal.push([0,0,0]);
+  return pal;
+}
+function vidGifLzw(indices, minCode){
+  const out=[]; let bitBuf=0, bitCnt=0;
+  const push=(code,size)=>{ bitBuf |= code<<bitCnt; bitCnt+=size; while(bitCnt>=8){ out.push(bitBuf&255); bitBuf>>=8; bitCnt-=8; } };
+  const clear=1<<minCode, eoi=clear+1;
+  let codeSize=minCode+1, nextCode=eoi+1;
+  let dict=new Map();
+  push(clear, codeSize);
+  let prefix=indices[0];
+  for(let i=1;i<indices.length;i++){
+    const k=indices[i], key=prefix*4096+k;
+    if(dict.has(key)){ prefix=dict.get(key); continue; }
+    push(prefix, codeSize);
+    dict.set(key, nextCode++);
+    if(nextCode-1 === (1<<codeSize) && codeSize<12) codeSize++;
+    if(nextCode>4095){ push(clear, codeSize); dict=new Map(); nextCode=eoi+1; codeSize=minCode+1; }
+    prefix=k;
+  }
+  push(prefix, codeSize);
+  push(eoi, codeSize);
+  if(bitCnt>0) out.push(bitBuf&255);
+  return out;
+}
+function vidEncodeGif(frames, delaySec, loop, transparent){
+  const w=frames[0].width, h=frames[0].height;
+  const pal=vidGifMedianPalette(frames, transparent);
+  const cube=new Map();
+  const nearest=(r,g,b)=>{
+    const key=((r>>3)<<10)|((g>>3)<<5)|(b>>3);
+    let v=cube.get(key); if(v!==undefined) return v;
+    let bi=transparent?1:0, bd=Infinity;
+    for(let i=bi;i<256;i++){ const p=pal[i]; const dr=r-p[0], dg=g-p[1], db=b-p[2]; const d=dr*dr+dg*dg+db*db; if(d<bd){ bd=d; bi=i; } }
+    cube.set(key, bi); return bi;
+  };
+  const bytes=[]; const pushB=(...bs)=>{ for(const b of bs) bytes.push(b&255); };
+  const pushS=s=>{ for(let i=0;i<s.length;i++) bytes.push(s.charCodeAt(i)&255); };
+  pushS("GIF89a");
+  pushB(w&255,(w>>8)&255, h&255,(h>>8)&255, 0xF7, 0, 0);
+  for(const p of pal) pushB(p[0],p[1],p[2]);
+  pushB(0x21,0xFF,0x0B); pushS("NETSCAPE2.0"); pushB(0x03,0x01, loop&255, (loop>>8)&255, 0x00);
+  const delayCs=Math.max(2, Math.round(delaySec*100));
+  for(const cv of frames){
+    const ctx=cv.getContext("2d");
+    const d=ctx.getImageData(0,0,w,h).data;
+    const idx=new Uint8Array(w*h);
+    for(let i=0,px=0;i<d.length;i+=4,px++){
+      if(transparent && d[i+3]<128){ idx[px]=0; continue; }
+      idx[px]=nearest(d[i],d[i+1],d[i+2]);
+    }
+    pushB(0x21,0xF9,0x04, (transparent?0x09:0x04), delayCs&255,(delayCs>>8)&255, 0, 0);
+    pushB(0x2C, 0,0, 0,0, w&255,(w>>8)&255, h&255,(h>>8)&255, 0);
+    const lzw=vidGifLzw(idx, 8);
+    pushB(8);
+    for(let i=0;i<lzw.length;i+=255){ const n=Math.min(255, lzw.length-i); pushB(n); for(let j=0;j<n;j++) bytes.push(lzw[i+j]); }
+    pushB(0);
+  }
+  pushB(0x3B);
+  return new Blob([new Uint8Array(bytes)], {type:"image/gif"});
+}
+
+/* ---- APNG エンコーダ（canvas の PNG を再構成、自前実装。CRC は本体の _crc32 を利用） ---- */
+function vidPngParts(pngBytes){
+  let ihdr=null; const idat=[];
+  let off=8;
+  while(off+8<=pngBytes.length){
+    const len=((pngBytes[off]<<24)|(pngBytes[off+1]<<16)|(pngBytes[off+2]<<8)|pngBytes[off+3])>>>0;
+    const type=String.fromCharCode(pngBytes[off+4],pngBytes[off+5],pngBytes[off+6],pngBytes[off+7]);
+    const data=pngBytes.subarray(off+8, off+8+len);
+    if(type==="IHDR") ihdr=data;
+    else if(type==="IDAT") idat.push(data);
+    else if(type==="IEND") break;
+    off += 12+len;
+  }
+  return {ihdr, idat};
+}
+function vidApngChunk(type, data){
+  const out=[]; const len=data.length;
+  out.push((len>>>24)&255,(len>>>16)&255,(len>>>8)&255,len&255);
+  const td=new Uint8Array(4+len);
+  for(let i=0;i<4;i++) td[i]=type.charCodeAt(i);
+  td.set(data,4);
+  for(const b of td) out.push(b);
+  const crc=(typeof _crc32==="function") ? _crc32(td) : 0;
+  out.push((crc>>>24)&255,(crc>>>16)&255,(crc>>>8)&255,crc&255);
+  return out;
+}
+async function vidEncodeApng(frames, delaySec, loop){
+  const w=frames[0].width, h=frames[0].height;
+  const bytes=[0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A];
+  const pushChunk=(t,data)=>{ for(const b of vidApngChunk(t,data)) bytes.push(b); };
+  const u32=v=>[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];
+  const u16=v=>[ (v>>8)&255, v&255 ];
+  const blobs=await Promise.all(frames.map(cv=>new Promise(r=>cv.toBlob(r,"image/png"))));
+  const parts=[];
+  for(const bl of blobs){ if(!bl) throw new Error("フレームのPNG化に失敗しました"); parts.push(vidPngParts(new Uint8Array(await bl.arrayBuffer()))); }
+  if(!parts[0].ihdr) throw new Error("PNGデータの解析に失敗しました");
+  pushChunk("IHDR", parts[0].ihdr);
+  pushChunk("acTL", new Uint8Array([...u32(frames.length), ...u32(loop)]));
+  const delayMs=Math.max(1, Math.round(delaySec*1000));
+  let seq=0;
+  for(let i=0;i<frames.length;i++){
+    pushChunk("fcTL", new Uint8Array([...u32(seq++), ...u32(w), ...u32(h), ...u32(0), ...u32(0), ...u16(delayMs), ...u16(1000), 0, 0]));
+    if(i===0){
+      for(const d of parts[i].idat) pushChunk("IDAT", d);
+    }else{
+      for(const d of parts[i].idat){ pushChunk("fdAT", new Uint8Array([...u32(seq++), ...d])); }
+    }
+  }
+  pushChunk("IEND", new Uint8Array(0));
+  return new Blob([new Uint8Array(bytes)], {type:"image/png"});
+}
+
+/* MediaRecorder の WebM は Duration 要素を持たず、多くのプレイヤーで長さ不明になる。
+   Segment サイズは unknown 書き出しのため、Info 要素へ Duration（float64・ms）を
+   挿入し Info サイズだけを書き換える（SeekHead／Cues は出力に含まれない）。 */
+async function vidPatchWebmDuration(blob, durationMs){
+  try{
+    const buf=new Uint8Array(await blob.arrayBuffer());
+    if(buf.length<60 || buf[0]!==0x1A || buf[1]!==0x45) return blob;
+    const findId=(id,to)=>{ for(let i=0;i+id.length<=to;i++){ let ok=true; for(let j=0;j<id.length;j++) if(buf[i+j]!==id[j]){ ok=false; break; } if(ok) return i; } return -1; };
+    const infoPos=findId([0x15,0x49,0xA9,0x66], Math.min(buf.length,4096));
+    if(infoPos<0) return blob;
+    const sizePos=infoPos+4;
+    const b0=buf[sizePos]; if(!b0) return blob;
+    let len=1, mask=0x80; while(len<=8 && !(b0&mask)){ mask>>=1; len++; }
+    if(len>2) return blob;
+    let val=b0&(mask-1); for(let i=1;i<len;i++) val=(val<<8)|buf[sizePos+i];
+    const payloadStart=sizePos+len;
+    const newVal=val+11;
+    const maxForLen=Math.pow(2,7*len)-2;
+    let vint;
+    if(newVal<=maxForLen){ vint=new Uint8Array(len); let v=newVal; for(let i=len-1;i>=0;i--){ vint[i]=v&255; v>>>=8; } vint[0]|=(0x80>>(len-1)); }
+    else { const L=len+1; vint=new Uint8Array(L); let v=newVal; for(let i=L-1;i>=0;i--){ vint[i]=v&255; v>>>=8; } vint[0]|=(0x80>>(L-1)); }
+    const dur=new Uint8Array(11); dur[0]=0x44; dur[1]=0x89; dur[2]=0x88;
+    new DataView(dur.buffer).setFloat64(3, durationMs);
+    const out=new Uint8Array(buf.length + (vint.length-len) + 11);
+    out.set(buf.subarray(0,sizePos),0);
+    out.set(vint, sizePos);
+    out.set(dur, sizePos+vint.length);
+    out.set(buf.subarray(payloadStart), sizePos+vint.length+11);
+    return new Blob([out], {type:"video/webm"});
+  }catch(e){ return blob; }
+}
+
+/* ---- WebM（WebCodecs VideoEncoder＋自前マクサ。未対応環境では MediaRecorder にフォールバック） ---- */
+async function vidEncodeWebm(frames, fps, onProg){
+  if(typeof VideoEncoder!=="undefined" && typeof VideoFrame!=="undefined"){
+    const w=frames[0].width, h=frames[0].height;
+    const candidates=[{codec:"vp09.00.10.08",id:"V_VP9"},{codec:"vp08.00.10.08",id:"V_VP8"}];
+    let chosen=null;
+    for(const c of candidates){
+      const cfg={codec:c.codec, width:w, height:h, bitrate: Math.min(20000000, Math.max(2000000, Math.round(w*h*fps*0.12))), framerate: Math.max(1, Math.round(fps))};
+      try{ const s=await VideoEncoder.isConfigSupported(cfg); if(s && s.supported){ chosen={cfg, id:c.id}; break; } }catch(e){}
+    }
+    if(chosen){
+      const chunks=[]; let encErr=null;
+      const enc=new VideoEncoder({
+        output:chunk=>{ const buf=new Uint8Array(chunk.byteLength); chunk.copyTo(buf); chunks.push({data:buf, tcMs: Math.round(chunk.timestamp/1000), key: chunk.type==="key"}); },
+        error:e=>{ encErr=e; }
+      });
+      enc.configure(chosen.cfg);
+      const durUs=Math.round(1e6/fps);
+      for(let i=0;i<frames.length;i++){
+        if(_vidExp.cancel){ try{ enc.close(); }catch(e){} return null; }
+        if(encErr){ try{ enc.close(); }catch(e){} throw new Error("WebMエンコーダでエラーが発生しました： "+((encErr&&encErr.message)||encErr)); }
+        const vf=new VideoFrame(frames[i], {timestamp: Math.round(i*durUs), duration: durUs});
+        enc.encode(vf, {keyFrame: i % Math.max(1, Math.round(fps*2)) === 0});
+        vf.close();
+        if(enc.encodeQueueSize>6) await new Promise(r=>enc.addEventListener("dequeue", r, {once:true}));
+        onProg && onProg((i+1)/frames.length, "WebMに変換しています "+(i+1)+" / "+frames.length);
+      }
+      await enc.flush();
+      try{ enc.close(); }catch(e){}
+      if(encErr) throw new Error("WebMエンコーダでエラーが発生しました： "+((encErr&&encErr.message)||encErr));
+      if(!chunks.length) throw new Error("WebMのエンコード結果が空でした");
+      return CVWebMMux.mux({width:w, height:h, fps:fps, codecId:chosen.id, chunks:chunks, audio:null});
+    }
+  }
+  return vidEncodeWebmMR(frames, 1/fps, onProg);
+}
+function vidEncodeWebmMR(frames, delaySec, onProg){
+  return new Promise((resolve,reject)=>{
+    const cv=document.createElement("canvas");
+    cv.width=frames[0].width; cv.height=frames[0].height;
+    const ctx=cv.getContext("2d");
+    ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.drawImage(frames[0],0,0);
+    const stream=cv.captureStream(0);
+    const track=stream.getVideoTracks()[0];
+    const mime=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } });
+    if(!mime){ reject(new Error("このブラウザは WebM の録画（MediaRecorder）に対応していません")); return; }
+    const rec=new MediaRecorder(stream, {mimeType:mime, videoBitsPerSecond: 8000000});
+    const chunks=[];
+    rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop=async ()=>{ if(_vidExp.cancel){ resolve(null); return; }
+      let blob=new Blob(chunks, {type:"video/webm"});
+      blob=await vidPatchWebmDuration(blob, frames.length*delaySec*1000);
+      resolve(blob); };
+    rec.onerror=()=>reject(new Error("WebMの録画中にエラーが発生しました"));
+    let i=0;
+    const step=()=>{
+      if(_vidExp.cancel){ try{ rec.stop(); }catch(e){ resolve(null); } return; }
+      if(i>=frames.length){ try{ rec.stop(); }catch(e){ resolve(new Blob(chunks,{type:"video/webm"})); } return; }
+      ctx.drawImage(frames[i],0,0);
+      if(track && track.requestFrame) track.requestFrame();
+      onProg && onProg((i+1)/frames.length, "WebMを録画しています "+(i+1)+" / "+frames.length+"（実時間）");
+      i++;
+      setTimeout(step, Math.max(10, delaySec*1000));
+    };
+    rec.start(200);
+    step();
+  });
+}
+
+/* ---- MP4（WebCodecs VideoEncoder＋自前マクサ） ---- */
+async function vidEncodeMp4(frames, fps, onProg){
+  if(typeof VideoEncoder==="undefined" || typeof VideoFrame==="undefined") throw new Error("このブラウザは WebCodecs（VideoEncoder）に対応していないため、MP4で書き出せません");
+  const w=frames[0].width, h=frames[0].height;
+  const candidates=[{codec:"avc1.640028",kind:"avc"},{codec:"avc1.4d0028",kind:"avc"},{codec:"avc1.42001f",kind:"avc"},{codec:"vp09.00.10.08",kind:"vp9"}];
+  let chosen=null;
+  for(const c of candidates){
+    const cfg={codec:c.codec, width:w, height:h, bitrate: Math.min(20000000, Math.max(2000000, Math.round(w*h*fps*0.12))), framerate: Math.max(1, Math.round(fps))};
+    try{ const s=await VideoEncoder.isConfigSupported(cfg); if(s && s.supported){ chosen={cfg, kind:c.kind}; break; } }catch(e){}
+  }
+  if(!chosen) throw new Error("このブラウザでは "+w+"×"+h+" の MP4 エンコード設定に対応していません（サイズを小さくすると書き出せる場合があります）");
+  const chunks=[]; let encErr=null, description=null;
+  const enc=new VideoEncoder({
+    output:(chunk,meta)=>{
+      if(meta && meta.decoderConfig && meta.decoderConfig.description && !description){
+        const d=meta.decoderConfig.description;
+        description = d instanceof ArrayBuffer ? new Uint8Array(d) : new Uint8Array(d.buffer, d.byteOffset||0, d.byteLength);
+      }
+      const buf=new Uint8Array(chunk.byteLength); chunk.copyTo(buf);
+      chunks.push({data:buf, timestampUs:chunk.timestamp, key:chunk.type==="key"});
+    },
+    error:e=>{ encErr=e; }
+  });
+  enc.configure(chosen.cfg);
+  const frameDurUs=Math.round(1e6/fps);
+  for(let i=0;i<frames.length;i++){
+    if(_vidExp.cancel){ try{ enc.close(); }catch(e){} return null; }
+    if(encErr){ try{ enc.close(); }catch(e){} throw new Error("MP4エンコーダでエラーが発生しました： "+((encErr&&encErr.message)||encErr)); }
+    const vf=new VideoFrame(frames[i], {timestamp: Math.round(i*frameDurUs), duration: frameDurUs});
+    enc.encode(vf, {keyFrame: i % Math.max(1, Math.round(fps*2)) === 0});
+    vf.close();
+    if(enc.encodeQueueSize>6) await new Promise(r=>enc.addEventListener("dequeue", r, {once:true}));
+    onProg && onProg((i+1)/frames.length, "MP4に変換しています "+(i+1)+" / "+frames.length);
+  }
+  await enc.flush();
+  try{ enc.close(); }catch(e){}
+  if(encErr) throw new Error("MP4エンコーダでエラーが発生しました： "+((encErr&&encErr.message)||encErr));
+  if(!chunks.length) throw new Error("MP4のエンコード結果が空でした");
+  if(chosen.kind==="avc" && !description) throw new Error("MP4の構成情報（avcC）を取得できませんでした");
+  return CVMP4Mux.mux({width:w, height:h, fps:fps, codec:chosen.cfg.codec, codecKind:chosen.kind, description:description, chunks:chunks, audio:null});
+}
+
+async function vidExpRun(){
+  if(_vidExp.busy) return;
+  const plan=vidExpUpdateInfo();
+  if(!plan){ toast("書き出し設定を確認してください"); return; }
+  _vidExp.busy=true; _vidExp.cancel=false;
+  const prog=document.getElementById("vidExpProg"), cbtn=document.getElementById("vidExpCancelBtn"), btn=document.getElementById("vidExpBtn");
+  prog.style.display=""; cbtn.style.display=""; btn.disabled=true;
+  const setProg=(f,t)=>{ prog.value=f; vidExpMsg(t||""); };
+  try{
+    const frames=await vidRenderFrames(plan, (f,t)=>setProg(f*0.4, t));
+    if(!frames){ vidExpMsg("書き出しを中止しました"); return; }
+    let blob=null; const ext=plan.fmt;
+    if(plan.fmt==="gif"){ setProg(0.5,"GIFに変換しています…"); await new Promise(r=>setTimeout(r,0)); blob=vidEncodeGif(frames, plan.dur, plan.loop, plan.bg==="transparent"); }
+    else if(plan.fmt==="apng"){ setProg(0.5,"APNGに変換しています…"); blob=await vidEncodeApng(frames, plan.dur, plan.loop); }
+    else if(plan.fmt==="webm"){ blob=await vidEncodeWebm(frames, plan.fps, (f,t)=>setProg(0.4+0.6*f, t)); }
+    else if(plan.fmt==="mp4"){ blob=await vidEncodeMp4(frames, plan.fps, (f,t)=>setProg(0.4+0.6*f, t)); }
+    if(_vidExp.cancel || !blob){ vidExpMsg("書き出しを中止しました"); return; }
+    setProg(1,"完了しました");
+    download(expFileName(ext), blob);
+    try{ usageCountExport("video:"+plan.fmt); usageCountFeature("video_export"); }catch(e){}
+    vidExpMsg("動画を書き出しました： "+plan.outW+"×"+plan.outH+" px／"+frames.length+" コマ／約 "+(plan.dur*frames.length).toFixed(1)+" 秒／"+(blob.size/1024).toFixed(0)+" KB");
+    toast("動画（"+plan.fmt.toUpperCase()+"）を書き出しました");
+  }catch(err){
+    vidExpMsg("書き出しに失敗しました： "+((err&&err.message)||err));
+    toast("動画の書き出しに失敗しました");
+  }finally{
+    _vidExp.busy=false; prog.style.display="none"; cbtn.style.display="none"; btn.disabled=false;
+  }
+}
+
+/* ---- ファイル入力の結線 ---- */
+document.getElementById("importVideo").addEventListener("change", e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  openVideoImport(f);
+});
+document.getElementById("importAnimGif").addEventListener("change", e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  importAnimatedGif(f);
+});
+
 </script>
 </body>
 </html>
