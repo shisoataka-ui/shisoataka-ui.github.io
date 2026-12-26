@@ -1285,6 +1285,7 @@ dialog{border:2px solid var(--acc)}
       <button onclick="openTab('print')">印刷・互換パネルを開く</button>
       <button onclick="document.getElementById('productDlg').showModal()">製品情報</button>
       <button onclick="openPatchNotes()">パッチノート（更新履歴）</button>
+      <button onclick="openBugReport()">不具合報告</button>
       <button onclick="openLicenseDialog()">🔑 ライセンス確認</button>
       <button onclick="openDeviceManager()">登録端末の管理</button>
 <button onclick="openAddonManager()">追加コンテンツ</button>
@@ -1419,7 +1420,7 @@ dialog{border:2px solid var(--acc)}
         <div class="board-labels" id="boardLabels" role="group" aria-label="アートボード一覧（クリックで切替）"></div>
         <span style="margin-left:auto"></span>
         <button class="btn" onclick="document.getElementById('helpDlg').showModal()" title="使い方・ショートカット（ヘルプ）を開く">？ ヘルプ</button>
-        <button class="btn" onclick="openBugReport()" title="不具合報告（バージョン情報を含む報告文を作ります）">不具合報告</button>
+        <button class="btn" onclick="openBugReport()" title="不具合報告（アプリから直接送信できます）">不具合報告</button>
         <button class="btn sb-fit-btn" onclick="zoomFit()">全体表示</button>
         <button class="btn hide-phone" onclick="addArtboard()">＋ アートボード追加</button>
         <button class="btn sb-panel" onclick="togglePanel()">パネル</button>
@@ -2227,7 +2228,7 @@ dialog{border:2px solid var(--acc)}
     <h4>第5条（料金）</h4>
     <p>本ソフトウェアは買い切り型です。月額料金はかかりません。</p>
     <h4>第6条（データの取り扱い）</h4>
-    <p>作品データ・下書きは、この端末のブラウザ内にだけ保存され、外部に送信されることはありません。読み込むファイルは、取り込み時に端末内で簡易検査（Aegis）を行います。</p>
+    <p>作品データ・下書きは、この端末のブラウザ内にだけ保存され、外部に送信されることはありません。読み込むファイルは、取り込み時に端末内で簡易検査（Aegis）を行います。不具合報告で利用者が「送信する」を押した場合に限り、報告のタイトル・内容とアプリのバージョンが販売者へ送信されます（作品データやライセンスコードは送信されません）。</p>
     <h4>第7条（免責）</h4>
     <p>ブラウザのデータ削除等により下書きが失われる場合があります。正式な保存には「プロジェクト保存」をご利用ください。本ソフトウェアの利用により生じた損害について、販売者は故意・重過失の場合を除き責任を負いません。</p>
   </div>
@@ -2455,11 +2456,16 @@ dialog{border:2px solid var(--acc)}
 </dialog>
 <dialog id="bugDlg">
   <h2 style="margin-top:0">不具合報告</h2>
-  <p style="font-size:12px;color:var(--mut);line-height:1.7;margin-top:0">カーヴェリアは完全オフラインのため、報告は自動送信されません。内容を書いて「報告文をコピー」し、購入先の連絡手段でお送りください（バージョン情報は自動で含まれます）。</p>
+  <p style="font-size:12px;color:var(--mut);line-height:1.7;margin-top:0">ライセンス登録済みの端末では、この画面から販売者へ直接送信できます。送信されるのは、報告のタイトル・内容とアプリのバージョンだけです（作品データやライセンスコードは送信されません）。氏名・電話番号・メールアドレスなどの個人情報は書かないでください。</p>
   <p class="perf-note" id="bugInfo" style="white-space:pre-wrap"></p>
+  <p id="bugLicNote" style="display:none;font-size:12px;line-height:1.7;border:1px solid var(--line);border-radius:8px;padding:8px 10px">この端末はまだライセンス登録されていません。送信は登録後に使えます。登録は表示メニューの「ライセンス確認」から行えます。下の「報告文をコピー」で報告文を作り、購入先の連絡手段で送ることもできます。</p>
+  <label class="small" for="bugTitle" style="font-weight:700">タイトル（どんな不具合か、一言で）</label>
+  <input type="text" id="bugTitle" maxlength="120" style="width:100%;margin:6px 0 10px" placeholder="例：オフセットを押すと元の図形が消える">
   <label class="small" for="bugText" style="font-weight:700">起きたこと（操作の手順・表示されたメッセージなど）</label>
   <textarea id="bugText" rows="6" style="width:100%;margin-top:6px" placeholder="例：図形を選んでオフセットを押すと、元の図形が消えてしまう"></textarea>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn" onclick="document.getElementById('bugDlg').close()">閉じる</button><button class="btn primary" onclick="copyBugReport()">報告文をコピー</button></div>
+  <p id="bugSendStatus" style="font-size:12px;line-height:1.7;min-height:18px;margin:8px 0 0"></p>
+  <div id="bugPendingBox" style="display:none;font-size:12px;line-height:1.7;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px">送信できなかった報告が <b id="bugPendingCount">0</b> 件、この端末内に保留されています。<button class="btn" type="button" onclick="resendBugPending()" style="margin-left:8px">保留中の報告を再送信</button></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap"><button class="btn" onclick="document.getElementById('bugDlg').close()">閉じる</button><button class="btn" onclick="copyBugReport()">報告文をコピー</button><button class="btn primary" id="bugSendBtn" onclick="sendBugReport()">送信する</button></div>
 </dialog>
 <dialog id="batchDlg">
   <h3 style="margin-top:0">一括書き出し</h3>
@@ -13867,9 +13873,14 @@ function syncObjEl(o){
   return true;
 }
 /* ============ バージョン・保存形式の版管理 ============ */
-const APP_VERSION="5.32"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
+const APP_VERSION="5.33"; /* IMP-38: 製品情報の先頭に表示する版番号の正本（保存ファイルの version もこれを使う）。N-10: 更新お知らせ：SW のキャッシュ名（curvelia-20261206-swr30）は配布リビジョンであり、製品バージョンとは別管理 */
 /* N-10: 更新お知らせ：版ごとのリリースノート（利用者向けの文面のみ。新しい版ではここへ追記する）。パッチノート画面（patchNotesDlg）もこの RELEASE_NOTES を正本として全版分を表示する */
 const RELEASE_NOTES={
+  "5.33":[
+    "不具合報告をアプリから直接送信できるようにしました。ステータスバーの「不具合報告」から、タイトルと内容を書いて「送信する」を押すだけで販売者へ届きます（ライセンス登録済みの端末が対象です）",
+    "送信できなかった報告は端末内に保留され、次にアプリを開いたときや、ダイアログの「保留中の報告を再送信」から送り直せます。従来どおり「報告文をコピー」して購入先の連絡手段で送ることもできます",
+    "送信されるのは報告のタイトル・内容とアプリのバージョンだけです。作品データやライセンスコードは送信されません"
+  ],
   "5.32":[
     "動画の読み込みに対応しました。「ファイル」メニューの「動画を開く（フレーム取り込み）」から、再生中のフレームを画像として配置したり、フレーム列をボードとして取り込んだりできます（音声は取り込まれません）",
     "アニメーションGIFをフレームごとに分解して、ボードとして取り込む機能を追加しました",
@@ -14520,8 +14531,77 @@ function openRenderSettings(){const d=$("renderDlg");if(!d)return;rqSyncDialog()
 function rqChanged(k,v){renderQuality[k]=v;saveRenderQuality();applyRenderQuality();rqSyncDialog();renderAll();}
 function rqReset(){renderQuality={drag:"standard",precision:"standard",stroke:"standard",anchor:"standard"};saveRenderQuality();applyRenderQuality();rqSyncDialog();renderAll();toast("描画設定を標準に戻しました");}
 applyRenderQuality();
-/* ============ 不具合報告（IMP-39：バージョンを自動で含む報告文を作る。オフラインのため送信は購入先の連絡手段で行う） ============ */
-function openBugReport(){const d=$("bugDlg");if(!d)return;const info=$("bugInfo");if(info)info.textContent="バージョン："+APP_VERSION+"\n端末："+(currentDevice?(currentDevice.effective||currentDevice.type)+"／"+(currentDevice.os||"OS不明"):"不明")+"\nブラウザ："+(navigator.userAgent||"不明");d.showModal();}
+/* ============ 不具合報告（IMP-39＋5.33：登録済み端末からアプリ内送信に対応） ============
+   送信先は購入者専用Athenaの意見箱と同じ Supabase curvelia_wishes（kind は「不具合の報告」固定。
+   機能要望などの意見箱は従来どおりAthenaの特典で、本体はバグ報告だけを扱う）。
+   送るのは報告のタイトル・内容とアプリ版だけ。ライセンスコード・端末情報は送らない。
+   失敗した報告は端末内（vectorKobo.bugPending）に保留し、次回起動時とダイアログから再送信できる（fail-open）。 */
+const BUG_API_URL="https://tbledrdzqmzrjpjdlkde.supabase.co/rest/v1/curvelia_wishes";
+const BUG_PENDING_KEY="vectorKobo.bugPending";
+function bugPendingList(){try{const v=JSON.parse(localStorage.getItem(BUG_PENDING_KEY)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
+function bugSavePending(l){try{if(l&&l.length)localStorage.setItem(BUG_PENDING_KEY,JSON.stringify(l));else localStorage.removeItem(BUG_PENDING_KEY);}catch(e){}}
+let _bugSending=false;
+function bugPostOne(it){return sbSyncFetch(BUG_API_URL,{method:"POST",headers:sbSyncHeaders({"Prefer":"return=minimal"}),body:JSON.stringify({kind:"不具合の報告",title:it.title,body:it.body,app_version:APP_VERSION})}).then(r=>{if(!r.ok)throw new Error("bug send failed: "+r.status);});}
+async function bugFlushPending(){ /* 保留分を順に送り、成功したものだけ保留から外す */
+  if(_bugSending)return {sent:0,failed:0,busy:true};
+  if(!isLicensed())return {sent:0,failed:bugPendingList().length};
+  let list=bugPendingList();if(!list.length)return {sent:0,failed:0};
+  _bugSending=true;let sent=0,failed=0;
+  try{
+    for(const it of list.slice()){
+      try{await bugPostOne(it);list=list.filter(x=>x!==it);sent++;}
+      catch(e){failed++;}
+      bugSavePending(list);
+    }
+  }finally{_bugSending=false;}
+  return {sent,failed};
+}
+function bugRetryPending(){ /* 起動後の再送試行。失敗してもアプリの利用は妨げず、保留を残す */
+  try{
+    if(!isLicensed()||!bugPendingList().length)return;
+    bugFlushPending().then(r=>{if(r&&r.sent)toast("保留していた不具合報告 "+r.sent+" 件を送信しました");bugSyncUI();}).catch(()=>{});
+  }catch(e){}
+}
+function bugSyncUI(){
+  const note=document.getElementById("bugLicNote"),btn=document.getElementById("bugSendBtn"),pend=document.getElementById("bugPendingBox"),pc=document.getElementById("bugPendingCount");
+  const lic=isLicensed(),n=bugPendingList().length;
+  if(note)note.style.display=lic?"none":"";
+  if(btn)btn.disabled=!lic;
+  if(pend)pend.style.display=n?"":"none";
+  if(pc)pc.textContent=n;
+}
+function openBugReport(){const d=$("bugDlg");if(!d)return;const info=$("bugInfo");if(info)info.textContent="バージョン："+APP_VERSION+"\n端末："+(currentDevice?(currentDevice.effective||currentDevice.type)+"／"+(currentDevice.os||"OS不明"):"不明")+"\nブラウザ："+(navigator.userAgent||"不明");bugSyncUI();d.showModal();}
+async function sendBugReport(){
+  const st=document.getElementById("bugSendStatus");
+  if(!isLicensed()){if(st)st.textContent="送信はライセンス登録後に使えます。";toast("不具合報告の送信はライセンス登録後に使えます");return;}
+  if(_bugSending)return;
+  const ti=document.getElementById("bugTitle"),ta=document.getElementById("bugText");
+  const title=ti?ti.value.trim():"",body=ta?ta.value.trim():"";
+  if(!title){if(st)st.textContent="タイトルを入力してください。";if(ti)ti.focus();return;}
+  if(!body){if(st)st.textContent="内容を入力してください。";if(ta)ta.focus();return;}
+  const it={title:title.slice(0,120),body:body.slice(0,4000),at:new Date().toISOString()};
+  const list=bugPendingList();list.push(it);bugSavePending(list);
+  const btn=document.getElementById("bugSendBtn");
+  if(btn){btn.disabled=true;btn.textContent="送信しています…";}
+  if(st)st.textContent="送信しています…";
+  bugSyncUI();
+  const r=await bugFlushPending().catch(()=>({sent:0,failed:1}));
+  if(btn){btn.textContent="送信する";}
+  bugSyncUI();
+  if(r.sent&&!bugPendingList().length){
+    if(ti)ti.value="";if(ta)ta.value="";
+    if(st)st.textContent="✓ 送信しました。ご報告ありがとうございました。";
+    toast("不具合報告を送信しました");
+  }else if(st){st.textContent="⚠ 送信できませんでした。報告はこの端末内に保留しました。通信できる環境で「保留中の報告を再送信」を押すか、次にアプリを開いたときに自動で送り直します。";}
+}
+async function resendBugPending(){
+  const st=document.getElementById("bugSendStatus");
+  if(!bugPendingList().length){if(st)st.textContent="保留中の報告はありません。";return;}
+  if(st)st.textContent="再送信しています…";
+  const r=await bugFlushPending().catch(()=>({sent:0,failed:1}));
+  bugSyncUI();
+  if(st)st.textContent=bugPendingList().length?("⚠ "+r.sent+" 件を送信しましたが、まだ "+bugPendingList().length+" 件が残っています。通信環境を確認してもう一度お試しください。"):"✓ 保留していた報告をすべて送信しました。";
+}
 function copyBugReport(){const ta=$("bugText"),info=$("bugInfo");const txt="【カーヴェリア不具合報告】\n"+(info?info.textContent:"バージョン："+APP_VERSION)+"\n内容：\n"+(ta?ta.value:"");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>toast("報告文をコピーしました。購入先の連絡手段でお送りください"),()=>toast("コピーできませんでした。内容を選択して手動でコピーしてください"));else toast("このブラウザではコピー機能が使えません。内容を選択して手動でコピーしてください");}
 /* F-10: ドラッグ中のプレビュー反映はフレーム単位に集約する。従来は pointermove イベント毎に DOM 同期＋選択表示の再構築＋ステータス更新まで同期実行しており、イベント頻度が表示フレームを超える端末では同じ内容の再描画が1フレームに何度も走り、図形生成中の固まりの一因になっていた。座標などのデータ更新は呼び出し側で従来どおり即時に行われ、ここでは「見た目への反映」だけを1フレーム1回にまとめる（確定時は pointerup 側が全体再描画する） */
 let _lightQ=null,_lightRaf=0;
@@ -20125,7 +20205,7 @@ function applyLevel(lv){document.body.classList.toggle("level-beginner",lv==="be
 const SEARCH_ACTIONS=[];
 function buildSearchActions(){SEARCH_ACTIONS.length=0;
   Object.keys(TOOLNAMES).forEach(t=>{SEARCH_ACTIONS.push({label:TOOLNAMES[t]+"ツール",sub:(TOOLHELP[t]||"").replace(/<[^>]+>/g,"").slice(0,64),run:()=>setTool(t)});});
-  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["ローランド（VersaWorks）用 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["ローランド（VersaWorks）用 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["DXFで書き出し（レーザー・カッティング用）",()=>exportDXF()],["DXFを開く",()=>$("importDxf").click()],["TIFFで書き出し",()=>exportFile("tiff")],["SVGZ（圧縮SVG）で書き出し",()=>exportSVGZ()],["一括書き出し",()=>openBatchExport()],["履歴パネルを開く",()=>openTab("history")],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["WebPで書き出し",()=>runExport("webp")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス確認",()=>openLicenseDialog()],["登録端末の管理",()=>openDeviceManager()],["追加コンテンツ",()=>openAddonManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["パッチノート（更新履歴）",()=>openPatchNotes()],["アクセントカラー設定",()=>{openTab("props");setTimeout(()=>{const e=document.getElementById("accSection");if(e)e.scrollIntoView({block:"start"});},80);}],["使い方・ショートカット",()=>$("helpDlg").showModal()],["描画設定",()=>openRenderSettings()],["アプリロック設定",()=>openLockSettings()],["3Dプレビュー（押し出し）",()=>openExtrudePreview()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
+  [["新規ドキュメント",()=>newDoc()],["PDFで書き出し（印刷用）",()=>exportPDF()],["AI形式（.ai）で書き出し（PDF互換）",()=>exportAI()],["ローランド（VersaWorks）用 CutContourをカットラインに設定",()=>setCutSpot("CutContour")],["ローランド（VersaWorks）用 PerfCutContourをカットラインに設定",()=>setCutSpot("PerfCutContour")],["EPSで書き出し",()=>exportEPS()],["DXFで書き出し（レーザー・カッティング用）",()=>exportDXF()],["DXFを開く",()=>$("importDxf").click()],["TIFFで書き出し",()=>exportFile("tiff")],["SVGZ（圧縮SVG）で書き出し",()=>exportSVGZ()],["一括書き出し",()=>openBatchExport()],["履歴パネルを開く",()=>openTab("history")],["レーザー用SVGで書き出し",()=>exportLaserSVG()],["SVGで書き出し",()=>exportFile("svg")],["PNGで書き出し",()=>exportFile("png")],["WebPで書き出し",()=>runExport("webp")],["プロジェクトを保存",()=>saveProject()],["リカラー（色の一括置換）",()=>openRecolor()],["印刷・互換パネルを開く",()=>openTab("print")],["書き出し前チェック",()=>checkExport()],["ステッカーのカットラインを作成",()=>createCutline()],["試し切りデータを開く",()=>tplTestCut()],["ライセンス確認",()=>openLicenseDialog()],["不具合報告（バグ報告）",()=>openBugReport()],["登録端末の管理",()=>openDeviceManager()],["追加コンテンツ",()=>openAddonManager()],["チュートリアル",()=>startTutorial()],["製品情報",()=>$("productDlg").showModal()],["パッチノート（更新履歴）",()=>openPatchNotes()],["アクセントカラー設定",()=>{openTab("props");setTimeout(()=>{const e=document.getElementById("accSection");if(e)e.scrollIntoView({block:"start"});},80);}],["使い方・ショートカット",()=>$("helpDlg").showModal()],["描画設定",()=>openRenderSettings()],["アプリロック設定",()=>openLockSettings()],["3Dプレビュー（押し出し）",()=>openExtrudePreview()],["サンプル作品を読み込む",()=>loadStarter()]].forEach(([label,run])=>SEARCH_ACTIONS.push({label,sub:"機能・操作",run}));}
 function initSearch(){const inp=$("toolSearch"),box=$("searchResults");if(!inp||!box)return;
   const render=q=>{const list=SEARCH_ACTIONS.filter(a=>!q||a.label.includes(q)||(a.sub||"").includes(q)).slice(0,9);
     box.innerHTML=list.length?list.map((a,i)=>`<button data-i="${i}"><b>${esc(a.label)}</b><span>${esc(a.sub||"")}</span></button>`).join(""):"<div class='sr-empty'>見つかりませんでした</div>";
@@ -20167,6 +20247,7 @@ function initCompat(){
   $("opOverprint").addEventListener("change",e=>{selObjs().forEach(o=>o.overprint=e.target.checked);pushHistory();renderAll();refreshPrintPanel();});
   window._postBoot=function(){ /* 起動フロー（同意書→ライセンス選択→ロック）完了後に表示する通常の案内 */
     try{maybeShowUpdateNotice();}catch(e){} /* N-10: 更新お知らせ：フローが終わって本編に入ったタイミングでのみ出す */
+    try{bugRetryPending();}catch(e){} /* 5.33: 送信できず保留した不具合報告を、起動後に自動で送り直す */
     if(!isLicensed()&&!asked){ // 初回案内は一本化：復元バー優先、タッチヒント表示中はライセンス案内を後回し（どちらかを閉じたら出す）。登録状態は起動時点の値でなく実行時に判定する（初回フローで登録した直後でも誤表示しない）
       const rb=$("restoreBar");const th=$("touchHint");const hintOn=th&&th.style.display!=="none";
       if(!licBarClosed&&(!rb||rb.hidden)&&!hintOn)$("licenseBar").hidden=false;}
