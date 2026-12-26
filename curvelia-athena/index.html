@@ -306,7 +306,7 @@ body.app-on #printArea.on{position:fixed;inset:0;z-index:60;overflow-y:auto;marg
       <h3>第2条（対象とライセンス認証）</h3>
       <p>本アプリは、カーヴェリアのライセンスコードをお持ちの方のみご利用いただけます。初回にコードによる認証を行います。認証はこの端末の中だけで行われ、コードが外部に送信されることはありません。コードは購入者ご本人のみが使用し、第三者へ譲渡・共有しないでください。</p>
       <h3>第3条（外部通信について）</h3>
-      <p>本アプリの内容のうち、外部へ送られるのは「改善要望意見箱」に書かれた内容だけです。要望は、まずこの端末の中に保存され、毎月月初めにまとめて販売者へ送る方式です。送信は自動では行われません。月が変わって最初に本アプリを開いたとき、まだ送っていない要望があればお知らせしますので、その際に書き出してお送りください。</p>
+      <p>本アプリの内容のうち、外部へ送られるのは「改善要望意見箱」に書かれた内容だけです。要望は、まずこの端末の中に保存され、月が変わって最初に本アプリを開いたときに、まだ送っていない要望が自動でまとめて販売者へ送信されます。意見箱の「今すぐ送信」ボタンでも送れます。送信できなかった要望は端末内に残りますので、後でもう一度送信するか、意見箱の「要望を書き出して送る」から書き出して、購入した売り場のメッセージなどでお送りください。</p>
       <p>チャットでの質問内容、ライセンスコード、お気に入りや履歴など、それ以外の情報が外部に送信されることは一切ありません。</p>
       <h3>第4条（端末内への保存）</h3>
       <p>認証の記録、質問の履歴、お気に入り、改善要望などは、この端末の中（ブラウザの保存領域）にだけ保存されます。ブラウザのデータを消去するとこれらの記録も消え、認証は再入力が必要になります。ライセンスコードの控えは必ず残しておいてください。</p>
@@ -1247,7 +1247,7 @@ function showApp(){
 function showGate(){ $('app').style.display='none'; $('consent').style.display='none'; $('installStep').style.display='none'; $('gate').style.display='flex'; document.body.classList.remove('app-on'); }
 
 /* ---------- 初回フロー：同意文 → アプリ化の促し → ライセンス認証 → 本編 ---------- */
-var TERMS_VER=1;
+var TERMS_VER=2;
 function getTermsAgreed(){ var t=lsGet('cv_terms',null); return !!(t && t.v===TERMS_VER); }
 function isStandalone(){ try{ return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true); }catch(e){ return false; } }
 function installStepNeeded(){ return !lsGet('cv_install_step_done',false) && !isStandalone(); }
